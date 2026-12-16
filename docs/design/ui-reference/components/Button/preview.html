@@ -1,0 +1,15 @@
+<!-- @dsCard group="Actions" height=150 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Button</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},
+ h('div',{className:'sf-row',style:{padding:0}},h(E.Button,{variant:'primary'},'Thanh toán'),h(E.Button,null,'Lưu nháp'),h(E.Button,{variant:'tinted',icon:'plus'},'Thêm món'),h(E.Button,{variant:'warning'},'Gửi bếp'),h(E.Button,{variant:'danger',icon:'trash'},'Hủy món'),h(E.Button,{variant:'ghost'},'Bỏ qua')),
+ h('div',{className:'sf-row',style:{padding:0}},h(E.Button,{size:'sm'},'Nhỏ'),h(E.Button,null,'Vừa'),h(E.Button,{size:'lg'},'Lớn'),h(E.Button,{size:'xl',variant:'primary'},'POS 52px'),h(E.Button,{loading:true,variant:'primary'},'Đang lưu'),h(E.Button,{disabled:true},'Không khả dụng')));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

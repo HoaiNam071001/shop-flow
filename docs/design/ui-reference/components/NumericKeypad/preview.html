@@ -1,0 +1,14 @@
+<!-- @dsCard group="POS" height=330 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>NumericKeypad</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){var s=React.useState(0);function key(k){var v=s[0];if(k==='back'){s[1](Math.floor(v/10));}else if(k.charAt(0)==='='){s[1](Number(k.slice(1)));}else{s[1](Number(String(v)+k));}}
+return h('div',{className:'sf-row',style:{alignItems:'flex-start',gap:20}},h('div',{style:{width:300,display:'flex',flexDirection:'column',gap:10}},h(E.MoneyDisplay,{label:'Khách đưa',value:s[0]}),h(E.NumericKeypad,{onKey:key,quick:[150000,200000,500000]})));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

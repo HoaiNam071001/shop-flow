@@ -1,0 +1,13 @@
+<!-- @dsCard group="POS" height=180 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>ProductTile</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-stage',style:{display:'grid',gridTemplateColumns:'repeat(4,minmax(0,1fr))',gap:10}},h(E.ProductTile,{name:'Cà phê sữa đá',note:'Size M / L',price:35000,category:'orange'}),h(E.ProductTile,{name:'Trà đào cam sả',note:'Size M / L · topping',price:45000,category:'green'}),h(E.ProductTile,{name:'Bánh croissant',note:'Hâm nóng tùy chọn',price:32000,category:'gold'}),h(E.ProductTile,{name:'Cold brew',note:'Size M',price:49000,category:'orange',out:true}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

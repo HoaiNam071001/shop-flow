@@ -1,0 +1,13 @@
+<!-- @dsCard group="Feedback" height=230 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Alert</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},h(E.Alert,{tone:'info',title:'Ca #12 đang mở'},'Mở lúc 07:00 bởi Thu ngân · Quầy 1.'),h(E.Alert,{tone:'success'},'Đối soát cuối ca khớp.'),h(E.Alert,{tone:'warning',title:'Sắp hết nguyên liệu',action:h(E.Button,{size:'sm'},'Nhập hàng')},'Sữa tươi còn dưới mức tối thiểu.'),h(E.Alert,{tone:'danger'},'Chênh lệch két vượt ngưỡng, cần quản lý duyệt.'));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

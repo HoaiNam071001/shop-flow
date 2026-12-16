@@ -1,0 +1,13 @@
+<!-- @dsCard group="POS" height=230 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>OrderLine</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){var a=React.useState(2),b=React.useState(1);return h('div',{style:{maxWidth:360,borderLeft:'1px solid var(--border)'}},h(E.OrderLine,{name:'Cà phê sữa đá',options:'Size L · Ít đá',price:35000,qty:2,sent:true,category:'orange'}),h(E.OrderLine,{name:'Trà đào cam sả',options:'Size M · 50% đường',price:45000,qty:a[0],onQtyChange:a[1],category:'green'}),h(E.OrderLine,{name:'Bánh croissant',options:'Hâm nóng',price:32000,qty:b[0],onQtyChange:b[1],category:'gold'}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=420 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Sheet</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){var s=React.useState(true);return h('div',{className:'sf-row'},h(E.Button,{onClick:function(){s[1](true);}},'Mở bảng bên'),
+ h(E.Sheet,{open:s[0],onClose:function(){s[1](false);},title:'Lọc đơn hàng',footer:[h(E.Button,{key:'a',onClick:function(){s[1](false);}},'Xóa lọc'),h(E.Button,{key:'b',variant:'primary',onClick:function(){s[1](false);}},'Áp dụng')]},
+  h('div',{style:{display:'flex',flexDirection:'column',gap:16}},h(E.Select,{label:'Chi nhánh',options:[{value:'1',label:'Chi nhánh 1'}]}),h(E.SegmentedControl,{label:'Kênh',block:true,options:[{value:'a',label:'Tất cả'},{value:'d',label:'Tại chỗ'},{value:'t',label:'Mang về'}]}),h(E.Checkbox,{label:'Chỉ đơn có hoàn tiền'}))));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

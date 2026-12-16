@@ -1,0 +1,13 @@
+<!-- @dsCard group="Overlays" height=260 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Menu</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-row',style:{alignItems:'flex-start',height:230}},h(E.Menu,{label:'Thao tác',defaultOpen:true,items:[{label:'Chuyển bàn',icon:'chevron-right',shortcut:'T'},{label:'Gộp bill',icon:'receipt'},{label:'Tách bill',icon:'receipt'},{label:'In tạm tính',icon:'print',shortcut:'⌘P'},{divider:true},{label:'Hủy đơn',icon:'trash',danger:true}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

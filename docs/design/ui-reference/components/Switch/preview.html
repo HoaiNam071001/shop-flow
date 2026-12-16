@@ -1,0 +1,13 @@
+<!-- @dsCard group="Inputs" height=100 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Switch</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},h(E.Switch,{label:'Bật gọi món QR cho chi nhánh',defaultChecked:true}),h(E.Switch,{label:'Tạm hết món'}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

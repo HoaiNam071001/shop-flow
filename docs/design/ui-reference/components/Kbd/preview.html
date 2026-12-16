@@ -1,0 +1,13 @@
+<!-- @dsCard group="Inputs" height=60 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Kbd</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-row'},h(E.Kbd,null,'⌘K'),h(E.Kbd,null,'F2'),h(E.Kbd,null,'Enter'),h('span',{className:'sf-hint'},'Phím tắt hiển thị trong menu và tooltip'));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Data display" height=190 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Card</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-stage',style:{maxWidth:420}},h(E.Card,{title:'Đơn HN01-0042',subtitle:'Bàn 05 · Tại chỗ',actions:h(E.Badge,{tone:'warning'},'Đã gửi bếp')},h('div',{style:{display:'flex',justifyContent:'space-between'}},h('span',{className:'sf-hint'},'Tổng cộng'),h('strong',{className:'sf-num'},E.formatMoney(147000)))));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

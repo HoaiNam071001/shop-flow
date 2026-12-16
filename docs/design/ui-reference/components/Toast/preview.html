@@ -1,0 +1,13 @@
+<!-- @dsCard group="Feedback" height=190 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Toast</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-stage'},h('div',{className:'sf-toast-stack'},h(E.Toast,{tone:'success',title:'Đã gửi bếp',description:'Bàn 05 · 2 món'}),h(E.Toast,{tone:'info',title:'Đơn QR mới',description:'Bàn 12 vừa gọi 3 món',action:h(E.Button,{size:'sm'},'Xem')}),h(E.Toast,{tone:'danger',title:'Mất kết nối',description:'Đơn sẽ được đồng bộ khi có mạng.',onClose:function(){}})));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

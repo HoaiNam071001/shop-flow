@@ -1,0 +1,13 @@
+<!-- @dsCard group="Inputs" height=130 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>RadioGroup</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},h(E.RadioGroup,{label:'Thời điểm trừ kho',defaultValue:'kitchen',options:[{value:'kitchen',label:'Khi gửi bếp'},{value:'paid',label:'Khi thanh toán'},{value:'manual',label:'Thủ công',disabled:true}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

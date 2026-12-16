@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=380 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Modal</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){var s=React.useState(true);return h('div',{className:'sf-row'},h(E.Button,{onClick:function(){s[1](true);}},'Mở hộp thoại'),
+ h(E.Modal,{open:s[0],onClose:function(){s[1](false);},title:'Hủy món đã gửi bếp?',description:'Cà phê sữa đá × 1 · Bàn 05',footer:[h(E.Button,{key:'a',onClick:function(){s[1](false);}},'Giữ món'),h(E.Button,{key:'b',variant:'danger',onClick:function(){s[1](false);}},'Gửi yêu cầu hủy')]},
+  h('div',{style:{display:'flex',flexDirection:'column',gap:12}},h(E.Alert,{tone:'warning'},'Món đã được chế biến sẽ ghi vào hao hụt.'),h(E.Textarea,{label:'Lý do',placeholder:'Khách đổi ý…'}))));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

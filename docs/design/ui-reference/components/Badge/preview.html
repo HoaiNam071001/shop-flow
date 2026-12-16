@@ -1,0 +1,13 @@
+<!-- @dsCard group="Feedback" height=90 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Badge</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},h('div',{className:'sf-row',style:{padding:0}},h(E.Badge,null,'Nháp'),h(E.Badge,{tone:'info'},'Mới'),h(E.Badge,{tone:'success',dot:true},'Đã thanh toán'),h(E.Badge,{tone:'warning'},'Đã gửi bếp'),h(E.Badge,{tone:'danger'},'Tạm hết')),h('div',{className:'sf-row',style:{padding:0}},h(E.Badge,{size:'lg',tone:'success',dot:true},'Đang mở'),h(E.Badge,{size:'lg',tone:'warning',dot:true},'Chờ duyệt'),h(E.Badge,{size:'lg',tone:'neutral',dot:true},'Đã đóng')));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

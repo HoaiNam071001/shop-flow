@@ -1,0 +1,13 @@
+<!-- @dsCard group="Feedback" height=60 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Spinner</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-row'},h(E.Spinner,null),h(E.Spinner,{size:24}),h('span',{className:'sf-hint'},'Đang chờ ngân hàng xác nhận…'));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

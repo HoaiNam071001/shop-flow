@@ -1,0 +1,13 @@
+<!-- @dsCard group="Navigation" height=330 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Sidebar</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{style:{display:'flex',height:330}},h(E.Sidebar,{label:'Danh mục',defaultValue:'all',sections:[{title:'Danh mục',items:[{id:'all',label:'Tất cả',color:'var(--cat-indigo)',glyph:'≡',count:12},{id:'c',label:'Cà phê',color:'var(--cat-orange)',count:4},{id:'t',label:'Trà',color:'var(--cat-green)',count:3},{id:'n',label:'Nước ép',color:'var(--cat-pink)',count:1},{id:'b',label:'Bánh',color:'var(--cat-gold)',count:2}]},{title:'Quản trị',items:[{id:'rep',label:'Báo cáo',icon:'chart'},{id:'set',label:'Cài đặt',icon:'settings'}]}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=72 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>ButtonGroup</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-row'},h(E.ButtonGroup,{label:'Xuất dữ liệu'},h(E.Button,{icon:'print'},'In'),h(E.Button,null,'Excel'),h(E.Button,null,'PDF')));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

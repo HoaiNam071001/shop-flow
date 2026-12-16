@@ -1,0 +1,13 @@
+<!-- @dsCard group="Navigation" height=140 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Tabs</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-stage'},h(E.Tabs,{label:'Chi tiết sản phẩm',items:[{id:'info',label:'Thông tin',content:'Tên, mô tả, thuộc tính động theo loại mặt hàng.'},{id:'variants',label:'Biến thể',count:3,content:'Size M, Size L, Size L nóng.'},{id:'price',label:'Giá',content:'Giá chung và giá theo chi nhánh.'},{id:'recipe',label:'Công thức',content:'Định mức nguyên liệu cho mỗi biến thể.'}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

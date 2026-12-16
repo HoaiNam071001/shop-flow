@@ -1,0 +1,13 @@
+<!-- @dsCard group="Navigation" height=100 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>SegmentedControl</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-col'},h(E.SegmentedControl,{label:'Kênh bán',options:[{value:'dine',label:'Tại chỗ'},{value:'take',label:'Mang về'},{value:'ship',label:'Giao hàng'}]}),h(E.SegmentedControl,{label:'Khoảng thời gian',size:'lg',defaultValue:'w',options:[{value:'d',label:'Hôm nay'},{value:'w',label:'Tuần'},{value:'m',label:'Tháng'}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

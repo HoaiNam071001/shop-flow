@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ShopFlow POS: Bán hàng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #4F46E5;outline-offset:1px}
+.tile:hover{border-color:#B9B9C0}
+.cat:hover{filter:brightness(.97)}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;display:flex;flex-direction:column;background:#F5F5F7;font-family:Inter,-apple-system,system-ui,sans-serif;color:#1D1D1F;font-size:13px;overflow:hidden">
+
+<header style="height:52px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;background:#FBFBFC;border-bottom:1px solid #D9D9DE">
+  <div style="display:flex;align-items:center;gap:8px;width:184px">
+    <div style="width:24px;height:24px;border-radius:6px;background:{{accent}};color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center">S</div>
+    <span style="font-weight:600;font-size:14px">ShopFlow</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span style="font-weight:600;font-size:14px;color:#3730A3;background:#EEEDFD;padding:4px 10px;border-radius:6px">Bàn 05</span>
+    <span style="color:#6E6E73">Tầng 1 · 3 khách</span>
+  </div>
+  <div role="group" aria-label="Kênh bán" style="display:flex;background:#E8E8EC;border-radius:7px;padding:2px">
+    <button type="button" onClick="{{dineIn}}" style="{{dineStyle}}">Tại chỗ</button>
+    <button type="button" onClick="{{takeAway}}" style="{{takeStyle}}">Mang về</button>
+  </div>
+  <label style="flex:1;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;background:#EDEDF0;border-radius:6px;color:#6E6E73">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input aria-label="Tìm món hoặc quét mã" placeholder="Tìm món, mã SKU hoặc quét mã vạch" style="border:0;background:transparent;flex:1;font:inherit;color:#1D1D1F;outline:none">
+  </label>
+  <button type="button" style="height:30px;padding:0 10px;border:1px solid #D9D9DE;border-radius:6px;background:#fff;font-size:13px;color:#1D1D1F">Chi nhánh 1 ▾</button>
+  <button type="button" aria-label="Thông báo" style="width:30px;height:30px;border:1px solid #D9D9DE;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;color:#1D1D1F">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg>
+  </button>
+  <div aria-label="Thu ngân" style="width:30px;height:30px;border-radius:6px;background:#EEEDFD;color:#3730A3;font-weight:600;display:flex;align-items:center;justify-content:center">TN</div>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+  <nav aria-label="Danh mục" style="width:200px;flex:none;background:#ECECEE;border-right:1px solid #D9D9DE;display:flex;flex-direction:column;padding:12px 8px;box-sizing:border-box">
+    <div style="font-size:11px;font-weight:600;color:#616166;padding:4px 8px 6px">Danh mục</div>
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+      <button type="button" class="cat" onClick="{{c.pick}}" style="{{c.style}}">
+        <span style="display:flex;align-items:center;gap:9px"><span style="{{c.iconStyle}}">{{c.glyph}}</span><span>{{c.name}}</span></span>
+        <span style="font-size:12px;color:{{c.countColor}}">{{c.count}}</span>
+      </button>
+    </sc-for>
+    <div style="margin-top:auto;border-top:1px solid #D9D9DE;padding:10px 8px 0;display:flex;flex-direction:column;gap:4px;color:#616166;font-size:12px">
+      <span style="color:#1D1D1F;font-weight:500">Ca #12 đang mở</span>
+      <span>Thu ngân · Quầy 1</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:2px;background:#1F9D55"></span>Đang kết nối</span>
+    </div>
+  </nav>
+
+  <main style="flex:1;min-width:0;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:auto">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <h1 style="margin:0;font-size:17px;font-weight:600">{{catName}}</h1>
+      <span style="color:#6E6E73">{{shownCount}} món</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      <sc-for list="{{products}}" as="p" hint-placeholder-count="12">
+        <button type="button" class="tile" onClick="{{p.add}}" disabled="{{p.out}}" style="{{p.style}}">
+          <span style="{{p.chipStyle}}">{{p.initials}}</span>
+          <span style="font-size:14px;font-weight:500;line-height:1.3;margin-top:4px">{{p.name}}</span>
+          <span style="font-size:12px;color:#6E6E73">{{p.note}}</span>
+          <span style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;width:100%">
+            <span style="font-weight:600;font-variant-numeric:tabular-nums">{{p.priceText}}</span>
+            <sc-if value="{{p.out}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:#B32418;background:#FCEBEA;padding:2px 6px;border-radius:4px">Tạm hết</span></sc-if>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+  </main>
+
+  <aside aria-label="Đơn hiện tại" style="width:360px;flex:none;background:#fff;border-left:1px solid #D9D9DE;display:flex;flex-direction:column;min-height:0">
+    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #E8E8EC">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <span style="font-weight:600;font-size:14px">Đơn HN01-0042</span>
+        <span style="font-size:12px;color:#6E6E73">{{channelText}} · {{lineCount}} dòng</span>
+      </div>
+      <button type="button" style="height:28px;padding:0 10px;border:1px solid #D9D9DE;border-radius:6px;background:#fff;font-size:12px;color:#1D1D1F">Thao tác ▾</button>
+    </div>
+    <div style="flex:1;overflow:auto;min-height:0">
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="4">
+        <div style="display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #F0F0F2;align-items:flex-start">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="display:flex;align-items:center;gap:7px;font-weight:500;font-size:14px"><span style="width:8px;height:8px;border-radius:2px;flex:none;background:{{l.color}}"></span>{{l.name}}</span>
+            <span style="font-size:12px;color:#6E6E73">{{l.opts}}</span>
+            <sc-if value="{{l.sent}}" hint-placeholder-val="{{false}}"><span style="align-self:flex-start;font-size:11px;font-weight:600;color:#7A4A00;background:#FCF1DC;padding:2px 6px;border-radius:4px">Đã gửi bếp</span></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <span style="font-weight:600;font-variant-numeric:tabular-nums">{{l.totalText}}</span>
+            <div style="display:flex;align-items:center;border:1px solid #D9D9DE;border-radius:6px;overflow:hidden">
+              <button type="button" aria-label="Giảm" onClick="{{l.dec}}" disabled="{{l.sent}}" style="{{l.decStyle}}">−</button>
+              <span style="width:30px;text-align:center;font-variant-numeric:tabular-nums">{{l.qty}}</span>
+              <button type="button" aria-label="Tăng" onClick="{{l.inc}}" style="width:30px;height:28px;border:0;background:#F7F7F8;font-size:15px;color:#1D1D1F">+</button>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+        <div style="padding:48px 24px;text-align:center;color:#6E6E73">Chưa có món. Chọn món ở bên trái để thêm vào đơn.</div>
+      </sc-if>
+    </div>
+    <div style="flex:none;border-top:1px solid #E8E8EC;padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums">
+      <div style="display:flex;justify-content:space-between;color:#6E6E73"><span>Tạm tính</span><span>{{subtotalText}}</span></div>
+      <div style="display:flex;justify-content:space-between;color:#6E6E73"><span>Giảm giá</span><button type="button" style="border:0;background:none;padding:0;color:#4F46E5;font-size:13px">Thêm giảm giá</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-weight:600;font-size:14px">Tổng cộng</span><span style="font-weight:600;font-size:22px">{{subtotalText}}</span></div>
+    </div>
+    <div style="flex:none;display:flex;gap:8px;padding:0 16px 16px">
+      <button type="button" style="flex:1;height:48px;border:0;border-radius:8px;background:#FDEBD7;font-size:15px;font-weight:600;color:#7A3A0C">Gửi bếp ({{unsentCount}})</button>
+      <button type="button" style="flex:1.4;height:48px;border:0;border-radius:8px;background:{{accent}};font-size:15px;font-weight:600;color:#fff">Thanh toán</button>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4F46E5","options":["#4F46E5","#0A66D8","#0E7C74","#1D1D1F"]},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      cat: 'all',
+      channel: 'dine',
+      lines: [
+        { key: 'a', pid: 'p1', name: 'Cà phê sữa đá', opts: 'Size L · Ít đá', price: 35000, qty: 2, sent: true },
+        { key: 'b', pid: 'p5', name: 'Trà đào cam sả', opts: 'Size M · 50% đường', price: 45000, qty: 1, sent: true },
+        { key: 'c', pid: 'p9', name: 'Bánh croissant', opts: 'Hâm nóng', price: 32000, qty: 1, sent: false }
+      ]
+    };
+    this.seq = 0;
+  }
+  money(v) { return v.toLocaleString('vi-VN') + ' đ'; }
+  renderVals() {
+    const accent = this.props.accent ?? '#4F46E5';
+    const cats = [
+      { id: 'all', name: 'Tất cả', glyph: '≡', c: accent, tint: '#EEEDFD', ink: '#3730A3' },
+      { id: 'coffee', name: 'Cà phê', glyph: 'C', c: '#D9731A', tint: '#FDEEDF', ink: '#8A4310' },
+      { id: 'tea', name: 'Trà', glyph: 'T', c: '#2E9E5B', tint: '#E3F4EA', ink: '#1B6A3B' },
+      { id: 'juice', name: 'Nước ép', glyph: 'N', c: '#DB3F75', tint: '#FCE6EE', ink: '#9E1F4C' },
+      { id: 'cake', name: 'Bánh', glyph: 'B', c: '#B8860B', tint: '#FBF1D6', ink: '#6E4E00' },
+      { id: 'other', name: 'Khác', glyph: 'K', c: '#1C97B0', tint: '#E0F3F7', ink: '#11606F' }
+    ];
+    const byId = {}; cats.forEach((c) => { byId[c.id] = c; });
+    const all = [
+      { id: 'p1', cat: 'coffee', name: 'Cà phê sữa đá', note: 'Size M / L', price: 35000 },
+      { id: 'p2', cat: 'coffee', name: 'Cà phê đen', note: 'Nóng / đá', price: 29000 },
+      { id: 'p3', cat: 'coffee', name: 'Bạc xỉu', note: 'Size M / L', price: 39000 },
+      { id: 'p4', cat: 'coffee', name: 'Cold brew', note: 'Size M', price: 49000, out: true },
+      { id: 'p5', cat: 'tea', name: 'Trà đào cam sả', note: 'Size M / L · topping', price: 45000 },
+      { id: 'p6', cat: 'tea', name: 'Trà sữa', note: 'Size M / L · topping', price: 42000 },
+      { id: 'p7', cat: 'tea', name: 'Trà xanh', note: 'Nóng / đá', price: 30000 },
+      { id: 'p8', cat: 'juice', name: 'Nước cam', note: 'Size M', price: 40000 },
+      { id: 'p9', cat: 'cake', name: 'Bánh croissant', note: 'Hâm nóng tùy chọn', price: 32000 },
+      { id: 'p10', cat: 'cake', name: 'Bánh tiramisu', note: 'Phần', price: 48000 },
+      { id: 'p11', cat: 'other', name: 'Nước suối', note: 'Chai 500ml', price: 15000 },
+      { id: 'p12', cat: 'other', name: 'Sữa chua', note: 'Hũ', price: 20000 }
+    ];
+    const s = this.state;
+    const btn = 'width:100%;display:flex;justify-content:space-between;align-items:center;height:38px;margin-bottom:2px;padding:0 10px;border:0;border-radius:6px;font-size:13px;text-align:left;';
+    const catsV = cats.map((c) => {
+      const on = s.cat === c.id;
+      const count = c.id === 'all' ? all.length : all.filter((p) => p.cat === c.id).length;
+      return { ...c, count, countColor: on ? '#FFFFFF' : '#616166',
+        iconStyle: 'width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;background:' + c.c + (on ? ';box-shadow:0 0 0 1.5px #fff' : ''),
+        style: btn + (on ? 'background:' + accent + ';color:#fff;font-weight:600' : 'background:transparent;color:#1D1D1F'),
+        pick: () => this.setState({ cat: c.id }) };
+    });
+    const shown = all.filter((p) => s.cat === 'all' || p.cat === s.cat);
+    const tile = 'height:132px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;box-sizing:border-box;border:1px solid #D9D9DE;border-radius:8px;text-align:left;color:#1D1D1F;';
+    const chip = 'width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;';
+    const initials = (n) => n.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const products = shown.map((p) => ({ ...p, out: !!p.out, priceText: this.money(p.price), initials: initials(p.name),
+      chipStyle: chip + (p.out ? 'background:#E8E8EC;color:#6E6E73' : 'background:' + byId[p.cat].tint + ';color:' + byId[p.cat].ink),
+      style: tile + (p.out ? 'background:#F4F4F6;color:#6E6E73;cursor:not-allowed' : 'background:#fff'),
+      add: () => this.add(p) }));
+    const qbtn = 'width:30px;height:28px;border:0;background:#F7F7F8;font-size:15px;';
+    const lines = s.lines.map((l) => ({ ...l, totalText: this.money(l.price * l.qty),
+      color: byId[(all.find((p) => p.id === l.pid) ?? { cat: 'other' }).cat].c,
+      decStyle: qbtn + (l.sent ? 'color:#B0B0B5;cursor:not-allowed' : 'color:#1D1D1F'),
+      inc: () => this.change(l.key, 1), dec: () => this.change(l.key, -1) }));
+    const subtotal = s.lines.reduce((t, l) => t + l.price * l.qty, 0);
+    const seg = 'height:26px;padding:0 12px;border:0;border-radius:5px;font-size:13px;';
+    const segOn = seg + 'background:#fff;color:#1D1D1F;font-weight:500;box-shadow:0 0 0 .5px #C9C9CF';
+    const segOff = seg + 'background:transparent;color:#4A4A4F';
+    return {
+      accent, cats: catsV, products, lines,
+      catName: cats.find((c) => c.id === s.cat).name, shownCount: shown.length,
+      lineCount: s.lines.length, empty: s.lines.length === 0,
+      unsentCount: s.lines.filter((l) => !l.sent).reduce((t, l) => t + l.qty, 0),
+      subtotalText: this.money(subtotal),
+      channelText: s.channel === 'dine' ? 'Tại chỗ' : 'Mang về',
+      dineStyle: s.channel === 'dine' ? segOn : segOff, takeStyle: s.channel === 'take' ? segOn : segOff,
+      dineIn: () => this.setState({ channel: 'dine' }), takeAway: () => this.setState({ channel: 'take' })
+    };
+  }
+  add(p) {
+    const lines = this.state.lines.slice();
+    const i = lines.findIndex((l) => l.pid === p.id && !l.sent);
+    if (i >= 0) { lines[i] = { ...lines[i], qty: lines[i].qty + 1 }; }
+    else { this.seq += 1; lines.push({ key: 'n' + this.seq, pid: p.id, name: p.name, opts: 'Mặc định', price: p.price, qty: 1, sent: false }); }
+    this.setState({ lines });
+  }
+  change(key, d) {
+    const lines = this.state.lines
+      .map((l) => (l.key === key ? { ...l, qty: l.qty + d } : l))
+      .filter((l) => l.qty > 0);
+    this.setState({ lines });
+  }
+}
+</script>
+</body>
+</html>

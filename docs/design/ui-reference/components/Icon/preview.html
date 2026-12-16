@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=72 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Icon</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){var n=['search','plus','minus','x','check','chevron-down','chevron-right','bell','more','trash','edit','print','info','alert','success','store','cart','chart','box','users','settings','clock','receipt'];return h('div',{className:'sf-row',style:{gap:14}},n.map(function(k){return h(E.Icon,{key:k,name:k,size:18,label:k});}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

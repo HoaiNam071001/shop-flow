@@ -1,0 +1,13 @@
+<!-- @dsCard group="Data display" height=230 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Table</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-stage'},h(E.Table,{columns:[{key:'code',label:'Mã đơn',render:function(r){return h('span',{style:{fontFamily:'var(--font-mono)',fontSize:12}},r.code);}},{key:'table',label:'Bàn'},{key:'status',label:'Trạng thái',render:function(r){return h(E.Badge,{tone:r.tone},r.status);}},{key:'total',label:'Tổng',align:'right',render:function(r){return E.formatMoney(r.total);}}],rows:[{id:1,code:'HN01-0042',table:'Bàn 05',status:'Đã gửi bếp',tone:'warning',total:147000},{id:2,code:'HN01-0041',table:'Mang về',status:'Đã thanh toán',tone:'success',total:84000,selected:true},{id:3,code:'HN01-0040',table:'Bàn 02',status:'Đã hủy',tone:'danger',total:0}]}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

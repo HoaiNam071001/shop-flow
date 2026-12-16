@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=72 -->
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>IconButton</title></head>
+<body>
+<div id="root"></div>
+<script>
+var E = window.ShopFlowUI, h = React.createElement;
+function Demo(){return h('div',{className:'sf-row'},h(E.IconButton,{icon:'bell',label:'Thông báo'}),h(E.IconButton,{icon:'print',label:'In hóa đơn'}),h(E.IconButton,{icon:'more',label:'Thêm thao tác',variant:'ghost'}),h(E.IconButton,{icon:'edit',label:'Sửa',size:'sm'}),h(E.IconButton,{icon:'plus',label:'Thêm',size:'lg'}));}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

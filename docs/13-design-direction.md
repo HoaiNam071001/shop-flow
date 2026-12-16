@@ -41,7 +41,7 @@
 
 Có bộ tối (dark) tương ứng; mọi cặp chữ/nền đạt tương phản WCAG AA.
 
-> **Nguồn sự thật của token:** [design/tokens.json](design/tokens.json) (51 màu cho cả sáng và tối, 9 kiểu chữ, khoảng cách, bo góc, bóng, kích thước điều khiển). Bảng trên là tóm tắt; khi khác nhau thì theo file JSON. Bản tham chiếu có xem trước trực tiếp nằm ở design system **ShopFlow UI** trên Claude (riêng tư): https://claude.ai/artifact/8uCc2jNpbZ6Pv2DdrhHtnr
+> **Nguồn sự thật của token:** [design/ui-reference/tokens.json](design/ui-reference/tokens.json) (51 màu cho cả sáng và tối, 9 kiểu chữ, khoảng cách, bo góc, bóng, kích thước điều khiển). Bảng trên là tóm tắt; khi khác nhau thì theo file JSON. Bản tham chiếu có xem trước trực tiếp nằm ở design system **ShopFlow UI** trên Claude (riêng tư): https://claude.ai/artifact/8uCc2jNpbZ6Pv2DdrhHtnr
 
 ## 3. Quy tắc theo bề mặt
 
