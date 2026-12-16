@@ -41,6 +41,8 @@
 
 Có bộ tối (dark) tương ứng; mọi cặp chữ/nền đạt tương phản WCAG AA.
 
+> **Nguồn sự thật của token:** [design/tokens.json](design/tokens.json) (51 màu cho cả sáng và tối, 9 kiểu chữ, khoảng cách, bo góc, bóng, kích thước điều khiển). Bảng trên là tóm tắt; khi khác nhau thì theo file JSON. Bản tham chiếu có xem trước trực tiếp nằm ở design system **ShopFlow UI** trên Claude (riêng tư): https://claude.ai/artifact/8uCc2jNpbZ6Pv2DdrhHtnr
+
 ## 3. Quy tắc theo bề mặt
 
 | Bề mặt | Đặc điểm |
@@ -57,7 +59,8 @@ Có bộ tối (dark) tương ứng; mọi cặp chữ/nền đạt tương ph�
 | Demo phong cách | P03 Bán hàng (một trang, bấm được: lọc danh mục, thêm món, đổi số lượng, đổi kênh) | Đã có: [canvas ShopFlow POS demo](https://claude.ai/artifact/HBBTFWqj4ymVqdC3ZhpxDh) (riêng tư, chỉ chủ tài khoản mở được) |
 | Đợt 1 | P04, P08, P02, P05, K02, Q02-Q04, C07, A10, A13, A51 | Chưa làm |
 | Đợt 2 | Các màn ★★ trong [12-screens.md](12-screens.md) | Chưa làm |
-| Design system | Chuyển tokens và component dùng chung ([12-screens.md §11](12-screens.md#11-component-dùng-chung-suy-ra-từ-danh-sách-màn-hình)) thành `packages/ui` | Sau khi chốt đợt 1 |
+| Nền UI (design system) | Token sáng/tối, kiểu chữ, khoảng cách, bo góc, bóng; 39 component: Button, IconButton, ButtonGroup, Icon, TextField, Textarea, Select, SearchField, Checkbox, RadioGroup, Switch, Stepper, Kbd, Tabs, SegmentedControl, Sidebar, Breadcrumb, Pagination, Toolbar, Modal, Sheet, Menu, Tooltip, Toast, Alert, Badge, Skeleton, ProgressBar, Spinner, Avatar, Card, StatCard, Table, EmptyState, Divider, ProductTile, OrderLine, NumericKeypad, MoneyDisplay | Đã có bản tham chiếu |
+| `packages/ui` | Chuyển token thành CSS variables + cấu hình Tailwind, viết lại component bằng TypeScript theo cùng API, có test và Storybook | Tuần 1-2 khi dựng code |
 
 Bản thiết kế được lưu trên canvas Design của Claude; khi chốt sẽ xuất ảnh vào `docs/design/`.
 
