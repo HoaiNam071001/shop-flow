@@ -15,7 +15,8 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 | 08 | [Áp dụng engineering-standards](08-engineering-standards.md) | Chuẩn code, git, CI/CD, test, DoD, AI |
 | 09 | [Bản đồ học tập](09-learning-map.md) | Kỹ thuật FE/BE sẽ học, tham khảo hệ thống khác |
 | 10 | [App cho chủ](10-owner-app.md) | App mobile native: chức năng, backend cần thêm, kỹ thuật, bảo mật |
-| 11 | [Chi tiết chức năng theo role](11-role-features-detail.md) | Từng role làm được gì, quy tắc, permission, màn hình, luồng duyệt, câu hỏi cần chốt |
+| 11 | [Chi tiết chức năng theo role](11-role-features-detail.md) | Từng role làm được gì, quy tắc, permission, luồng duyệt, quyết định phạm vi MVP |
+| 12 | [Danh sách màn hình](12-screens.md) | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe |
 | | [ADR](adr/README.md) | Các quyết định kiến trúc |
 
 ## Trạng thái

@@ -9,13 +9,14 @@ Quy ước: **MVP / V2 / V3** là giai đoạn ([02-features-roadmap.md](02-feat
 1. [Khách](#1-khách-không-đăng-nhập)
 2. [Thành viên](#2-thành-viên)
 3. [Thu ngân](#3-thu-ngân--bán-hàng)
+   - [Phục vụ](#3b-phục-vụ)
 4. [Chế biến](#4-chế-biến)
 5. [Thủ kho](#5-thủ-kho)
 6. [Quản lý chi nhánh](#6-quản-lý-chi-nhánh)
 7. [Chủ / Admin](#7-chủ--admin)
 8. [Hệ thống ngoài](#8-hệ-thống-ngoài)
 9. [Luồng duyệt](#9-luồng-duyệt)
-10. [Câu hỏi cần chốt](#10-câu-hỏi-cần-chốt)
+10. [Quyết định phạm vi MVP](#10-quyết-định-phạm-vi-mvp)
 
 ---
 
@@ -123,6 +124,26 @@ Gán theo chi nhánh. Làm việc trong **ca**. Giao diện tối ưu cho tablet
 | Quét mã vạch, cân điện tử [M bán lẻ] | V2 |
 
 **Không làm được:** xóa món đã gửi bếp không qua duyệt, giảm giá vượt mức, hoàn tiền trực tiếp, xem giá vốn/lãi, sửa menu và giá, xem chi nhánh khác.
+
+---
+
+## 3b. Phục vụ
+
+Nhân viên cầm điện thoại/tablet đi bàn. Gán theo chi nhánh. Là **tập con của Thu ngân**: không thu tiền, không ca, không giảm giá.
+
+| Chức năng | Permission | Quy tắc | GĐ |
+|---|---|---|---|
+| Xem sơ đồ bàn, trạng thái bàn [M] | `table.view` | Realtime | MVP |
+| Mở bàn, tạo đơn, chọn món, ghi chú, gửi bếp | `order.create`, `order.edit`, `order.send` | Như thu ngân | MVP |
+| Xác nhận đơn khách tự gọi qua QR | `order.confirm` | | MVP |
+| Xem trạng thái món theo bàn, món đã xong chờ bưng | `order.view` | Nhận thông báo khi món xong | MVP |
+| Đánh dấu đã phục vụ | `order.serve` | | MVP |
+| Nhận và xử lý gọi nhân viên | `call.view` | | MVP |
+| Chuyển bàn | `order.transfer_table` | | MVP |
+| Yêu cầu hủy món đã gửi | `order.void_request` | Quản lý duyệt | MVP |
+| Báo khách muốn thanh toán (chuyển bill cho thu ngân) | `payment.request` | | MVP |
+
+**Không làm được:** thu tiền, hoàn tiền, giảm giá, mở/chốt ca, gộp/tách bill (thu ngân làm), xem báo cáo.
 
 ---
 
@@ -332,22 +353,22 @@ Quy tắc chung: người duyệt không được là người tạo; mọi quy�
 
 ---
 
-## 10. Câu hỏi cần chốt
+## 10. Quyết định phạm vi MVP
 
-Trả lời các câu này để chốt phạm vi MVP trước khi thiết kế giao diện:
+Các câu hỏi mở đã được chốt như sau. Mọi giá trị số là **mặc định có thể cấu hình** (`setting_definitions`), không viết cứng.
 
-1. **Khách tự thanh toán qua QR** (VietQR trên điện thoại) có làm ở MVP không, hay chỉ thu ngân thu tiền?
-2. **Trừ kho** khi gửi bếp hay khi thanh toán? (Gửi bếp chính xác hơn với món pha chế, nhưng phải hoàn kho khi hủy.)
-3. **Một người có nhiều role** ở cùng chi nhánh (vừa thu ngân vừa pha chế) có cần ở MVP không?
-4. **Mức giảm giá tối đa** của thu ngân mặc định là bao nhiêu (ví dụ 10%)?
-5. **Ngưỡng chênh lệch két** cần duyệt mặc định là bao nhiêu (ví dụ 50.000đ)?
-6. **Quản lý chi nhánh có được tự tạo khuyến mãi** hay chỉ Admin?
-7. **Đơn mang về/giao hàng** có trong MVP hay để V2?
-8. **Có cần quầy thu ngân độc lập với phục vụ bàn** (nhân viên phục vụ cầm tablet gọi món, thu ngân chỉ thu tiền) ở MVP không? Nếu có cần thêm role Phục vụ.
-9. **Chủ có cần xem giá vốn** với mọi chi nhánh, và quản lý có được xem lãi gộp hay không?
-10. **Nhiều thiết bị cùng sửa một đơn** (hai thu ngân cùng một bàn): chặn sửa đồng thời hay cho phép gộp thay đổi?
+| # | Câu hỏi | Quyết định | Lý do |
+|---|---|---|---|
+| 1 | Khách tự thanh toán qua QR ở MVP? | **Không.** MVP: khách bấm "yêu cầu thanh toán", thu ngân thu (có VietQR tại quầy). Khách tự trả bằng VietQR ở **V2** | Webhook ngân hàng và đối soát làm chắc ở quầy trước; giảm rủi ro khách rời đi khi chưa xác nhận |
+| 2 | Trừ kho khi nào? | **Theo hành vi loại mặt hàng.** Món có công thức (`has_recipe`): trừ khi **gửi chế biến**. Hàng bán thẳng: trừ khi **thanh toán**. Ghi đè được bằng `inventory.deduct_on` | Pha chế tiêu hao nguyên liệu ngay khi làm; hàng bán lẻ chỉ ra khỏi kho khi bán xong |
+| 2a | Hủy món đã trừ kho? | Chưa chế biến: dòng sổ cái **hoàn kho**. Đã chế biến: ghi **hao hụt** | Phản ánh đúng thực tế |
+| 3 | Một người nhiều role cùng chi nhánh? | **Có, ngay MVP.** Quyền là hợp của các role; giao diện hiện các khu vực tương ứng | Quán nhỏ một người làm nhiều việc; mô hình `user_roles` đã hỗ trợ |
+| 4 | Mức giảm tối đa của thu ngân | **10%** đơn hàng (`discount.max_percent_cashier`) | Mức phổ biến, đủ cho xử lý tình huống nhỏ |
+| 5 | Ngưỡng chênh két cần duyệt | **50.000đ** (`shift.cash_variance_threshold`) | Đủ lớn để bỏ qua sai lệch tiền lẻ |
+| 6 | Quản lý chi nhánh tạo khuyến mãi? | **Có ở V2**, chỉ phạm vi chi nhánh mình, trong ngân sách đợt của Admin. MVP chỉ có giảm giá thủ công | Khuyến mãi là V2; tránh chi nhánh tạo khuyến mãi chồng chéo |
+| 7 | Mang về / giao hàng ở MVP? | **Mang về: MVP** (đơn không có bàn). **Giao hàng: V2** (địa chỉ, phí ship, người giao) | Mang về chỉ là kênh đơn giản; giao hàng kéo theo nhiều dữ liệu mới |
+| 8 | Role Phục vụ riêng? | **Có, ngay MVP** (xem [§3b](#3b-phục-vụ)) | Mô hình phục vụ cầm máy gọi món, thu ngân thu tiền rất phổ biến; chỉ là tập con quyền thu ngân |
+| 9 | Ai xem giá vốn, lãi gộp? | **Chủ/Admin: mọi chi nhánh.** **Quản lý: mặc định không**, Admin cấp `report.profit.view` khi muốn | Giá vốn là thông tin nhạy cảm kinh doanh |
+| 10 | Nhiều thiết bị cùng sửa một đơn | **Cho phép thêm đồng thời, chặn sửa xung đột.** Thêm món là các dòng mới (không đụng nhau). Sửa/xóa dòng và thao tác cả đơn (thanh toán, tách, gộp) dùng **optimistic locking** (`version`): ai lưu sau nhận lỗi `ORDER_VERSION_CONFLICT` và tải lại. Đơn mở được đồng bộ realtime tới các thiết bị khác | Không khóa cứng làm chậm giờ cao điểm, nhưng không mất dữ liệu |
 
-Từ các câu trả lời, bước tiếp theo là:
-1. Liệt kê **danh sách màn hình** theo role (từ các bảng trên) rồi thiết kế wireframe luồng chính.
-2. Chuyển từng dòng MVP thành **issue GitHub** có nhãn `module`, `phase`, `role`.
-3. Dựng khung monorepo và bắt đầu tuần 1.
+Bước tiếp theo: danh sách màn hình ([12-screens.md](12-screens.md)) → wireframe màn hình ưu tiên → issue GitHub → khung monorepo.

@@ -7,13 +7,14 @@
 | **Khách** (khách vãng lai) | Một bàn/phiên | Không đăng nhập. Định danh bằng QR bàn hoặc link, token ngắn hạn |
 | **Thành viên** | Toàn chuỗi | Khách có tài khoản/số điện thoại, có hạng, điểm, ví |
 | **Thu ngân / bán hàng** | Chi nhánh được gán | Mở bàn, tạo đơn, thanh toán, đóng ca |
+| **Phục vụ** | Chi nhánh được gán | Gọi món tại bàn, gửi bếp, bưng món. Không thu tiền |
 | **Chế biến** (bếp, pha chế, đóng gói) | Chi nhánh/trạm được gán | Xem và xử lý đơn cần chế biến. Chỉ ngành có bật module này |
 | **Thủ kho** | Chi nhánh | Nhập, xuất, kiểm kê, chuyển kho |
 | **Quản lý chi nhánh** | Một hoặc vài chi nhánh | Kế thừa Thu ngân và Thủ kho, duyệt hoàn tiền/hủy, báo cáo ca, xếp ca |
 | **Chủ / Admin** | Toàn chuỗi | Kế thừa Quản lý. Catalog, công thức, khuyến mãi, loyalty, nhân viên, phân quyền, cấu hình, báo cáo toàn chuỗi |
 | **Hệ thống ngoài** | | Ngân hàng/VietQR (webhook), app giao hàng, hệ thống hóa đơn điện tử |
 
-Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân`, `Quản lý ⊃ Thủ kho`.
+Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân ⊃ Phục vụ`, `Quản lý ⊃ Thủ kho`. Một người có thể giữ nhiều role cùng lúc, quyền là hợp của các role.
 
 > Role chỉ là **tập permission được đặt tên**. Hệ thống kiểm tra permission, không kiểm tra tên role (xem mục 4).
 

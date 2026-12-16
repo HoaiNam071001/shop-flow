@@ -40,7 +40,8 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 - [ ] Auth, role, permission, phạm vi chi nhánh, audit log
 - [ ] Catalog động: loại mặt hàng, thuộc tính (JSONB + định nghĩa), danh mục cây, sản phẩm, biến thể, nhóm tùy chọn
 - [ ] Giá theo chi nhánh có hiệu lực thời gian
-- [ ] Bàn, đơn hàng, vòng đời đơn (state machine), gộp/tách bill, chuyển bàn
+- [ ] Bàn, đơn hàng (tại chỗ, mang về), vòng đời đơn (state machine), gộp/tách bill, chuyển bàn, optimistic locking
+- [ ] Role Phục vụ: gọi món trên điện thoại, trạng thái món theo bàn
 - [ ] Gọi món QR cho khách
 - [ ] KDS realtime, định tuyến theo trạm
 - [ ] Thanh toán: tiền mặt, chuyển khoản, VietQR, nhiều phương thức, hoàn tiền có duyệt
