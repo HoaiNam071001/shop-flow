@@ -3,7 +3,7 @@
 ## Project
 
 ShopFlow: nền tảng bán hàng và quản lý cho cửa hàng bất kỳ (F&B, bán lẻ, dịch vụ), một chủ nhiều chi nhánh. Lõi dùng chung gồm bán hàng, kho, khuyến mãi, khách hàng thân thiết, báo cáo, phân quyền; các module ngành (bàn/bếp, mã vạch, lô/hạn dùng...) bật tắt theo cấu hình.
-Stack: TypeScript + React (Vite, PWA) + NestJS + PostgreSQL (Prisma) + Redis + BullMQ, monorepo pnpm + Turborepo.
+Stack: TypeScript + React (Vite, PWA) + React Native/Expo (app chủ) + NestJS + PostgreSQL (Prisma) + Redis + BullMQ, monorepo pnpm + Turborepo.
 Kế hoạch đầy đủ: `docs/README.md`. Quyết định kiến trúc: `docs/adr/`.
 
 ## Most important rule
@@ -30,7 +30,9 @@ Chưa xong cho đến khi `pnpm lint`, `pnpm typecheck`, test liên quan và `pn
 apps/web/        # React + Vite: POS, bếp (KDS), quản trị, trang gọi món QR
 apps/api/        # NestJS modular monolith
 apps/worker/     # BullMQ: email, cron, webhook, báo cáo
-packages/contracts/  # Zod schema + type dùng chung FE/BE, error code
+apps/mobile/     # Expo (React Native): app cho chủ/quản lý
+packages/contracts/  # Zod schema + type dùng chung FE/BE/mobile, error code
+packages/api-client/ # client API có type, dùng chung web và mobile
 packages/ui/  packages/utils/  packages/eslint-config/  packages/tsconfig/
 docs/            # kế hoạch, kiến trúc, ADR
 ```

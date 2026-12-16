@@ -10,5 +10,6 @@ Mỗi quyết định kiến trúc quan trọng của ShopFlow được ghi lạ
 | [0004](0004-hybrid-dynamic-catalog.md) | Catalog động theo mô hình lai (cột + JSONB có schema) | Accepted |
 | [0005](0005-ledger-pattern.md) | Tồn kho, điểm, ví dùng sổ cái bất biến | Accepted |
 | [0006](0006-multi-branch-scoping.md) | Đa chi nhánh bằng `branch_id`, RBAC theo permission có phạm vi | Accepted |
+| [0007](0007-owner-mobile-app-expo.md) | App native cho chủ/quản lý bằng React Native (Expo) | Accepted |
 
 Quy trình: copy mẫu, đánh số tiếp theo, mở PR, merge khi được duyệt. ADR không sửa nội dung sau khi Accepted; thay đổi quyết định bằng ADR mới và đánh dấu ADR cũ là `Superseded`.

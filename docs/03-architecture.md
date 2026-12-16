@@ -38,6 +38,7 @@ Theo bảng chọn theo quy mô: sản phẩm thật, có nhiều client (POS, b
 | DB | PostgreSQL + Prisma | JSONB, transaction, Row Level Security, ràng buộc toàn vẹn |
 | Cache, queue | Redis + BullMQ | Cache cấu hình, pub/sub realtime, hàng đợi job |
 | Realtime | Socket.IO (hoặc SSE) | Rooms theo chi nhánh/trạm |
+| Mobile (chủ/quản lý) | React Native + Expo, Expo Router, expo-notifications, EAS | Push, sinh trắc học, dùng chung `contracts` ([ADR-0007](adr/0007-owner-mobile-app-expo.md), [10-owner-app.md](10-owner-app.md)) |
 | Test | Vitest, Testing Library, Playwright, Testcontainers | Theo [core/testing.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/testing.md) |
 | Hạ tầng | Docker, docker-compose, GitHub Actions, VPS hoặc Fly.io/Railway | Bắt đầu rẻ, dễ học |
 | Observability | pino, OpenTelemetry, Sentry, health check | Theo [system-overview.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/architecture/system-overview.md) |
@@ -49,9 +50,11 @@ shop-flow/
 ├── apps/
 │   ├── web/              # React + Vite: POS, KDS, admin, trang QR
 │   ├── api/              # NestJS: modular monolith
-│   └── worker/           # BullMQ consumers, cron
+│   ├── worker/           # BullMQ consumers, cron
+│   └── mobile/           # Expo (React Native): app cho chủ/quản lý
 ├── packages/
-│   ├── contracts/        # Zod schema + type + error code dùng chung FE/BE
+│   ├── contracts/        # Zod schema + type + error code dùng chung FE/BE/mobile
+│   ├── api-client/       # Client gọi API có type, dùng chung web và mobile
 │   ├── ui/               # Component dùng chung
 │   ├── utils/            # Hàm thuần: tiền, ngày, đơn vị
 │   ├── promotion-engine/ # Engine khuyến mãi thuần (không phụ thuộc framework)
@@ -94,7 +97,9 @@ apps/api/src/modules/
 ├── reporting/       # truy vấn tổng hợp, bảng tóm tắt
 ├── realtime/        # gateway, rooms
 ├── audit/           # audit log
-└── notification/    # email, SMS/Zalo, push
+├── approval/        # yêu cầu cần duyệt (hoàn tiền, hủy, giảm giá)
+├── alert/           # luật cảnh báo, đánh giá, tạo cảnh báo
+└── notification/    # email, SMS/Zalo, push (Expo Push)
 ```
 
 Quy tắc giao tiếp:

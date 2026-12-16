@@ -10,10 +10,11 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ (F&B, bán l�
 - Phân quyền RBAC theo permission và phạm vi chi nhánh.
 - Cấu hình, theme, feature flag chỉnh động bởi quản lý.
 - Realtime (màn hình bếp), gọi món QR, PWA có offline.
+- App mobile (React Native/Expo) cho chủ và quản lý: dashboard, duyệt yêu cầu, cảnh báo push.
 
 ## Stack dự kiến
 
-TypeScript, React + Vite (PWA), NestJS, PostgreSQL + Prisma, Redis + BullMQ, pnpm + Turborepo.
+TypeScript, React + Vite (PWA), React Native + Expo (app chủ), NestJS, PostgreSQL + Prisma, Redis + BullMQ, pnpm + Turborepo.
 
 ## Tài liệu
 

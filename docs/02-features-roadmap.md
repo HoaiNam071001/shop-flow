@@ -28,7 +28,8 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 | Offline mode | L | PWA, hàng đợi đồng bộ | V2 |
 | Hóa đơn điện tử | L | Xuất qua nhà cung cấp HĐĐT | V3 |
 | Gom đơn kênh ngoài | L | GrabFood, ShopeeFood, website | V3 |
-| App cho chủ (mobile) | L | Xem doanh thu, cảnh báo bất thường | V3 |
+| App cho chủ (mobile, Expo) | L | Dashboard, duyệt yêu cầu, cảnh báo push ([10-owner-app.md](10-owner-app.md)) | V2, V3 |
+| Duyệt yêu cầu, cảnh báo | L | `approval_requests`, `alert_rules`, push | V2 |
 | AI | L | Hỏi đáp báo cáo, gợi ý nhập hàng, OCR hóa đơn nhập | V3 |
 | API và webhook mở | L | Tích hợp bên ngoài | V3 |
 
@@ -58,12 +59,14 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 - [ ] Nhân sự: ca, chấm công
 - [ ] Module bán lẻ: mã vạch, đổi trả, lô, hạn dùng
 - [ ] Row Level Security cho dữ liệu chi nhánh
+- [ ] App mobile cho chủ/quản lý (bản đầu): đăng nhập sinh trắc học, dashboard, duyệt yêu cầu, cảnh báo push
+- [ ] Backend cho app: `approval_requests`, `alert_rules`, `device_tokens`, module `alert`, `approval`
 
 ### V3: mở rộng và thông minh
 - [ ] Ví nạp tiền, thẻ quà tặng, giới thiệu bạn bè
 - [ ] Hóa đơn điện tử
 - [ ] Gom đơn từ app giao hàng
-- [ ] App mobile cho chủ, thông báo bất thường (hủy món nhiều, chênh két)
+- [ ] App mobile nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự, xem audit
 - [ ] AI: hỏi đáp báo cáo, dự báo nhập hàng, OCR phiếu nhập
 - [ ] API và webhook mở, Zalo/SMS chiến dịch, phân khúc khách (RFM)
 

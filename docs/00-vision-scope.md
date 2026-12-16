@@ -36,13 +36,14 @@ Chủ cửa hàng/chuỗi, quản lý, thu ngân, nhân viên kho, nhân viên c
 - Cấu hình và theme động do quản lý thay đổi.
 - Báo cáo doanh thu, lãi gộp, hao hụt, so sánh chi nhánh.
 - Realtime (màn hình bếp, thông báo), PWA có chế độ offline.
+- App mobile native cho chủ/quản lý: dashboard, duyệt yêu cầu, cảnh báo push ([10-owner-app.md](10-owner-app.md)).
 
 ### Ngoài phạm vi (non-goals)
 - Microservices, microfrontend.
 - GraphQL ở MVP.
 - Multi-tenant nhiều chủ độc lập (chỉ một tổ chức nhiều chi nhánh). Vẫn giữ `organization_id` để mở rộng sau.
 - Kế toán đầy đủ (sổ sách, thuế phức tạp). Chỉ xuất dữ liệu cho phần mềm kế toán.
-- Ứng dụng mobile native (dùng PWA).
+- Ứng dụng native cho khách và nhân viên bán hàng (dùng PWA). Chỉ có app native cho chủ/quản lý ([10-owner-app.md](10-owner-app.md)).
 - Tích hợp phần cứng chuyên dụng ở MVP (máy in nhiệt tiêu chuẩn thì có, cân điện tử, máy quét thẻ thì sau).
 
 ## 5. Tên dự án

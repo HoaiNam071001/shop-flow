@@ -9,6 +9,7 @@ Dự án tuân theo [HoaiNam071001/engineering-standards](https://github.com/Hoa
 | `packages/*`, mọi code | [javascript](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/javascript), [typescript](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/typescript) |
 | `apps/web` | [react](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/react) (Vite SPA) |
 | `apps/api`, `apps/worker` | [nodejs](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/nodejs) (NestJS) |
+| `apps/mobile` | Chưa có stack riêng: dùng `core`, `typescript`, phần hook/data/form của `react`; tạo stack `react-native` bằng `scripts/new-stack.sh` ([10-owner-app.md](10-owner-app.md#9-chuẩn-kỹ-thuật)) |
 
 Bản luật cứng (`core` + 4 stack trên) đã được nhúng vào [AGENTS.md](../AGENTS.md) bằng `scripts/setup-ai.sh`.
 

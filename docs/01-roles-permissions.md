@@ -66,6 +66,7 @@ Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân`, `Quản lý ⊃ Thủ kho`.
 - Tạo nhân viên, gán role và phạm vi, khóa tài khoản.
 - Cấu hình hệ thống, theme, feature flag, bàn, trạm in, tài khoản ngân hàng.
 - Báo cáo doanh thu, lãi gộp, hao hụt, so sánh chi nhánh, audit log.
+- Trên **app mobile** (V2): xem dashboard, duyệt yêu cầu, nhận cảnh báo ([10-owner-app.md](10-owner-app.md)).
 
 ## 3. Sơ đồ use case
 
@@ -113,6 +114,9 @@ flowchart LR
             U18[Nhân viên, phân quyền]
             U19[Cấu hình, theme]
             U20[Báo cáo toàn chuỗi]
+            U23[App mobile: dashboard]
+            U24[App mobile: duyệt yêu cầu]
+            U25[App mobile: nhận cảnh báo]
         end
         subgraph Member[Thành viên]
             U21[Xem hạng, điểm, ví]
@@ -125,8 +129,8 @@ flowchart LR
     TN --> U4 & U5 & U6 & U7
     CB --> U8 & U9 & U10
     TK --> U11 & U12
-    QL --> U13 & U14 & U15
-    AD --> U16 & U17 & U18 & U19 & U20
+    QL --> U13 & U14 & U15 & U23 & U24 & U25
+    AD --> U16 & U17 & U18 & U19 & U20 & U23 & U24 & U25
     U6 -.-> NH
     TV -. kế thừa .-> K
     QL -. kế thừa .-> TN

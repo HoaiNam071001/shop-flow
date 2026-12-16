@@ -14,6 +14,7 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 | 07 | [Module theo ngành](07-industry-modules.md) | Preset ngành, bật tắt module |
 | 08 | [Áp dụng engineering-standards](08-engineering-standards.md) | Chuẩn code, git, CI/CD, test, DoD, AI |
 | 09 | [Bản đồ học tập](09-learning-map.md) | Kỹ thuật FE/BE sẽ học, tham khảo hệ thống khác |
+| 10 | [App cho chủ](10-owner-app.md) | App mobile native: chức năng, backend cần thêm, kỹ thuật, bảo mật |
 | | [ADR](adr/README.md) | Các quyết định kiến trúc |
 
 ## Trạng thái

@@ -16,6 +16,7 @@
 | Biểu đồ, dashboard | Báo cáo |
 | i18n, định dạng tiền và ngày theo locale | Toàn app |
 | Accessibility, bàn phím nhanh cho thu ngân | POS |
+| React Native + Expo, điều hướng, push notification, sinh trắc học, lưu trữ an toàn, EAS Build/Update | App cho chủ |
 | Hiệu năng: code splitting, size-limit, Lighthouse | `apps/web` |
 | Test: Testing Library, Playwright | Mọi luồng chính |
 
@@ -39,6 +40,7 @@
 | Observability: log JSON, metrics, tracing, Sentry | Vận hành |
 | Docker, CI/CD, deploy, rollback | Hạ tầng |
 | Tích hợp bên thứ ba, OAuth, AI/LLM | App giao hàng, hỏi đáp báo cáo |
+| Hàng chờ duyệt, luật cảnh báo, push notification | App cho chủ |
 
 ## 2. Học từ các hệ thống khác
 
@@ -78,6 +80,6 @@
 | Cảnh báo sắp hết nguyên liệu, cổng nhà cung cấp | MVP, V2 |
 | Hóa đơn điện tử | V3 |
 | Gom đơn kênh ngoài (GrabFood, ShopeeFood) | V3 |
-| App mobile cho chủ, cảnh báo bất thường | V3 |
+| App mobile cho chủ: dashboard, duyệt yêu cầu, cảnh báo | V2 (bản đầu), V3 (nâng cao) |
 | Hỏi đáp báo cáo bằng AI, dự báo nhập hàng | V3 |
 | API và webhook mở | V3 |
