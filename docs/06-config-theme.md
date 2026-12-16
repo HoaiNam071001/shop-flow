@@ -4,13 +4,13 @@ Mục tiêu: quản lý (có permission) thêm và sửa cấu hình, theme, b�
 
 ## 1. Mô hình
 
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
+| Bảng                  | Cột chính                                                                                  | Ghi chú                                             |
+| --------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------- |
 | `setting_definitions` | key, type, json_schema, default_value, allowed_scopes, edit_permission, group, description | Khai báo cấu hình nào tồn tại, kiểu gì, ai được sửa |
-| `settings` | scope_type (`org`, `branch`, `role`, `user`), scope_id, key, value jsonb, version | Giá trị theo phạm vi |
-| `themes` | organization_id, branch_id nullable, name, tokens jsonb, is_active | Màu, logo, font, bố cục |
-| `feature_flags` | key, enabled, rollout jsonb, scope | Bật theo chi nhánh/role |
-| `setting_history` | setting_id, old_value, new_value, changed_by, changed_at | Audit và hoàn tác |
+| `settings`            | scope_type (`org`, `branch`, `role`, `user`), scope_id, key, value jsonb, version          | Giá trị theo phạm vi                                |
+| `themes`              | organization_id, branch_id nullable, name, tokens jsonb, is_active                         | Màu, logo, font, bố cục                             |
+| `feature_flags`       | key, enabled, rollout jsonb, scope                                                         | Bật theo chi nhánh/role                             |
+| `setting_history`     | setting_id, old_value, new_value, changed_by, changed_at                                   | Audit và hoàn tác                                   |
 
 ## 2. Cách đọc cấu hình (kế thừa)
 
@@ -29,17 +29,17 @@ Giá trị gần người dùng nhất thắng, nhưng chỉ phạm vi nằm tro
 
 ## 4. Ví dụ cấu hình
 
-| Key | Kiểu | Phạm vi | Ý nghĩa |
-|---|---|---|---|
-| `inventory.deduct_on` | enum `send_to_kitchen`/`payment` | org, branch | Thời điểm trừ kho |
-| `order.allow_qr_order` | boolean | branch | Bật gọi món QR |
-| `catalog.branch_products_enabled` | boolean | org, branch | Cho phép quản lý chi nhánh tạo món riêng (chờ duyệt). Mặc định tắt |
-| `payment.methods_enabled` | string[] | branch | Phương thức thanh toán |
-| `receipt.template` | object | branch | Mẫu hóa đơn, footer, logo |
-| `discount.max_percent_cashier` | number | org, branch | Mức giảm tối đa của thu ngân |
-| `loyalty.points_expiry_months` | number | org | Hạn điểm |
-| `shift.business_day_cutoff` | time | branch | Giờ chốt ngày kinh doanh |
-| `ui.density` | enum | user | Giao diện gọn/thoáng |
+| Key                               | Kiểu                             | Phạm vi     | Ý nghĩa                                                            |
+| --------------------------------- | -------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `inventory.deduct_on`             | enum `send_to_kitchen`/`payment` | org, branch | Thời điểm trừ kho                                                  |
+| `order.allow_qr_order`            | boolean                          | branch      | Bật gọi món QR                                                     |
+| `catalog.branch_products_enabled` | boolean                          | org, branch | Cho phép quản lý chi nhánh tạo món riêng (chờ duyệt). Mặc định tắt |
+| `payment.methods_enabled`         | string[]                         | branch      | Phương thức thanh toán                                             |
+| `receipt.template`                | object                           | branch      | Mẫu hóa đơn, footer, logo                                          |
+| `discount.max_percent_cashier`    | number                           | org, branch | Mức giảm tối đa của thu ngân                                       |
+| `loyalty.points_expiry_months`    | number                           | org         | Hạn điểm                                                           |
+| `shift.business_day_cutoff`       | time                             | branch      | Giờ chốt ngày kinh doanh                                           |
+| `ui.density`                      | enum                             | user        | Giao diện gọn/thoáng                                               |
 
 ## 5. Theme
 

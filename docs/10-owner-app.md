@@ -15,23 +15,25 @@
 ## 2. Chức năng
 
 ### Bản đầu (V4)
-| Nhóm | Chức năng |
-|---|---|
-| Đăng nhập | Email/mật khẩu, sinh trắc học (Face ID/vân tay), phiên lưu an toàn (Keychain/Keystore) |
-| Tổng quan | Doanh thu hôm nay, số đơn, giá trị đơn trung bình, so với hôm qua/tuần trước, theo chi nhánh |
-| Chi nhánh | Chọn một hoặc tất cả chi nhánh, trạng thái ca đang mở, doanh thu theo giờ |
-| Duyệt yêu cầu | Danh sách chờ duyệt (hoàn tiền, hủy món đã chế biến, giảm giá vượt mức), duyệt hoặc từ chối kèm lý do |
-| Cảnh báo (push) | Hủy món nhiều bất thường, chênh lệch két cuối ca, nguyên liệu sắp hết, doanh thu thấp bất thường |
-| Kho nhanh | Xem tồn thấp theo chi nhánh |
+
+| Nhóm            | Chức năng                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| Đăng nhập       | Email/mật khẩu, sinh trắc học (Face ID/vân tay), phiên lưu an toàn (Keychain/Keystore)                |
+| Tổng quan       | Doanh thu hôm nay, số đơn, giá trị đơn trung bình, so với hôm qua/tuần trước, theo chi nhánh          |
+| Chi nhánh       | Chọn một hoặc tất cả chi nhánh, trạng thái ca đang mở, doanh thu theo giờ                             |
+| Duyệt yêu cầu   | Danh sách chờ duyệt (hoàn tiền, hủy món đã chế biến, giảm giá vượt mức), duyệt hoặc từ chối kèm lý do |
+| Cảnh báo (push) | Hủy món nhiều bất thường, chênh lệch két cuối ca, nguyên liệu sắp hết, doanh thu thấp bất thường      |
+| Kho nhanh       | Xem tồn thấp theo chi nhánh                                                                           |
 
 ### Bản nâng cao (sau bản đầu)
-| Nhóm | Chức năng |
-|---|---|
-| Hỏi đáp báo cáo bằng AI | "Doanh thu chi nhánh Q1 tuần này so với tuần trước?" |
-| Khuyến mãi nhanh | Bật/tắt khuyến mãi, tạo voucher |
-| Nhân sự | Xem ca, chấm công, duyệt đổi ca/nghỉ phép |
-| Xem sổ cái | Tra cứu hóa đơn, lịch sử thao tác nhạy cảm (audit) |
-| Widget, thông báo tóm tắt cuối ngày | Doanh thu và cảnh báo trong ngày |
+
+| Nhóm                                | Chức năng                                            |
+| ----------------------------------- | ---------------------------------------------------- |
+| Hỏi đáp báo cáo bằng AI             | "Doanh thu chi nhánh Q1 tuần này so với tuần trước?" |
+| Khuyến mãi nhanh                    | Bật/tắt khuyến mãi, tạo voucher                      |
+| Nhân sự                             | Xem ca, chấm công, duyệt đổi ca/nghỉ phép            |
+| Xem sổ cái                          | Tra cứu hóa đơn, lịch sử thao tác nhạy cảm (audit)   |
+| Widget, thông báo tóm tắt cuối ngày | Doanh thu và cảnh báo trong ngày                     |
 
 ## 3. Quyền
 
@@ -43,32 +45,32 @@
 
 Phần `approval_requests`, `alert_rules`, `alerts`, module `approval`, `alert` và endpoint dashboard làm ở V2 cho web admin. Phần dành riêng cho mobile (`device_tokens`, gửi Expo Push) làm ở V4.
 
-| Thành phần | Mô tả |
-|---|---|
-| `approval_requests` | resource, resource_id, type, status, requested_by, decided_by, reason, branch_id. Hàng chờ duyệt dùng chung cho web và mobile |
-| `alert_rules` | key, scope, params jsonb, enabled. Ví dụ: tỷ lệ hủy món > ngưỡng, chênh két > ngưỡng |
-| `alerts` | rule_id, branch_id, severity, payload jsonb, status, created_at |
-| `device_tokens` | user_id, platform, push_token, last_seen_at, revoked_at |
-| Module `alert` | Worker đánh giá luật định kỳ và theo sự kiện, tạo cảnh báo |
-| Module `approval` | Tạo, duyệt, từ chối yêu cầu, phát sự kiện để luồng gốc tiếp tục |
-| Module `notification` | Gửi push qua Expo Push (FCM/APNs), tôn trọng cài đặt tắt/bật theo người dùng |
-| Endpoint tổng hợp | `/api/v1/dashboard/*` đọc từ bảng tóm tắt, không quét `orders` |
+| Thành phần            | Mô tả                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `approval_requests`   | resource, resource_id, type, status, requested_by, decided_by, reason, branch_id. Hàng chờ duyệt dùng chung cho web và mobile |
+| `alert_rules`         | key, scope, params jsonb, enabled. Ví dụ: tỷ lệ hủy món > ngưỡng, chênh két > ngưỡng                                          |
+| `alerts`              | rule_id, branch_id, severity, payload jsonb, status, created_at                                                               |
+| `device_tokens`       | user_id, platform, push_token, last_seen_at, revoked_at                                                                       |
+| Module `alert`        | Worker đánh giá luật định kỳ và theo sự kiện, tạo cảnh báo                                                                    |
+| Module `approval`     | Tạo, duyệt, từ chối yêu cầu, phát sự kiện để luồng gốc tiếp tục                                                               |
+| Module `notification` | Gửi push qua Expo Push (FCM/APNs), tôn trọng cài đặt tắt/bật theo người dùng                                                  |
+| Endpoint tổng hợp     | `/api/v1/dashboard/*` đọc từ bảng tóm tắt, không quét `orders`                                                                |
 
 Luồng duyệt: thu ngân yêu cầu hoàn tiền → tạo `approval_requests` → push cho quản lý chi nhánh → duyệt trên app → luồng hoàn tiền chạy tiếp. Yêu cầu quá hạn tự chuyển lên cấp trên theo cấu hình.
 
 ## 5. Kỹ thuật app
 
-| Mục | Lựa chọn |
-|---|---|
-| Framework | React Native + Expo (TypeScript) |
-| Điều hướng | Expo Router |
-| Dữ liệu | TanStack Query, dùng chung client và schema từ `packages/contracts` |
-| Lưu trữ an toàn | `expo-secure-store` cho token |
-| Sinh trắc học | `expo-local-authentication` |
-| Push | `expo-notifications`, đăng ký `device_tokens` lúc đăng nhập, thu hồi khi đăng xuất |
-| Biểu đồ | Thư viện biểu đồ RN (ví dụ Victory Native hoặc react-native-gifted-charts) |
-| Build và phát hành | EAS Build, EAS Update (cập nhật JS qua mạng), TestFlight/Play internal testing |
-| Test | Jest + React Native Testing Library, Maestro hoặc Detox cho E2E |
+| Mục                | Lựa chọn                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| Framework          | React Native + Expo (TypeScript)                                                   |
+| Điều hướng         | Expo Router                                                                        |
+| Dữ liệu            | TanStack Query, dùng chung client và schema từ `packages/contracts`                |
+| Lưu trữ an toàn    | `expo-secure-store` cho token                                                      |
+| Sinh trắc học      | `expo-local-authentication`                                                        |
+| Push               | `expo-notifications`, đăng ký `device_tokens` lúc đăng nhập, thu hồi khi đăng xuất |
+| Biểu đồ            | Thư viện biểu đồ RN (ví dụ Victory Native hoặc react-native-gifted-charts)         |
+| Build và phát hành | EAS Build, EAS Update (cập nhật JS qua mạng), TestFlight/Play internal testing     |
+| Test               | Jest + React Native Testing Library, Maestro hoặc Detox cho E2E                    |
 
 ## 6. Dùng chung code trong monorepo
 
@@ -93,14 +95,14 @@ packages/api-client/   # (mới) client gọi API có type, dùng chung web và 
 
 ## 8. Lộ trình (toàn bộ nằm ở giai đoạn V4)
 
-| Bước | Nội dung |
-|---|---|
-| 1 | Khung `apps/mobile`, đăng nhập, sinh trắc học, `packages/api-client` |
-| 2 | Dashboard tổng quan và theo chi nhánh |
-| 3 | `approval_requests` + màn hình duyệt (cả web) |
-| 4 | `alert_rules`, worker cảnh báo, push |
-| 5 | Phát hành thử nội bộ (TestFlight, Play internal) |
-| 6 | Bản nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự |
+| Bước | Nội dung                                                             |
+| ---- | -------------------------------------------------------------------- |
+| 1    | Khung `apps/mobile`, đăng nhập, sinh trắc học, `packages/api-client` |
+| 2    | Dashboard tổng quan và theo chi nhánh                                |
+| 3    | `approval_requests` + màn hình duyệt (cả web)                        |
+| 4    | `alert_rules`, worker cảnh báo, push                                 |
+| 5    | Phát hành thử nội bộ (TestFlight, Play internal)                     |
+| 6    | Bản nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự                  |
 
 ## 9. Chuẩn kỹ thuật
 

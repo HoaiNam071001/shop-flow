@@ -2,17 +2,17 @@
 
 ## 1. Các role
 
-| Role | Phạm vi | Mô tả |
-|---|---|---|
-| **Khách** (khách vãng lai) | Một bàn/phiên | Không đăng nhập. Định danh bằng QR bàn hoặc link, token ngắn hạn |
-| **Thành viên** | Toàn chuỗi | Khách có tài khoản/số điện thoại, có hạng, điểm, ví |
-| **Thu ngân / bán hàng** | Chi nhánh được gán | Mở bàn, tạo đơn, thanh toán, đóng ca |
-| **Phục vụ** | Chi nhánh được gán | Gọi món tại bàn, gửi bếp, bưng món. Không thu tiền |
-| **Chế biến** (bếp, pha chế, đóng gói) | Chi nhánh/trạm được gán | Xem và xử lý đơn cần chế biến. Chỉ ngành có bật module này |
-| **Thủ kho** | Chi nhánh | Nhập, xuất, kiểm kê, chuyển kho |
-| **Quản lý chi nhánh** | Một hoặc vài chi nhánh | Kế thừa Thu ngân và Thủ kho, duyệt hoàn tiền/hủy, báo cáo ca, xếp ca |
-| **Chủ / Admin** | Toàn chuỗi | Kế thừa Quản lý. Catalog, công thức, khuyến mãi, loyalty, nhân viên, phân quyền, cấu hình, báo cáo toàn chuỗi |
-| **Hệ thống ngoài** | | Ngân hàng/VietQR (webhook), app giao hàng, hệ thống hóa đơn điện tử |
+| Role                                  | Phạm vi                 | Mô tả                                                                                                         |
+| ------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Khách** (khách vãng lai)            | Một bàn/phiên           | Không đăng nhập. Định danh bằng QR bàn hoặc link, token ngắn hạn                                              |
+| **Thành viên**                        | Toàn chuỗi              | Khách có tài khoản/số điện thoại, có hạng, điểm, ví                                                           |
+| **Thu ngân / bán hàng**               | Chi nhánh được gán      | Mở bàn, tạo đơn, thanh toán, đóng ca                                                                          |
+| **Phục vụ**                           | Chi nhánh được gán      | Gọi món tại bàn, gửi bếp, bưng món. Không thu tiền                                                            |
+| **Chế biến** (bếp, pha chế, đóng gói) | Chi nhánh/trạm được gán | Xem và xử lý đơn cần chế biến. Chỉ ngành có bật module này                                                    |
+| **Thủ kho**                           | Chi nhánh               | Nhập, xuất, kiểm kê, chuyển kho                                                                               |
+| **Quản lý chi nhánh**                 | Một hoặc vài chi nhánh  | Kế thừa Thu ngân và Thủ kho, duyệt hoàn tiền/hủy, báo cáo ca, xếp ca                                          |
+| **Chủ / Admin**                       | Toàn chuỗi              | Kế thừa Quản lý. Catalog, công thức, khuyến mãi, loyalty, nhân viên, phân quyền, cấu hình, báo cáo toàn chuỗi |
+| **Hệ thống ngoài**                    |                         | Ngân hàng/VietQR (webhook), app giao hàng, hệ thống hóa đơn điện tử                                           |
 
 Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân ⊃ Phục vụ`, `Quản lý ⊃ Thủ kho`. Một người có thể giữ nhiều role cùng lúc, quyền là hợp của các role.
 
@@ -23,6 +23,7 @@ Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân ⊃ Phục vụ`, `Quản lý �
 Bản tóm tắt. Bản chi tiết từng thao tác, quy tắc và màn hình: [11-role-features-detail.md](11-role-features-detail.md).
 
 ### Khách
+
 - Quét QR, xem menu (ảnh, giá, biến thể, tùy chọn).
 - Gọi món, thêm món, ghi chú (ít đá, dị ứng...).
 - Xem trạng thái món/đơn.
@@ -30,12 +31,14 @@ Bản tóm tắt. Bản chi tiết từng thao tác, quy tắc và màn hình: [
 - Giới hạn: chỉ thao tác trên đơn của phiên mình, không sửa món đã gửi chế biến.
 
 ### Thành viên (khách đã đăng ký)
+
 - Mọi quyền của Khách.
 - Xem hạng, điểm, ví, lịch sử đơn, voucher.
 - Dùng điểm/ví/voucher khi thanh toán.
 - Nhập mã giới thiệu, quản lý dữ liệu cá nhân (xem, sửa, xóa).
 
 ### Thu ngân / bán hàng
+
 - Mở bàn, tạo đơn, gọi món hộ khách, đơn mang về, đơn giao.
 - Xác nhận đơn khách tự gọi.
 - Gộp, tách bill, chuyển bàn, áp voucher, nhập khách thành viên.
@@ -44,18 +47,21 @@ Bản tóm tắt. Bản chi tiết từng thao tác, quy tắc và màn hình: [
 - Giới hạn: không xóa món đã gửi chế biến, không giảm giá vượt mức, không xem lãi.
 
 ### Chế biến
+
 - Xem đơn mới realtime (có âm báo), lọc theo trạm (bếp/bar/đóng gói).
 - Đổi trạng thái: đang làm, xong.
 - Báo hết nguyên liệu, tạm ẩn món.
 - Giới hạn: không thấy giá hay doanh thu.
 
 ### Thủ kho
+
 - Nhập kho (phiếu nhập, nhà cung cấp), xuất kho, kiểm kê, ghi hao hụt.
 - Chuyển kho giữa chi nhánh.
 - Xem tồn, cảnh báo sắp hết, lô và hạn dùng.
 - Giới hạn: không sửa công thức/giá vốn.
 
 ### Quản lý chi nhánh
+
 - Mọi quyền của Thu ngân và Thủ kho.
 - Duyệt hủy món, hoàn tiền, giảm giá vượt mức.
 - Báo cáo ca và chi nhánh, chấm công, xếp ca.
@@ -63,6 +69,7 @@ Bản tóm tắt. Bản chi tiết từng thao tác, quy tắc và màn hình: [
 - Giới hạn: không sửa công thức giá vốn, không phân quyền.
 
 ### Chủ / Admin
+
 - Mọi quyền của Quản lý, trên toàn chuỗi.
 - Quản lý catalog: loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể, tùy chọn, nguyên liệu, định mức.
 - Quản lý khuyến mãi, đợt, voucher, loyalty (hạng, tích điểm, quà).
@@ -156,31 +163,31 @@ Quyết định: dùng **RBAC theo permission có phạm vi**, không kiểm tra
 
 Ký hiệu: ✅ có, 🔒 có điều kiện/giới hạn, ❌ không.
 
-| Permission | Khách | Thu ngân | Chế biến | Thủ kho | Quản lý | Admin |
-|---|---|---|---|---|---|---|
-| `menu.view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `order.create` | 🔒 phiên mình | ✅ | ❌ | ❌ | ✅ | ✅ |
-| `order.void` (món đã gửi) | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| `order.discount` | ❌ | 🔒 trong mức | ❌ | ❌ | ✅ | ✅ |
-| `payment.take` | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ |
-| `payment.refund` | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| `shift.open_close` | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ |
-| `kitchen.view` / `kitchen.update` | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
-| `inventory.view` | ❌ | ❌ | 🔒 nguyên liệu trạm | ✅ | ✅ | ✅ |
-| `inventory.adjust` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| `inventory.transfer` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| `catalog.manage` | ❌ | ❌ | ❌ | ❌ | 🔒 ẩn/giá chi nhánh | ✅ |
-| `catalog.branch_create` (món riêng chi nhánh, V2) | ❌ | ❌ | ❌ | ❌ | 🔒 tạo nháp, chờ duyệt | ✅ duyệt, nâng lên toàn chuỗi |
-| `recipe.manage` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| `promotion.manage` | ❌ | ❌ | ❌ | ❌ | 🔒 trong chi nhánh | ✅ |
-| `loyalty.manage` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| `customer.view` | ❌ | 🔒 tra cứu | ❌ | ❌ | ✅ | ✅ |
-| `user.manage` / `role.manage` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| `config.manage` | ❌ | ❌ | ❌ | ❌ | 🔒 cấu hình chi nhánh | ✅ |
-| `report.branch.view` | ❌ | 🔒 ca của mình | ❌ | 🔒 kho | ✅ | ✅ |
-| `report.profit.view` | ❌ | ❌ | ❌ | ❌ | 🔒 | ✅ |
-| `report.org.view` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| `audit.view` | ❌ | ❌ | ❌ | ❌ | 🔒 chi nhánh | ✅ |
+| Permission                                        | Khách         | Thu ngân       | Chế biến            | Thủ kho | Quản lý                | Admin                         |
+| ------------------------------------------------- | ------------- | -------------- | ------------------- | ------- | ---------------------- | ----------------------------- |
+| `menu.view`                                       | ✅            | ✅             | ✅                  | ✅      | ✅                     | ✅                            |
+| `order.create`                                    | 🔒 phiên mình | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `order.void` (món đã gửi)                         | ❌            | ❌             | ❌                  | ❌      | ✅                     | ✅                            |
+| `order.discount`                                  | ❌            | 🔒 trong mức   | ❌                  | ❌      | ✅                     | ✅                            |
+| `payment.take`                                    | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `payment.refund`                                  | ❌            | ❌             | ❌                  | ❌      | ✅                     | ✅                            |
+| `shift.open_close`                                | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `kitchen.view` / `kitchen.update`                 | ❌            | ❌             | ✅                  | ❌      | ✅                     | ✅                            |
+| `inventory.view`                                  | ❌            | ❌             | 🔒 nguyên liệu trạm | ✅      | ✅                     | ✅                            |
+| `inventory.adjust`                                | ❌            | ❌             | ❌                  | ✅      | ✅                     | ✅                            |
+| `inventory.transfer`                              | ❌            | ❌             | ❌                  | ✅      | ✅                     | ✅                            |
+| `catalog.manage`                                  | ❌            | ❌             | ❌                  | ❌      | 🔒 ẩn/giá chi nhánh    | ✅                            |
+| `catalog.branch_create` (món riêng chi nhánh, V2) | ❌            | ❌             | ❌                  | ❌      | 🔒 tạo nháp, chờ duyệt | ✅ duyệt, nâng lên toàn chuỗi |
+| `recipe.manage`                                   | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
+| `promotion.manage`                                | ❌            | ❌             | ❌                  | ❌      | 🔒 trong chi nhánh     | ✅                            |
+| `loyalty.manage`                                  | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
+| `customer.view`                                   | ❌            | 🔒 tra cứu     | ❌                  | ❌      | ✅                     | ✅                            |
+| `user.manage` / `role.manage`                     | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
+| `config.manage`                                   | ❌            | ❌             | ❌                  | ❌      | 🔒 cấu hình chi nhánh  | ✅                            |
+| `report.branch.view`                              | ❌            | 🔒 ca của mình | ❌                  | 🔒 kho  | ✅                     | ✅                            |
+| `report.profit.view`                              | ❌            | ❌             | ❌                  | ❌      | 🔒                     | ✅                            |
+| `report.org.view`                                 | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
+| `audit.view`                                      | ❌            | ❌             | ❌                  | ❌      | 🔒 chi nhánh           | ✅                            |
 
 ## 5. Nguyên tắc triển khai
 

@@ -30,18 +30,18 @@ Theo bảng chọn theo quy mô: sản phẩm thật, có nhiều client (POS, b
 
 ## 2. Stack
 
-| Lớp | Công nghệ | Lý do |
-|---|---|---|
-| Ngôn ngữ | TypeScript `strict` + `noUncheckedIndexedAccess` | Dùng chung FE/BE, theo [stacks/typescript](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/typescript) |
-| FE | React + Vite, TanStack Query, React Hook Form + Zod, Tailwind + design tokens, PWA | POS/KDS/Admin không cần SEO, cần offline và tương tác nhanh ([ADR-0003](adr/0003-frontend-react-vite-spa.md)) |
-| BE | NestJS (Express adapter), Zod validation | Module hóa rõ, DI, hợp modular monolith ([stacks/nodejs](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/nodejs)) |
-| DB | PostgreSQL + Prisma | JSONB, transaction, Row Level Security, ràng buộc toàn vẹn |
-| Cache, queue | Redis + BullMQ | Cache cấu hình, pub/sub realtime, hàng đợi job |
-| Realtime | Socket.IO (hoặc SSE) | Rooms theo chi nhánh/trạm |
-| Mobile (chủ/quản lý) | React Native + Expo, Expo Router, expo-notifications, EAS | Push, sinh trắc học, dùng chung `contracts` ([ADR-0007](adr/0007-owner-mobile-app-expo.md), [10-owner-app.md](10-owner-app.md)) |
-| Test | Vitest, Testing Library, Playwright, Testcontainers | Theo [core/testing.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/testing.md) |
-| Hạ tầng | Docker, docker-compose, GitHub Actions, VPS hoặc Fly.io/Railway | Bắt đầu rẻ, dễ học |
-| Observability | pino, OpenTelemetry, Sentry, health check | Theo [system-overview.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/architecture/system-overview.md) |
+| Lớp                  | Công nghệ                                                                          | Lý do                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Ngôn ngữ             | TypeScript `strict` + `noUncheckedIndexedAccess`                                   | Dùng chung FE/BE, theo [stacks/typescript](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/typescript)            |
+| FE                   | React + Vite, TanStack Query, React Hook Form + Zod, Tailwind + design tokens, PWA | POS/KDS/Admin không cần SEO, cần offline và tương tác nhanh ([ADR-0003](adr/0003-frontend-react-vite-spa.md))                             |
+| BE                   | NestJS (Express adapter), Zod validation                                           | Module hóa rõ, DI, hợp modular monolith ([stacks/nodejs](https://github.com/HoaiNam071001/engineering-standards/tree/main/stacks/nodejs)) |
+| DB                   | PostgreSQL + Prisma                                                                | JSONB, transaction, Row Level Security, ràng buộc toàn vẹn                                                                                |
+| Cache, queue         | Redis + BullMQ                                                                     | Cache cấu hình, pub/sub realtime, hàng đợi job                                                                                            |
+| Realtime             | Socket.IO (hoặc SSE)                                                               | Rooms theo chi nhánh/trạm                                                                                                                 |
+| Mobile (chủ/quản lý) | React Native + Expo, Expo Router, expo-notifications, EAS                          | Push, sinh trắc học, dùng chung `contracts` ([ADR-0007](adr/0007-owner-mobile-app-expo.md), [10-owner-app.md](10-owner-app.md))           |
+| Test                 | Vitest, Testing Library, Playwright, Testcontainers                                | Theo [core/testing.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/testing.md)                                  |
+| Hạ tầng              | Docker, docker-compose, GitHub Actions, VPS hoặc Fly.io/Railway                    | Bắt đầu rẻ, dễ học                                                                                                                        |
+| Observability        | pino, OpenTelemetry, Sentry, health check                                          | Theo [system-overview.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/architecture/system-overview.md)               |
 
 ## 3. Cấu trúc monorepo
 
@@ -67,6 +67,7 @@ shop-flow/
 ```
 
 Luật phụ thuộc (ép bằng ESLint boundaries hoặc dependency-cruiser):
+
 - `apps/*` không import lẫn nhau, `packages/*` không import từ `apps/*`.
 - `packages/contracts` chỉ phụ thuộc `zod`.
 - `packages/promotion-engine` chỉ phụ thuộc `packages/utils` và `contracts`, thuần hàm, dễ test.
@@ -103,6 +104,7 @@ apps/api/src/modules/
 ```
 
 Quy tắc giao tiếp:
+
 - Module chỉ gọi module khác qua `index.ts` (service public). Không truy cập repository hay bảng của module khác, không join chéo module.
 - Tác vụ phụ (cộng điểm, trừ kho, gửi thông báo sau khi thanh toán) dùng **domain event**. Sự kiện cần chắc chắn (thanh toán, kho) dùng **Outbox pattern**.
 - Transaction ở tầng service/use case.
@@ -110,6 +112,7 @@ Quy tắc giao tiếp:
 ## 5. Chiến lược đa chi nhánh
 
 Chi tiết: [ADR-0006](adr/0006-multi-branch-scoping.md).
+
 - Cấu trúc `organization → branch`. Bảng nghiệp vụ có `branch_id` (và `organization_id` để mở rộng).
 - Middleware lấy "ngữ cảnh hiện tại" (user, role, branch được phép) từ token, đưa vào `AsyncLocalStorage`.
 - Repository nhận phạm vi bắt buộc; truy vấn không có phạm vi bị chặn bằng kiểu dữ liệu.
@@ -125,6 +128,7 @@ Chi tiết: [ADR-0006](adr/0006-multi-branch-scoping.md).
 ## 7. Xử lý tiền, thời gian, thuế
 
 Theo [core/datetime-money.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/datetime-money.md):
+
 - Tiền là số nguyên đơn vị nhỏ nhất. Mọi phép tính qua helper trong `packages/utils`, quy tắc làm tròn ghi rõ và có test.
 - Thời gian lưu UTC (`timestamptz`), hiển thị theo múi giờ chi nhánh. "Ngày kinh doanh" tính theo ca, không theo 0h.
 - Thuế (VAT) là cấu hình theo mặt hàng/chi nhánh, snapshot vào dòng đơn.
@@ -132,6 +136,7 @@ Theo [core/datetime-money.md](https://github.com/HoaiNam071001/engineering-stand
 ## 8. API
 
 Theo [api-design.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/architecture/api-design.md):
+
 - REST/JSON, tiền tố `/api/v1`, tài nguyên số nhiều, phân trang (cursor cho danh sách lớn, tối đa 100/trang).
 - Lỗi: `{ error: { code, message, details, requestId } }`, code ổn định định nghĩa trong `packages/contracts`.
 - OpenAPI sinh từ schema, client FE sinh hoặc dùng chung `contracts`.
@@ -140,6 +145,7 @@ Theo [api-design.md](https://github.com/HoaiNam071001/engineering-standards/blob
 ## 9. Bảo mật
 
 Theo [core/security.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/security.md):
+
 - Hash mật khẩu argon2id, JWT ngắn hạn + refresh token xoay vòng, cookie `httpOnly` cho refresh.
 - Validate input ở biên bằng Zod `.strict()`. Truy vấn tham số hóa.
 - Rate limit theo IP và theo tài khoản (đặc biệt endpoint QR công khai, đăng nhập, đổi điểm).

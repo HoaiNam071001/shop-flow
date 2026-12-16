@@ -67,66 +67,73 @@ erDiagram
 ## 3. Nhóm bảng
 
 ### 3.1 Tổ chức và truy cập
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `organizations` | name, settings | Một tổ chức ở MVP |
-| `branches` | organization_id, code, name, timezone, address, is_active | Múi giờ theo chi nhánh |
-| `users` | email/phone, password_hash, status | Nhân viên |
-| `roles` | name, is_system | Role hệ thống không xóa được |
-| `permissions` | key (`order.void`) | Danh mục permission |
-| `role_permissions` | role_id, permission_id | |
-| `user_roles` | user_id, role_id, branch_id nullable | `branch_id` rỗng = toàn chuỗi |
-| `audit_logs` | actor_id, action, resource, before, after, branch_id, approved_by | Bất biến, chỉ thêm |
+
+| Bảng               | Cột chính                                                         | Ghi chú                       |
+| ------------------ | ----------------------------------------------------------------- | ----------------------------- |
+| `organizations`    | name, settings                                                    | Một tổ chức ở MVP             |
+| `branches`         | organization_id, code, name, timezone, address, is_active         | Múi giờ theo chi nhánh        |
+| `users`            | email/phone, password_hash, status                                | Nhân viên                     |
+| `roles`            | name, is_system                                                   | Role hệ thống không xóa được  |
+| `permissions`      | key (`order.void`)                                                | Danh mục permission           |
+| `role_permissions` | role_id, permission_id                                            |                               |
+| `user_roles`       | user_id, role_id, branch_id nullable                              | `branch_id` rỗng = toàn chuỗi |
+| `audit_logs`       | actor_id, action, resource, before, after, branch_id, approved_by | Bất biến, chỉ thêm            |
 
 ### 3.2 Catalog động
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `product_types` | key, name, behaviors jsonb | Ví dụ `beverage`, `apparel`, `service`. `behaviors` bật hành vi: có công thức, có lô, có serial |
-| `attribute_definitions` | product_type_id, key, label, data_type, options, required, filterable, deprecated | Định nghĩa thuộc tính cho từng loại |
-| `categories` | parent_id, path (`ltree`), name, sort | Cây danh mục; `tags` để gom nhóm linh hoạt |
-| `products` | product_type_id, category_id, name, status, attributes jsonb, tax_rate, branch_id nullable, created_by | Lõi là cột, mở rộng là JSONB. `branch_id` rỗng = món toàn chuỗi; có giá trị = **món riêng chi nhánh** (V2). `status`: `draft` → `pending_approval` → `active` → `discontinued` |
-| `product_variants` | product_id, sku, barcode, option_values jsonb, base_price | Một biến thể = một tổ hợp (Size L, Nóng) |
-| `option_groups` / `option_values` | name, selection, sort | Size, mức đường, màu, kích cỡ. Dùng chung nhiều sản phẩm |
-| `modifier_groups` / `modifiers` | min_select, max_select, price_delta, stock_item_id | Topping, tùy chọn có giá cộng thêm |
-| `product_option_links` | product_id, group_id | Sản phẩm dùng nhóm tùy chọn nào |
-| `branch_product_availability` | branch_id, product_id, is_available | Bật/ẩn theo chi nhánh |
+
+| Bảng                              | Cột chính                                                                                              | Ghi chú                                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `product_types`                   | key, name, behaviors jsonb                                                                             | Ví dụ `beverage`, `apparel`, `service`. `behaviors` bật hành vi: có công thức, có lô, có serial                                                                                |
+| `attribute_definitions`           | product_type_id, key, label, data_type, options, required, filterable, deprecated                      | Định nghĩa thuộc tính cho từng loại                                                                                                                                            |
+| `categories`                      | parent_id, path (`ltree`), name, sort                                                                  | Cây danh mục; `tags` để gom nhóm linh hoạt                                                                                                                                     |
+| `products`                        | product_type_id, category_id, name, status, attributes jsonb, tax_rate, branch_id nullable, created_by | Lõi là cột, mở rộng là JSONB. `branch_id` rỗng = món toàn chuỗi; có giá trị = **món riêng chi nhánh** (V2). `status`: `draft` → `pending_approval` → `active` → `discontinued` |
+| `product_variants`                | product_id, sku, barcode, option_values jsonb, base_price                                              | Một biến thể = một tổ hợp (Size L, Nóng)                                                                                                                                       |
+| `option_groups` / `option_values` | name, selection, sort                                                                                  | Size, mức đường, màu, kích cỡ. Dùng chung nhiều sản phẩm                                                                                                                       |
+| `modifier_groups` / `modifiers`   | min_select, max_select, price_delta, stock_item_id                                                     | Topping, tùy chọn có giá cộng thêm                                                                                                                                             |
+| `product_option_links`            | product_id, group_id                                                                                   | Sản phẩm dùng nhóm tùy chọn nào                                                                                                                                                |
+| `branch_product_availability`     | branch_id, product_id, is_available                                                                    | Bật/ẩn theo chi nhánh                                                                                                                                                          |
 
 ### 3.3 Giá
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `price_books` | branch_id nullable, valid_from, valid_to, priority | Không có `branch_id` = giá chung |
-| `price_book_items` | price_book_id, variant_id, price | Giá chi nhánh ghi đè giá chung theo `priority` |
+
+| Bảng               | Cột chính                                          | Ghi chú                                        |
+| ------------------ | -------------------------------------------------- | ---------------------------------------------- |
+| `price_books`      | branch_id nullable, valid_from, valid_to, priority | Không có `branch_id` = giá chung               |
+| `price_book_items` | price_book_id, variant_id, price                   | Giá chi nhánh ghi đè giá chung theo `priority` |
 
 ### 3.4 Kho và định mức
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `stock_items` | kind (`ingredient`/`product`), base_unit, attributes jsonb | Một khái niệm cho nguyên liệu và hàng bán thẳng |
-| `unit_conversions` | stock_item_id, from_unit, to_unit, factor | 1 hộp = 1000 ml |
-| `recipe_lines` | variant_id, stock_item_id, quantity, unit, scale_by_option | Định mức; hệ số theo size |
-| `stock_lots` | stock_item_id, branch_id, lot_code, expires_at | Chỉ khi loại hàng bật theo dõi lô |
-| `stock_movements` | branch_id, stock_item_id, lot_id, quantity (±), reason, ref_type, ref_id, unit_cost | **Sổ cái bất biến**. Tồn = tổng |
-| `stock_balances` | branch_id, stock_item_id, quantity | Bảng tóm tắt do worker cập nhật, kiểm tra lại bằng sổ cái |
-| `purchase_orders` / `purchase_order_lines` | supplier_id, status | Phiếu nhập |
-| `stock_transfers` | from_branch_id, to_branch_id, status | Chuyển kho: hai dòng sổ cái đối ứng |
-| `suppliers`, `supplier_payables` | | Công nợ |
+
+| Bảng                                       | Cột chính                                                                           | Ghi chú                                                   |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `stock_items`                              | kind (`ingredient`/`product`), base_unit, attributes jsonb                          | Một khái niệm cho nguyên liệu và hàng bán thẳng           |
+| `unit_conversions`                         | stock_item_id, from_unit, to_unit, factor                                           | 1 hộp = 1000 ml                                           |
+| `recipe_lines`                             | variant_id, stock_item_id, quantity, unit, scale_by_option                          | Định mức; hệ số theo size                                 |
+| `stock_lots`                               | stock_item_id, branch_id, lot_code, expires_at                                      | Chỉ khi loại hàng bật theo dõi lô                         |
+| `stock_movements`                          | branch_id, stock_item_id, lot_id, quantity (±), reason, ref_type, ref_id, unit_cost | **Sổ cái bất biến**. Tồn = tổng                           |
+| `stock_balances`                           | branch_id, stock_item_id, quantity                                                  | Bảng tóm tắt do worker cập nhật, kiểm tra lại bằng sổ cái |
+| `purchase_orders` / `purchase_order_lines` | supplier_id, status                                                                 | Phiếu nhập                                                |
+| `stock_transfers`                          | from_branch_id, to_branch_id, status                                                | Chuyển kho: hai dòng sổ cái đối ứng                       |
+| `suppliers`, `supplier_payables`           |                                                                                     | Công nợ                                                   |
 
 ### 3.5 Bán hàng
-| Bảng | Cột chính | Ghi chú |
-|---|---|---|
-| `tables` | branch_id, zone, code, layout jsonb, status | Floor plan |
-| `shifts` | branch_id, opened_by, opened_at, closed_at, opening_cash, counted_cash | |
-| `orders` | branch_id, code, channel, status, table_id, customer_id, shift_id, subtotal, discount_total, tax_total, total, client_id | `client_id` chống tạo trùng khi offline |
-| `order_items` | order_id, variant_id, quantity, unit_price, name_snapshot, station, status | **Snapshot** tên và giá tại lúc bán |
-| `order_item_modifiers` | order_item_id, modifier_id, price_delta | |
-| `order_discounts` | order_id, order_item_id, promotion_id, amount, detail jsonb | Khuyến mãi đã áp, chụp lại |
-| `payments` | order_id, method, amount, status, provider_ref, idempotency_key | Duy nhất theo `idempotency_key` |
-| `payment_methods` | key, config jsonb | Tiền mặt, chuyển khoản, VietQR, thẻ, ví |
-| `refunds` | payment_id, amount, reason, approved_by | |
+
+| Bảng                   | Cột chính                                                                                                                | Ghi chú                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `tables`               | branch_id, zone, code, layout jsonb, status                                                                              | Floor plan                              |
+| `shifts`               | branch_id, opened_by, opened_at, closed_at, opening_cash, counted_cash                                                   |                                         |
+| `orders`               | branch_id, code, channel, status, table_id, customer_id, shift_id, subtotal, discount_total, tax_total, total, client_id | `client_id` chống tạo trùng khi offline |
+| `order_items`          | order_id, variant_id, quantity, unit_price, name_snapshot, station, status                                               | **Snapshot** tên và giá tại lúc bán     |
+| `order_item_modifiers` | order_item_id, modifier_id, price_delta                                                                                  |                                         |
+| `order_discounts`      | order_id, order_item_id, promotion_id, amount, detail jsonb                                                              | Khuyến mãi đã áp, chụp lại              |
+| `payments`             | order_id, method, amount, status, provider_ref, idempotency_key                                                          | Duy nhất theo `idempotency_key`         |
+| `payment_methods`      | key, config jsonb                                                                                                        | Tiền mặt, chuyển khoản, VietQR, thẻ, ví |
+| `refunds`              | payment_id, amount, reason, approved_by                                                                                  |                                         |
 
 ### 3.6 Khuyến mãi, loyalty, khách
+
 Chi tiết: [05-promotions-loyalty.md](05-promotions-loyalty.md).
 
 ### 3.7 Config
+
 Chi tiết: [06-config-theme.md](06-config-theme.md).
 
 ### 3.2a Món riêng chi nhánh (V2)
