@@ -214,6 +214,8 @@ Kế thừa **Thu ngân** và **Thủ kho** cho chi nhánh được gán. Có th
 | Chức năng | Permission | Quy tắc | GĐ |
 |---|---|---|---|
 | Bật/ẩn món theo chi nhánh, đặt giá chi nhánh | `catalog.branch_manage` | Trong giới hạn Admin cho phép (`branch_overrides_allowed`) | V2 |
+| Tạo món riêng của chi nhánh (nháp), sửa món riêng khi chưa duyệt | `catalog.branch_create` | Chỉ khi bật `catalog.branch_products_enabled`. Dùng loại mặt hàng, danh mục, nhóm tùy chọn, nguyên liệu của chuỗi (không tạo mới). Gửi duyệt; chưa duyệt thì không bán được ([§9](#9-luồng-duyệt)) | V2 |
+| Ngừng bán món riêng của chi nhánh mình | `catalog.branch_create` | Không cần duyệt | V2 |
 | Quản lý bàn, sơ đồ, trạm in | `branch.manage` | | MVP |
 | Tạo/ sửa khuyến mãi áp dụng trong chi nhánh | `promotion.branch_manage` | Không vượt ngân sách đợt của Admin | V2 |
 | Sửa cấu hình mức chi nhánh (giờ đóng cửa, phương thức thanh toán) | `config.branch.manage` | Trong `allowed_scopes` | V2 |
@@ -256,6 +258,9 @@ Kế thừa **Quản lý** cho toàn chuỗi, cộng với quyền cấu hình v
 | CRUD danh mục (cây), tag | `catalog.manage` | | MVP |
 | CRUD sản phẩm, biến thể, ảnh, mô tả, thuế | `catalog.manage` | SKU duy nhất | MVP |
 | CRUD nhóm tùy chọn và topping, `min/max` | `catalog.manage` | Dùng chung nhiều sản phẩm | MVP |
+| Duyệt/từ chối món riêng chi nhánh | `catalog.manage` | Kiểm tra trùng tên/SKU với món toàn chuỗi, công thức và giá vốn | V2 |
+| Nâng món riêng chi nhánh thành món toàn chuỗi | `catalog.manage` | Giữ nguyên lịch sử bán; chi nhánh khác mặc định chưa bán cho đến khi bật | V2 |
+| Bật/tắt cho phép chi nhánh tạo món riêng | `config.manage` | Cấu hình `catalog.branch_products_enabled`, mặc định tắt | V2 |
 | Import/export sản phẩm (Excel/CSV) | `catalog.import` | Xem trước, báo lỗi theo dòng | V2 |
 | Lịch sử thay đổi sản phẩm | `audit.view` | | V2 |
 
@@ -348,6 +353,7 @@ Mọi yêu cầu cần duyệt dùng chung một cơ chế `approval_requests` (
 | Điều chỉnh/hủy kho vượt ngưỡng | Thủ kho/Chế biến | Quản lý chi nhánh | Dưới ngưỡng: tự ghi, vẫn audit | |
 | Chuyển kho giữa chi nhánh | Thủ kho gửi | Thủ kho nhận xác nhận | | |
 | Điều chỉnh điểm/ví | Quản lý | Admin | Không | |
+| Món riêng chi nhánh mới hoặc sửa sau khi đã duyệt | Quản lý chi nhánh | Admin | Không | Nhắc Admin sau thời gian cấu hình |
 
 Quy tắc chung: người duyệt không được là người tạo; mọi quyết định ghi `audit_logs` (ai, khi nào, lý do); yêu cầu quá hạn leo thang theo cấu hình.
 

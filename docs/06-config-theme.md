@@ -33,6 +33,7 @@ Giá trị gần người dùng nhất thắng, nhưng chỉ phạm vi nằm tro
 |---|---|---|---|
 | `inventory.deduct_on` | enum `send_to_kitchen`/`payment` | org, branch | Thời điểm trừ kho |
 | `order.allow_qr_order` | boolean | branch | Bật gọi món QR |
+| `catalog.branch_products_enabled` | boolean | org, branch | Cho phép quản lý chi nhánh tạo món riêng (chờ duyệt). Mặc định tắt |
 | `payment.methods_enabled` | string[] | branch | Phương thức thanh toán |
 | `receipt.template` | object | branch | Mẫu hóa đơn, footer, logo |
 | `discount.max_percent_cashier` | number | org, branch | Mức giảm tối đa của thu ngân |

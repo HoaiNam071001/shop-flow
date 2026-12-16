@@ -124,8 +124,8 @@ Bố cục chung: thanh bên theo nhóm, bộ chọn chi nhánh (chỉ chi nhán
 |---|---|---|---|---|---|
 | A10 | Loại mặt hàng và thuộc tính | AD | Danh sách loại; trình tạo thuộc tính (tên, kiểu, lựa chọn, bắt buộc, lọc được); bật hành vi (công thức, lô, serial) | MVP | ★★★ |
 | A11 | Danh mục | AD | Cây kéo thả, tag | MVP | ★ |
-| A12 | Danh sách sản phẩm | AD, QL | Lọc theo loại, danh mục, thuộc tính, trạng thái; bật/tắt theo chi nhánh | MVP | ★★ |
-| A13 | Chi tiết sản phẩm | AD | Tab: thông tin + thuộc tính động, biến thể, tùy chọn/topping, giá theo chi nhánh, công thức, chi nhánh bán | MVP | ★★★ |
+| A12 | Danh sách sản phẩm | AD, QL | Lọc theo loại, danh mục, thuộc tính, trạng thái; bật/tắt theo chi nhánh. V2: lọc "Toàn chuỗi / Riêng chi nhánh", nhãn trạng thái Nháp, Chờ duyệt | MVP | ★★ |
+| A13 | Chi tiết sản phẩm | AD, QL (V2: món riêng chi nhánh) | Tab: thông tin + thuộc tính động, biến thể, tùy chọn/topping, giá theo chi nhánh, công thức, chi nhánh bán. V2: phạm vi (toàn chuỗi/riêng chi nhánh), nút "Gửi duyệt", với Admin thêm "Duyệt", "Từ chối", "Nâng lên toàn chuỗi" | MVP | ★★★ |
 | A14 | Nhóm tùy chọn và topping | AD | Giá cộng thêm, min/max, nguyên liệu tiêu hao | MVP | ★★ |
 | A15 | Bảng giá | AD | Giá chung, giá chi nhánh, hiệu lực thời gian | MVP | ★★ |
 | A16 | Import sản phẩm | AD | Tải file, xem trước, lỗi theo dòng | V2 | ★ |

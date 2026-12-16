@@ -170,6 +170,7 @@ Ký hiệu: ✅ có, 🔒 có điều kiện/giới hạn, ❌ không.
 | `inventory.adjust` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | `inventory.transfer` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | `catalog.manage` | ❌ | ❌ | ❌ | ❌ | 🔒 ẩn/giá chi nhánh | ✅ |
+| `catalog.branch_create` (món riêng chi nhánh, V2) | ❌ | ❌ | ❌ | ❌ | 🔒 tạo nháp, chờ duyệt | ✅ duyệt, nâng lên toàn chuỗi |
 | `recipe.manage` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | `promotion.manage` | ❌ | ❌ | ❌ | ❌ | 🔒 trong chi nhánh | ✅ |
 | `loyalty.manage` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |

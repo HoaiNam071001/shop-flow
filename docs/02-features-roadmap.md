@@ -52,6 +52,7 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 
 ### V2: nhiều chi nhánh và logic nghiệp vụ sâu
 - [ ] Khuyến mãi: engine luật, đợt, voucher, happy hour, combo, mua X tặng Y
+- [ ] Món riêng chi nhánh: quản lý tạo nháp, Admin duyệt, nâng lên toàn chuỗi (bật bằng cấu hình)
 - [ ] Loyalty: hạng, tích điểm, đổi quà, hạn điểm
 - [ ] Nhiều chi nhánh đầy đủ: giá riêng, menu riêng, chuyển kho, báo cáo so sánh
 - [ ] Config và theme động, feature flag
