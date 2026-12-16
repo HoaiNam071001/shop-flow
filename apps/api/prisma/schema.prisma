@@ -1,0 +1,152 @@
+// ShopFlow database schema. Conventions: docs/04-data-model.md and engineering-standards architecture/database.md.
+// Tables snake_case plural, columns snake_case, timestamps timestamptz, ids UUID v7.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  active
+  locked
+
+  @@map("user_status")
+}
+
+model Organization {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branches  Branch[]
+  users     User[]
+  roles     Role[]
+  auditLogs AuditLog[]
+
+  @@map("organizations")
+}
+
+model Branch {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  code           String
+  name           String
+  timezone       String   @default("Asia/Ho_Chi_Minh")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  userRoles    UserRole[]
+  auditLogs    AuditLog[]
+
+  @@unique([organizationId, code], map: "uq_branches_organization_id_code")
+  @@index([organizationId], map: "idx_branches_organization_id")
+  @@map("branches")
+}
+
+model User {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  email          String
+  displayName    String     @map("display_name")
+  passwordHash   String     @map("password_hash")
+  status         UserStatus @default(active)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  userRoles    UserRole[]
+
+  @@unique([organizationId, email], map: "uq_users_organization_id_email")
+  @@index([organizationId], map: "idx_users_organization_id")
+  @@map("users")
+}
+
+model Role {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  name           String
+  isSystem       Boolean  @default(false) @map("is_system")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([organizationId, key], map: "uq_roles_organization_id_key")
+  @@map("roles")
+}
+
+/// Permission keys follow `<resource>.<action>`, e.g. `order.void`. See docs/01-roles-permissions.md.
+model Permission {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  key         String  @unique(map: "uq_permissions_key")
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId], map: "idx_role_permissions_permission_id")
+  @@map("role_permissions")
+}
+
+/// A role granted to a user. `branchId = null` means the whole organization.
+model UserRole {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  roleId    String   @map("role_id") @db.Uuid
+  branchId  String?  @map("branch_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role    @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, roleId, branchId], map: "uq_user_roles_user_id_role_id_branch_id")
+  @@index([roleId], map: "idx_user_roles_role_id")
+  @@index([branchId], map: "idx_user_roles_branch_id")
+  @@map("user_roles")
+}
+
+/// Append-only record of sensitive actions. Never update or delete rows.
+model AuditLog {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String?  @map("branch_id") @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  approvedById   String?  @map("approved_by_id") @db.Uuid
+  action         String
+  resourceType   String   @map("resource_type")
+  resourceId     String?  @map("resource_id")
+  before         Json?
+  after          Json?
+  requestId      String?  @map("request_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt(sort: Desc)], map: "idx_audit_logs_organization_id_created_at")
+  @@index([branchId], map: "idx_audit_logs_branch_id")
+  @@index([resourceType, resourceId], map: "idx_audit_logs_resource")
+  @@map("audit_logs")
+}
