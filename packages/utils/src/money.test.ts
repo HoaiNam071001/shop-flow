@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+
+import { formatMoney, InvalidMoneyError, multiplyMoney, percentOf, sumMoney } from './money';
+
+describe('formatMoney', () => {
+  it('uses dot thousand separators and the đ suffix', () => {
+    expect(formatMoney(147000)).toBe('147.000 đ');
+    expect(formatMoney(0)).toBe('0 đ');
+  });
+
+  it('rejects non-integer amounts', () => {
+    expect(() => formatMoney(1.5)).toThrow(InvalidMoneyError);
+  });
+});
+
+describe('sumMoney', () => {
+  it('adds integer amounts', () => {
+    expect(sumMoney([35000, 45000, 32000])).toBe(112000);
+  });
+
+  it('returns 0 for an empty list', () => {
+    expect(sumMoney([])).toBe(0);
+  });
+});
+
+describe('multiplyMoney', () => {
+  it('multiplies a unit price by an integer quantity', () => {
+    expect(multiplyMoney(35000, 2)).toBe(70000);
+  });
+
+  it('rejects a fractional quantity', () => {
+    expect(() => multiplyMoney(35000, 1.5)).toThrow(InvalidMoneyError);
+  });
+});
+
+describe('percentOf', () => {
+  it('rounds half up by default', () => {
+    expect(percentOf(12345, 10)).toBe(1235);
+  });
+
+  it('supports rounding down and up', () => {
+    expect(percentOf(12345, 10, 'down')).toBe(1234);
+    expect(percentOf(12341, 10, 'up')).toBe(1235);
+  });
+
+  it('always returns an integer', () => {
+    expect(Number.isInteger(percentOf(99999, 7))).toBe(true);
+  });
+});
