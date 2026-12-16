@@ -2,7 +2,7 @@
 
 ## 1. Module và mức ưu tiên
 
-Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Giai đoạn: MVP, V2, V3.
+Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Giai đoạn: MVP, V2, V3, V4 (app cho chủ, làm sau cùng).
 
 | Module | Loại | Nội dung chính | Giai đoạn |
 |---|---|---|---|
@@ -28,8 +28,8 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 | Offline mode | L | PWA, hàng đợi đồng bộ | V2 |
 | Hóa đơn điện tử | L | Xuất qua nhà cung cấp HĐĐT | V3 |
 | Gom đơn kênh ngoài | L | GrabFood, ShopeeFood, website | V3 |
-| App cho chủ (mobile, Expo) | L | Dashboard, duyệt yêu cầu, cảnh báo push ([10-owner-app.md](10-owner-app.md)) | V2, V3 |
-| Duyệt yêu cầu, cảnh báo | L | `approval_requests`, `alert_rules`, push | V2 |
+| Duyệt yêu cầu, cảnh báo | L | `approval_requests`, `alert_rules`, hiển thị trên web admin và thông báo trong app web | V2 |
+| App cho chủ (mobile, Expo) | L | Dashboard, duyệt yêu cầu, cảnh báo push ([10-owner-app.md](10-owner-app.md)) | V4 (làm sau cùng) |
 | AI | L | Hỏi đáp báo cáo, gợi ý nhập hàng, OCR hóa đơn nhập | V3 |
 | API và webhook mở | L | Tích hợp bên ngoài | V3 |
 
@@ -59,16 +59,23 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 - [ ] Nhân sự: ca, chấm công
 - [ ] Module bán lẻ: mã vạch, đổi trả, lô, hạn dùng
 - [ ] Row Level Security cho dữ liệu chi nhánh
-- [ ] App mobile cho chủ/quản lý (bản đầu): đăng nhập sinh trắc học, dashboard, duyệt yêu cầu, cảnh báo push
-- [ ] Backend cho app: `approval_requests`, `alert_rules`, `device_tokens`, module `alert`, `approval`
+- [ ] Hàng chờ duyệt (`approval_requests`) và luật cảnh báo (`alert_rules`, module `approval`, `alert`) trên web admin
 
 ### V3: mở rộng và thông minh
 - [ ] Ví nạp tiền, thẻ quà tặng, giới thiệu bạn bè
 - [ ] Hóa đơn điện tử
 - [ ] Gom đơn từ app giao hàng
-- [ ] App mobile nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự, xem audit
 - [ ] AI: hỏi đáp báo cáo, dự báo nhập hàng, OCR phiếu nhập
 - [ ] API và webhook mở, Zalo/SMS chiến dịch, phân khúc khách (RFM)
+
+### V4: App cho chủ/quản lý (làm sau cùng)
+Chỉ bắt đầu khi MVP, V2, V3 đã ổn định và API đã đủ dùng.
+- [ ] Khung `apps/mobile`, `packages/api-client`, đăng nhập sinh trắc học
+- [ ] Dashboard tổng quan và theo chi nhánh
+- [ ] Duyệt yêu cầu trên mobile
+- [ ] Cảnh báo push (`device_tokens`, Expo Push)
+- [ ] Phát hành thử nội bộ (TestFlight, Play internal)
+- [ ] Nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự, xem audit
 
 ## 3. Lộ trình 8 tuần cho MVP
 

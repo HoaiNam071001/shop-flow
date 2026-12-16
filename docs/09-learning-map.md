@@ -80,6 +80,6 @@
 | Cảnh báo sắp hết nguyên liệu, cổng nhà cung cấp | MVP, V2 |
 | Hóa đơn điện tử | V3 |
 | Gom đơn kênh ngoài (GrabFood, ShopeeFood) | V3 |
-| App mobile cho chủ: dashboard, duyệt yêu cầu, cảnh báo | V2 (bản đầu), V3 (nâng cao) |
+| App mobile cho chủ: dashboard, duyệt yêu cầu, cảnh báo | V4 (làm sau cùng) |
 | Hỏi đáp báo cáo bằng AI, dự báo nhập hàng | V3 |
 | API và webhook mở | V3 |

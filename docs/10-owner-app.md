@@ -4,6 +4,8 @@
 
 > Thu ngân, bếp và khách vẫn dùng PWA của `apps/web`. App này chỉ dành cho người quản lý.
 
+**Thứ tự làm: sau cùng (giai đoạn V4)**, khi MVP, V2 và V3 đã ổn định. Lý do: app chỉ là một client mới đọc dữ liệu và gọi API đã có, nên làm khi API và dữ liệu báo cáo đã chắc, tránh sửa đi sửa lại. Phần backend dùng chung (hàng chờ duyệt, luật cảnh báo) được làm sớm hơn ở V2 và hiển thị trên web admin.
+
 ## 1. Mục tiêu
 
 - Chủ biết tình hình các chi nhánh bất cứ lúc nào mà không cần ở quán.
@@ -12,7 +14,7 @@
 
 ## 2. Chức năng
 
-### V2: bản đầu
+### Bản đầu (V4)
 | Nhóm | Chức năng |
 |---|---|
 | Đăng nhập | Email/mật khẩu, sinh trắc học (Face ID/vân tay), phiên lưu an toàn (Keychain/Keystore) |
@@ -22,7 +24,7 @@
 | Cảnh báo (push) | Hủy món nhiều bất thường, chênh lệch két cuối ca, nguyên liệu sắp hết, doanh thu thấp bất thường |
 | Kho nhanh | Xem tồn thấp theo chi nhánh |
 
-### V3: nâng cao
+### Bản nâng cao (sau bản đầu)
 | Nhóm | Chức năng |
 |---|---|
 | Hỏi đáp báo cáo bằng AI | "Doanh thu chi nhánh Q1 tuần này so với tuần trước?" |
@@ -38,6 +40,8 @@
 - Mọi hành động duyệt ghi `audit_logs` kèm thiết bị và người duyệt.
 
 ## 4. Backend cần thêm
+
+Phần `approval_requests`, `alert_rules`, `alerts`, module `approval`, `alert` và endpoint dashboard làm ở V2 cho web admin. Phần dành riêng cho mobile (`device_tokens`, gửi Expo Push) làm ở V4.
 
 | Thành phần | Mô tả |
 |---|---|
@@ -87,7 +91,7 @@ packages/api-client/   # (mới) client gọi API có type, dùng chung web và 
 - Chặn chụp màn hình ở màn hình nhạy cảm nếu cần.
 - Tuân thủ [core/security.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/security.md).
 
-## 8. Lộ trình
+## 8. Lộ trình (toàn bộ nằm ở giai đoạn V4)
 
 | Bước | Nội dung |
 |---|---|
@@ -96,7 +100,7 @@ packages/api-client/   # (mới) client gọi API có type, dùng chung web và 
 | 3 | `approval_requests` + màn hình duyệt (cả web) |
 | 4 | `alert_rules`, worker cảnh báo, push |
 | 5 | Phát hành thử nội bộ (TestFlight, Play internal) |
-| V3 | AI hỏi đáp, khuyến mãi nhanh, nhân sự |
+| 6 | Bản nâng cao: AI hỏi đáp, khuyến mãi nhanh, nhân sự |
 
 ## 9. Chuẩn kỹ thuật
 

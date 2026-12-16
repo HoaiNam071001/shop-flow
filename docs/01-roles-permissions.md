@@ -66,7 +66,7 @@ Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân`, `Quản lý ⊃ Thủ kho`.
 - Tạo nhân viên, gán role và phạm vi, khóa tài khoản.
 - Cấu hình hệ thống, theme, feature flag, bàn, trạm in, tài khoản ngân hàng.
 - Báo cáo doanh thu, lãi gộp, hao hụt, so sánh chi nhánh, audit log.
-- Trên **app mobile** (V2): xem dashboard, duyệt yêu cầu, nhận cảnh báo ([10-owner-app.md](10-owner-app.md)).
+- Trên **app mobile** (làm sau cùng, giai đoạn V4): xem dashboard, duyệt yêu cầu, nhận cảnh báo ([10-owner-app.md](10-owner-app.md)).
 
 ## 3. Sơ đồ use case
 
