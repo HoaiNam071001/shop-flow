@@ -12,7 +12,7 @@
 | Vuông vắn | Bo góc nhỏ và nhất quán: 6px cho nút/ô nhập, 8px cho thẻ, 10px cho cửa sổ/hộp thoại. Không dùng nút tròn dạng viên thuốc trừ nhãn trạng thái |
 | Gọn | Lưới 4px, mật độ vừa phải, chữ 13-14px cho giao diện quản trị; POS tăng cỡ vùng chạm |
 | Phẳng | Không gradient, bóng rất nhẹ chỉ cho cửa sổ nổi (popover, hộp thoại) |
-| Màu tiết chế | Nền trung tính xám ấm nhẹ, một màu nhấn (xanh hệ thống), màu trạng thái chỉ dùng cho trạng thái |
+| Màu tiết chế | Nền trung tính, một màu nhấn **chàm** (`#4F46E5`), màu trạng thái chỉ dùng cho trạng thái. Không dùng xanh lá, cam, đỏ làm màu nhấn vì trùng màu trạng thái |
 | Phân cấp bằng chữ | Đậm 600 cho tiêu đề, xám phụ cho thông tin phụ; số tiền dùng chữ số đều độ rộng (tabular) |
 | Trung tính về ngành | Không biểu tượng hay màu gắn với cà phê; theme chi nhánh thêm logo và màu nhấn |
 
@@ -29,10 +29,10 @@
 | Chữ | `text.primary` | `#1D1D1F` |
 | | `text.secondary` | `#6E6E73` |
 | | `text.tertiary` | `#A1A1A6` |
-| Nhấn | `accent` | `#0A66D8` |
-| | `accent.subtle` | `#E7F0FC` |
+| Nhấn | `accent` | `#4F46E5` (chàm) |
+| | `accent.subtle` | `#EEEDFD` (chữ trên nền này: `#3730A3`) |
 | Trạng thái | `success` / `warning` / `danger` | `#1F9D55` / `#C77700` / `#D93025` |
-| Màu danh mục | `category.1`…`category.6` | Cam `#D9731A`, xanh lá `#2E9E5B`, hồng `#DB3F75`, tím `#8A56D6`, xanh ngọc `#1C97B0`, xanh dương (nhấn). Mỗi màu có `tint` (nền nhạt) và `ink` (chữ đậm) để đạt tương phản AA |
+| Màu danh mục | `category.1`…`category.6` | Cam `#D9731A`, xanh lá `#2E9E5B`, hồng `#DB3F75`, vàng đậm `#B8860B`, xanh ngọc `#1C97B0`; mục "Tất cả" dùng màu nhấn. Mỗi màu có `tint` (nền nhạt) và `ink` (chữ đậm) để đạt tương phản AA |
 | Bo góc | `radius.sm` / `md` / `lg` | 6 / 8 / 10 px |
 | Khoảng cách | `space.*` | Bội số 4px: 4, 8, 12, 16, 20, 24, 32 |
 | Chữ | `font.sans` | SF Pro trên Apple, Inter cho nền tảng khác |
