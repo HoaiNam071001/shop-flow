@@ -64,6 +64,8 @@ model User {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   userRoles    UserRole[]
 
+  // The first migration replaces this with a partial unique index on lower(email)
+  // WHERE deleted_at IS NULL, so a deleted user's email can be reused and case is ignored.
   @@unique([organizationId, email], map: "uq_users_organization_id_email")
   @@index([organizationId], map: "idx_users_organization_id")
   @@map("users")
@@ -121,6 +123,8 @@ model UserRole {
   role   Role    @relation(fields: [roleId], references: [id], onDelete: Restrict)
   branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
 
+  // Postgres treats NULLs as distinct: the first migration must declare this index
+  // NULLS NOT DISTINCT (PostgreSQL 15+) so an org-wide role cannot be granted twice.
   @@unique([userId, roleId, branchId], map: "uq_user_roles_user_id_role_id_branch_id")
   @@index([roleId], map: "idx_user_roles_role_id")
   @@index([branchId], map: "idx_user_roles_branch_id")

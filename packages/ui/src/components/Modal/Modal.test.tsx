@@ -32,6 +32,22 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('returns focus to the trigger when closed', () => {
+    const { rerender } = render(<button type="button">Mở</button>);
+    const trigger = screen.getByRole('button', { name: 'Mở' });
+    trigger.focus();
+    const dialog = (open: boolean) => (
+      <>
+        <button type="button">Mở</button>
+        <Modal open={open} title="Xác nhận" closeLabel="Đóng" onClose={vi.fn()} />
+      </>
+    );
+    rerender(dialog(true));
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    rerender(dialog(false));
+    expect(screen.getByRole('button', { name: 'Mở' })).toHaveFocus();
+  });
+
   it('renders nothing when closed', () => {
     render(<Modal open={false} title="X" closeLabel="Đóng" onClose={vi.fn()} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

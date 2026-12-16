@@ -1,4 +1,4 @@
-import { type ArgumentsHost, HttpStatus, NotFoundException } from '@nestjs/common';
+import { type ArgumentsHost, HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
 import { ERROR_CODES } from '@shopflow/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -8,7 +8,7 @@ import { HttpExceptionFilter } from './http-exception.filter';
 
 function run(exception: unknown) {
   const json = vi.fn();
-  const status = vi.fn(() => ({ json }));
+  const status = vi.fn((_code: number) => ({ json }));
   const host = {
     switchToHttp: () => ({ getRequest: () => ({ id: 'req-1' }), getResponse: () => ({ status }) }),
   } as unknown as ArgumentsHost;
@@ -41,6 +41,12 @@ describe('HttpExceptionFilter', () => {
 
   it('maps Nest HTTP exceptions by status', () => {
     expect(run(new NotFoundException()).body).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
+
+  it('maps unlisted 4xx statuses to BAD_REQUEST, not INTERNAL_ERROR', () => {
+    const result = run(new HttpException('Unsupported', HttpStatus.UNSUPPORTED_MEDIA_TYPE));
+    expect(result.status).toBe(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    expect(result.body).toMatchObject({ error: { code: 'BAD_REQUEST' } });
   });
 
   it('never leaks internal messages of unknown errors', () => {

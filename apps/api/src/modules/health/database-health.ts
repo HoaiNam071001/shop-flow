@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
 
@@ -9,6 +9,8 @@ export abstract class DatabaseHealth {
 
 @Injectable()
 export class PrismaDatabaseHealth extends DatabaseHealth {
+  private readonly logger = new Logger(PrismaDatabaseHealth.name);
+
   constructor(private readonly prisma: PrismaService) {
     super();
   }
@@ -17,8 +19,8 @@ export class PrismaDatabaseHealth extends DatabaseHealth {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
       return true;
-    } catch {
-      // The readiness response reports the failure; the caller decides the status code.
+    } catch (error) {
+      this.logger.warn({ err: error }, 'Database readiness check failed');
       return false;
     }
   }

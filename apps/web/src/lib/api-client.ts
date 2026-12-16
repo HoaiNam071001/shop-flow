@@ -14,10 +14,11 @@ export async function getJson<T extends z.ZodTypeAny>(
   path: string,
   schema: T,
   signal?: AbortSignal,
-): Promise<z.infer<T>> {
+): Promise<z.output<T>> {
   const response = await fetch(`${env.VITE_API_URL}${path}`, { signal });
   if (!response.ok) {
     throw new ApiRequestError(response.status);
   }
-  return schema.parse(await response.json()) as z.infer<T>;
+  const body: unknown = await response.json();
+  return schema.parse(body) as z.output<T>;
 }

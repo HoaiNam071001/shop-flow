@@ -13,13 +13,18 @@ export type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size' 
 
 type FieldMessageProps = { id: string; hint?: string; error?: string };
 
+/** The error wins over the hint; empty strings count as no message. */
+function messageOf(error?: string, hint?: string): string | undefined {
+  return [error, hint].find((text) => text !== undefined && text !== '');
+}
+
 function FieldMessage({ id, hint, error }: FieldMessageProps): ReactNode {
-  const message = error ?? hint;
-  if (!message) {
+  const message = messageOf(error, hint);
+  if (message === undefined) {
     return null;
   }
   return (
-    <span id={id} className={error ? 'sf-error' : 'sf-hint'}>
+    <span id={id} className={message === error ? 'sf-error' : 'sf-hint'}>
       {message}
     </span>
   );
@@ -31,7 +36,7 @@ export function TextField(props: TextFieldProps): ReactNode {
   const autoId = useId();
   const inputId = id ?? autoId;
   const messageId = `${inputId}-message`;
-  const hasMessage = Boolean(error ?? hint);
+  const hasMessage = messageOf(error, hint) !== undefined;
   return (
     <div className="sf-field">
       <label className="sf-label" htmlFor={inputId}>

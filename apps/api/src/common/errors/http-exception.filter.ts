@@ -15,6 +15,7 @@ import { AppError } from './app-error';
 type Mapped = { status: number; body: ErrorResponse['error'] };
 
 const SERVER_ERROR_STATUS: number = HttpStatus.INTERNAL_SERVER_ERROR;
+const CLIENT_ERROR_STATUS: number = HttpStatus.BAD_REQUEST;
 
 const STATUS_TO_CODE: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ERROR_CODES.VALIDATION_FAILED,
@@ -24,6 +25,16 @@ const STATUS_TO_CODE: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.CONFLICT]: ERROR_CODES.CONFLICT,
   [HttpStatus.TOO_MANY_REQUESTS]: ERROR_CODES.RATE_LIMITED,
 };
+
+function codeForStatus(status: number): ErrorCode {
+  const mapped = STATUS_TO_CODE[status];
+  if (mapped) {
+    return mapped;
+  }
+  return status >= CLIENT_ERROR_STATUS && status < SERVER_ERROR_STATUS
+    ? ERROR_CODES.BAD_REQUEST
+    : ERROR_CODES.INTERNAL_ERROR;
+}
 
 function mapException(exception: unknown): Mapped {
   if (exception instanceof AppError) {
@@ -47,7 +58,7 @@ function mapException(exception: unknown): Mapped {
     return {
       status,
       body: {
-        code: STATUS_TO_CODE[status] ?? ERROR_CODES.INTERNAL_ERROR,
+        code: codeForStatus(status),
         message: exception.message,
       },
     };

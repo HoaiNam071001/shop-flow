@@ -44,13 +44,18 @@ function ModalHeader({ title, titleId, description, closeLabel, onClose }: Heade
   );
 }
 
-/** Moves focus into the dialog when it opens. */
+/** Moves focus into the dialog when it opens and back to the trigger when it closes. */
 function useFocusOnOpen(open: boolean): RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open) {
-      ref.current?.focus();
+    if (!open) {
+      return undefined;
     }
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    ref.current?.focus();
+    return () => {
+      previous?.focus();
+    };
   }, [open]);
   return ref;
 }

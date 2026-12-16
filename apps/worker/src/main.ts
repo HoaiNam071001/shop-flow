@@ -20,6 +20,10 @@ const notifications = new Worker(
   { connection },
 );
 
+notifications.on('error', (error) => {
+  logger.error({ err: error }, 'notification worker error');
+});
+
 notifications.on('failed', (job, error) => {
   logger.error({ jobId: job?.id, err: error }, 'notification job failed');
 });

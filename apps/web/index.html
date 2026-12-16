@@ -9,6 +9,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
     />
     <title>ShopFlow</title>
+    <script>
+      try {
+        if (localStorage.getItem('shopflow.theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (error) {
+        console.warn('Theme preference unavailable', error);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
