@@ -32,6 +32,7 @@
 | Nhấn | `accent` | `#0A66D8` |
 | | `accent.subtle` | `#E7F0FC` |
 | Trạng thái | `success` / `warning` / `danger` | `#1F9D55` / `#C77700` / `#D93025` |
+| Màu danh mục | `category.1`…`category.6` | Cam `#D9731A`, xanh lá `#2E9E5B`, hồng `#DB3F75`, tím `#8A56D6`, xanh ngọc `#1C97B0`, xanh dương (nhấn). Mỗi màu có `tint` (nền nhạt) và `ink` (chữ đậm) để đạt tương phản AA |
 | Bo góc | `radius.sm` / `md` / `lg` | 6 / 8 / 10 px |
 | Khoảng cách | `space.*` | Bội số 4px: 4, 8, 12, 16, 20, 24, 32 |
 | Chữ | `font.sans` | SF Pro trên Apple, Inter cho nền tảng khác |
@@ -66,4 +67,5 @@ Bản thiết kế được lưu trên canvas Design của Claude; khi chốt s�
 - Món đã gửi bếp có nhãn "Đã gửi bếp", không giảm được số lượng (phải qua yêu cầu hủy).
 - Món tạm hết hiện mờ kèm nhãn, không chọn được.
 - Nút chính đặt đáy cột đơn: "Gửi bếp (n)" và "Thanh toán"; tổng tiền 22px, chữ số đều độ rộng.
+- Màu: mỗi danh mục một màu (biểu tượng ở thanh bên, ô viết tắt trên thẻ món, chấm màu ở dòng đơn); mục đang chọn tô màu nhấn đặc; nút "Gửi bếp" nền cam nhạt để phân biệt với "Thanh toán". Màu danh mục là dữ liệu cấu hình (lưu theo danh mục), không viết cứng.
 - Dữ liệu món và giá trong demo là mẫu minh họa.
