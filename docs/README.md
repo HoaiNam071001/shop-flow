@@ -1,0 +1,21 @@
+# ShopFlow: tài liệu kế hoạch
+
+Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ nhiều chi nhánh. Tài liệu này là nguồn sự thật cho kế hoạch, cập nhật cùng PR khi hành vi thay đổi.
+
+| # | Tài liệu | Nội dung |
+|---|---|---|
+| 00 | [Tầm nhìn và phạm vi](00-vision-scope.md) | Mục tiêu, nguyên tắc, phạm vi, rủi ro |
+| 01 | [Role, quyền và use case](01-roles-permissions.md) | Role, chức năng từng role, ma trận permission, sơ đồ use case |
+| 02 | [Tính năng và lộ trình](02-features-roadmap.md) | Module, MVP/V2/V3, kế hoạch 8 tuần |
+| 03 | [Kiến trúc](03-architecture.md) | Stack, monorepo, module backend, đa chi nhánh, realtime, bảo mật |
+| 04 | [Mô hình dữ liệu](04-data-model.md) | Catalog động, giá, kho, đơn, sơ đồ ER, state machine |
+| 05 | [Khuyến mãi và loyalty](05-promotions-loyalty.md) | Rule engine, hạng, điểm, ví |
+| 06 | [Cấu hình, theme, feature flag](06-config-theme.md) | Cấu hình động, kế thừa phạm vi, theme tokens |
+| 07 | [Module theo ngành](07-industry-modules.md) | Preset ngành, bật tắt module |
+| 08 | [Áp dụng engineering-standards](08-engineering-standards.md) | Chuẩn code, git, CI/CD, test, DoD, AI |
+| 09 | [Bản đồ học tập](09-learning-map.md) | Kỹ thuật FE/BE sẽ học, tham khảo hệ thống khác |
+| | [ADR](adr/README.md) | Các quyết định kiến trúc |
+
+## Trạng thái
+
+Giai đoạn lập kế hoạch. Chưa có code. Bước kế tiếp: khởi tạo monorepo và làm tuần 1 của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp).

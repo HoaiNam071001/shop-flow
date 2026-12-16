@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.turbo/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+
+# Claude Code (cá nhân)
+CLAUDE.local.md
+.claude/settings.local.json

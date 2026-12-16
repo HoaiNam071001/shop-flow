@@ -1,0 +1,92 @@
+# Tính năng và lộ trình
+
+## 1. Module và mức ưu tiên
+
+Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Giai đoạn: MVP, V2, V3.
+
+| Module | Loại | Nội dung chính | Giai đoạn |
+|---|---|---|---|
+| Auth và phân quyền | L | Đăng nhập, RBAC theo permission và chi nhánh, audit log | MVP |
+| Tổ chức và chi nhánh | L | Organization, branch, cấu hình theo chi nhánh | MVP |
+| Catalog động | L | Loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể, tùy chọn, topping | MVP |
+| Giá | L | Giá chung, giá theo chi nhánh, hiệu lực theo thời gian | MVP |
+| Bán hàng (POS) | L | Đơn, thanh toán nhiều phương thức, ca, in hóa đơn | MVP |
+| Kho | L | Sổ cái tồn kho, nhập, xuất, kiểm kê, cảnh báo sắp hết | MVP |
+| Báo cáo | L | Doanh thu, lãi gộp, theo món, theo ca, theo chi nhánh | MVP, V2 |
+| Gọi món QR | M | Khách tự gọi, token phiên bàn | MVP |
+| Bàn và sơ đồ | M | Floor plan, chuyển bàn, gộp, tách bill | MVP, V2 |
+| Màn hình chế biến (KDS) | M | Đơn realtime, định tuyến theo trạm/danh mục | MVP |
+| Định mức / công thức | M | Nguyên liệu mỗi món, trừ kho tự động, giá vốn | MVP |
+| Khuyến mãi | L | Engine luật, đợt, voucher, lịch áp dụng | V2 |
+| Loyalty | L | Hạng, điểm, quà, ví, giới thiệu | V2, V3 |
+| Nhà cung cấp, phiếu nhập | L | Công nợ, đặt hàng | V2 |
+| Chuyển kho liên chi nhánh | L | Xuất ở A, nhập ở B | V2 |
+| Nhân sự | L | Ca làm, chấm công, lương, thưởng phạt | V2 |
+| Lô, hạn dùng, serial | M | Theo dõi theo lô cho thực phẩm, thuốc, hàng điện tử | V2 |
+| Mã vạch, đổi trả, bảo hành | M | Bán lẻ | V2 |
+| Config và theme động | L | Setting definition, kế thừa phạm vi, theme tokens, feature flag | V2 |
+| Offline mode | L | PWA, hàng đợi đồng bộ | V2 |
+| Hóa đơn điện tử | L | Xuất qua nhà cung cấp HĐĐT | V3 |
+| Gom đơn kênh ngoài | L | GrabFood, ShopeeFood, website | V3 |
+| App cho chủ (mobile) | L | Xem doanh thu, cảnh báo bất thường | V3 |
+| AI | L | Hỏi đáp báo cáo, gợi ý nhập hàng, OCR hóa đơn nhập | V3 |
+| API và webhook mở | L | Tích hợp bên ngoài | V3 |
+
+## 2. Danh sách chức năng theo giai đoạn
+
+### MVP: một chi nhánh chạy được, schema sẵn cho nhiều chi nhánh
+- [ ] Monorepo, CI, Docker Compose, cấu hình chuẩn ([08-engineering-standards.md](08-engineering-standards.md))
+- [ ] Auth, role, permission, phạm vi chi nhánh, audit log
+- [ ] Catalog động: loại mặt hàng, thuộc tính (JSONB + định nghĩa), danh mục cây, sản phẩm, biến thể, nhóm tùy chọn
+- [ ] Giá theo chi nhánh có hiệu lực thời gian
+- [ ] Bàn, đơn hàng, vòng đời đơn (state machine), gộp/tách bill, chuyển bàn
+- [ ] Gọi món QR cho khách
+- [ ] KDS realtime, định tuyến theo trạm
+- [ ] Thanh toán: tiền mặt, chuyển khoản, VietQR, nhiều phương thức, hoàn tiền có duyệt
+- [ ] Ca: mở, chốt, đối soát tiền
+- [ ] Kho: nguyên liệu, đơn vị quy đổi, định mức, sổ cái, trừ kho tự động, nhập/xuất/kiểm kê
+- [ ] Báo cáo: doanh thu theo ngày/ca/món, lãi gộp, tồn kho
+- [ ] In bill, xuất Excel
+
+### V2: nhiều chi nhánh và logic nghiệp vụ sâu
+- [ ] Khuyến mãi: engine luật, đợt, voucher, happy hour, combo, mua X tặng Y
+- [ ] Loyalty: hạng, tích điểm, đổi quà, hạn điểm
+- [ ] Nhiều chi nhánh đầy đủ: giá riêng, menu riêng, chuyển kho, báo cáo so sánh
+- [ ] Config và theme động, feature flag
+- [ ] Offline mode (PWA)
+- [ ] Nhà cung cấp, đặt hàng, công nợ
+- [ ] Nhân sự: ca, chấm công
+- [ ] Module bán lẻ: mã vạch, đổi trả, lô, hạn dùng
+- [ ] Row Level Security cho dữ liệu chi nhánh
+
+### V3: mở rộng và thông minh
+- [ ] Ví nạp tiền, thẻ quà tặng, giới thiệu bạn bè
+- [ ] Hóa đơn điện tử
+- [ ] Gom đơn từ app giao hàng
+- [ ] App mobile cho chủ, thông báo bất thường (hủy món nhiều, chênh két)
+- [ ] AI: hỏi đáp báo cáo, dự báo nhập hàng, OCR phiếu nhập
+- [ ] API và webhook mở, Zalo/SMS chiến dịch, phân khúc khách (RFM)
+
+## 3. Lộ trình 8 tuần cho MVP
+
+Mỗi tuần kết thúc bằng thứ chạy được, merge vào `main`, có test và tài liệu cập nhật. Mỗi giai đoạn gắn tag.
+
+| Tuần | Mục tiêu | Kỹ thuật học được |
+|---|---|---|
+| 1 | Nền móng: monorepo, Docker Compose, CI, auth, role/permission, branch scoping, audit log | pnpm workspace, Turborepo, NestJS module, Prisma, JWT/refresh, RBAC, Zod contracts, GitHub Actions |
+| 2 | Catalog động: loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể, tùy chọn, giá chi nhánh | JSONB + JSON Schema, GIN index, form động, cây danh mục |
+| 3 | POS: bàn, đơn, vòng đời đơn, gộp/tách bill, giao diện thu ngân | State machine, TanStack Query, optimistic update, UI nhanh cho tablet |
+| 4 | QR và KDS realtime, định tuyến trạm | WebSocket/SSE, rooms theo chi nhánh, token phiên, chống spam |
+| 5 | Thanh toán: nhiều phương thức, VietQR, webhook, ca, hoàn tiền | Idempotency, transaction, webhook ký, đối soát |
+| 6 | Kho và định mức: sổ cái, trừ kho tự động, nhập, kiểm kê, cảnh báo | Ledger pattern, đơn vị quy đổi, job nền BullMQ, cron |
+| 7 | Báo cáo, dashboard, xuất Excel, app xem nhanh cho chủ | SQL tổng hợp, bảng tóm tắt theo ngày, biểu đồ, streaming export |
+| 8 | Chất lượng: E2E, tối ưu, observability, deploy, tài liệu | Playwright, Testcontainers, Sentry, OpenTelemetry, Docker, deploy VPS |
+
+### Định nghĩa xong mỗi tuần
+Đạt [Definition of Done](https://github.com/HoaiNam071001/engineering-standards/blob/main/process/definition-of-done.md): lint, typecheck, test xanh, migration an toàn, `.env.example` cập nhật, ADR nếu có quyết định kiến trúc, tài liệu `docs/` khớp với code.
+
+## 4. Quản lý công việc
+
+- Mỗi chức năng trong danh sách trên là một issue GitHub, gắn nhãn `module:<tên>`, `phase:mvp|v2|v3`, `type:feat|fix|chore`.
+- Nhánh ngắn hạn `<type>/<issue>-<mô-tả>`, PR nhỏ, Conventional Commits (xem [core/git.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/git.md)).
+- Tag phát hành theo SemVer khi xong mỗi giai đoạn (`v0.1.0` cho MVP).
