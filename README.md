@@ -24,6 +24,32 @@ Xem [docs/README.md](docs/README.md): vision, role/use case, lộ trình, kiến
 
 Dự án tuân theo [engineering-standards](https://github.com/HoaiNam071001/engineering-standards). Luật cứng nằm trong [AGENTS.md](AGENTS.md), cấu hình AI trong [.claude/](.claude/). Cách áp dụng: [docs/08-engineering-standards.md](docs/08-engineering-standards.md).
 
+## Chạy local
+
+Cần Node 22, pnpm 10, Docker.
+
+```bash
+cp .env.example .env
+docker compose up -d        # PostgreSQL 17 + Redis 7
+pnpm install
+pnpm db:migrate             # tạo bảng
+pnpm dev                    # web http://localhost:5173, api http://localhost:3000/health
+```
+
+Kiểm tra trước khi mở PR: `pnpm verify` và `pnpm build`.
+
+## Cấu trúc
+
+| Thư mục              | Nội dung                                                        |
+| -------------------- | --------------------------------------------------------------- |
+| `apps/web`           | React + Vite (POS, bếp, quản trị, trang QR)                     |
+| `apps/api`           | NestJS + Prisma, `/health`, `/health/ready`, API dưới `/api/v1` |
+| `apps/worker`        | BullMQ: job nền                                                 |
+| `packages/contracts` | Zod schema và mã lỗi dùng chung FE/BE                           |
+| `packages/ui`        | Component và design tokens sáng/tối                             |
+| `packages/utils`     | Tiền tệ (số nguyên VND) và helper                               |
+| `packages/tsconfig`  | Cấu hình TypeScript dùng chung                                  |
+
 ## Trạng thái
 
-Đang lập kế hoạch, chưa có code.
+Tuần 1 của MVP: khung monorepo, CI, nền UI. Tiếp theo: auth, phân quyền theo chi nhánh, audit log.
