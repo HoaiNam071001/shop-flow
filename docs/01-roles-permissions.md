@@ -19,6 +19,8 @@ Kế thừa: `Chủ ⊃ Quản lý ⊃ Thu ngân`, `Quản lý ⊃ Thủ kho`.
 
 ## 2. Chức năng theo role
 
+Bản tóm tắt. Bản chi tiết từng thao tác, quy tắc và màn hình: [11-role-features-detail.md](11-role-features-detail.md).
+
 ### Khách
 - Quét QR, xem menu (ảnh, giá, biến thể, tùy chọn).
 - Gọi món, thêm món, ghi chú (ít đá, dị ứng...).
