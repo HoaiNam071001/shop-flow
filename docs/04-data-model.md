@@ -139,6 +139,14 @@ Quyết định: quản lý chi nhánh **tạo được món riêng nhưng phả
 - Admin "nâng lên toàn chuỗi": đặt `branch_id = null`, giữ nguyên `id` nên lịch sử bán không đổi.
 - Kiểm tra trùng: SKU duy nhất toàn tổ chức; tên trùng với món toàn chuỗi thì cảnh báo khi duyệt.
 
+### 3.2b Xóa và ngừng bán sản phẩm
+
+- Sản phẩm hoặc biến thể **chưa từng được tham chiếu** (không có trong `order_items`, `stock_movements`, `promotion_redemptions`, `recipe_lines` của món khác) thì được xóa (soft delete: đặt `deleted_at`, ẩn khỏi mọi nơi).
+- Đã được tham chiếu thì **không xóa**, chỉ chuyển `status = discontinued`: ẩn khỏi POS, trang QR và danh sách mặc định; vẫn hiện trong đơn cũ, báo cáo, sổ kho; bật bán lại được.
+- Hóa đơn cũ không bị ảnh hưởng vì tên, giá, thuế đã được chụp lại vào `order_items`.
+- SKU của sản phẩm đã xóa vẫn giữ để tránh dùng lại gây nhầm báo cáo (ràng buộc unique tính cả bản ghi đã xóa).
+- Khuyến mãi hoặc combo đang trỏ tới sản phẩm ngừng bán: cảnh báo khi ngừng bán, sản phẩm không còn được áp.
+
 ## 4. Vòng đời đơn hàng (state machine)
 
 ```mermaid

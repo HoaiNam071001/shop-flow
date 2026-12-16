@@ -257,6 +257,7 @@ Kế thừa **Quản lý** cho toàn chuỗi, cộng với quyền cấu hình v
 | CRUD định nghĩa thuộc tính cho từng loại | `catalog.manage` | Kèm JSON Schema, đánh dấu lọc được | MVP |
 | CRUD danh mục (cây), tag | `catalog.manage` | | MVP |
 | CRUD sản phẩm, biến thể, ảnh, mô tả, thuế | `catalog.manage` | SKU duy nhất | MVP |
+| Xóa / ngừng bán sản phẩm, biến thể | `catalog.manage` | **Chưa từng bán** (không có trong đơn, sổ kho, khuyến mãi đã dùng): được xóa. **Đã bán**: chỉ ngừng bán (ẩn khỏi POS, QR; giữ trong lịch sử, báo cáo; bán lại được). Hỏi xác nhận, ghi audit | MVP |
 | CRUD nhóm tùy chọn và topping, `min/max` | `catalog.manage` | Dùng chung nhiều sản phẩm | MVP |
 | Duyệt/từ chối món riêng chi nhánh | `catalog.manage` | Kiểm tra trùng tên/SKU với món toàn chuỗi, công thức và giá vốn | V2 |
 | Nâng món riêng chi nhánh thành món toàn chuỗi | `catalog.manage` | Giữ nguyên lịch sử bán; chi nhánh khác mặc định chưa bán cho đến khi bật | V2 |
