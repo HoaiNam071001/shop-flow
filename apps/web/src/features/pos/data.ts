@@ -20,6 +20,7 @@ import { API_PREFIX } from '@/lib/api-constants';
 export type Access = { token: string; userId: string };
 type Request = { token: string; signal: AbortSignal };
 export const orders = API_PREFIX + '/orders';
+export const branchesPath = API_PREFIX + '/branches';
 const catalog = API_PREFIX + '/catalog';
 export const tables = (branch: string): string => API_PREFIX + '/branches/' + branch + '/tables';
 export const orderPath = (id: string): string => orders + '/' + id;

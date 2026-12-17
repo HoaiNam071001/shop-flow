@@ -33,7 +33,7 @@ function Screen(): ReactNode {
     route,
   };
   if (route === ROUTES.pos || route.startsWith(ROUTES.order(''))) {
-    return <Pos {...access} />;
+    return <Pos route={route} token={access.token} userId={access.userId} />;
   }
   if (route.startsWith(ROUTES.products) || adminRoutes.includes(route)) {
     return (
@@ -58,7 +58,7 @@ export function App(): ReactNode {
         <ThemeToggle />
       </header>
       <main className={styles.main}>
-        <Screen />{' '}
+        <Screen />
       </main>
       <footer className={styles.statusbar}>
         <span>{t('health.label')}</span>

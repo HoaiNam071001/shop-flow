@@ -9,7 +9,7 @@ import { ApiRequestError, getJson } from '@/lib/api-client';
 import { Cart } from './Cart';
 import { Menu } from './Menu';
 import { change, orderPath, type Access, type Change } from './data';
-type Props = { id: string; access: Access; branches: string[] };
+type Props = { id: string; access: Access };
 export type Controls = {
   order: Order;
   busy: boolean;
@@ -60,12 +60,7 @@ export function Sales(props: Props): ReactNode {
     return t('loading');
   }
   const order = query.data;
-  if (
-    query.isError ||
-    !order ||
-    !props.branches.includes(order.branchId) ||
-    order.id !== props.id
-  ) {
+  if (query.isError || order?.id !== props.id) {
     return <p role="alert">{t('auth.error.generic')}</p>;
   }
   const controls: Controls = {

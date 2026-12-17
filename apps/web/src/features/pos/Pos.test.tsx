@@ -89,6 +89,15 @@ const group = {
 const page = (items: unknown[]) => ({ items, nextCursor: null });
 const path = 'orders/' + id;
 const resources: Record<string, unknown> = {
+  branches: page([
+    {
+      id: branchId,
+      code: 'HN01',
+      name: 'Hà Nội',
+      timezone: 'Asia/Ho_Chi_Minh',
+      pricesIncludeTax: true,
+    },
+  ]),
   ['branches/' + branchId + '/tables']: page([
     table,
     { ...table, id: other, code: 'A02', openOrderId: id },
@@ -143,7 +152,7 @@ function mount(route = ROUTES.order(id), conflict = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <Pos route={route} branchIds={[branchId]} userId={other} token="test" />
+      <Pos route={route} userId={other} token="test" />
     </QueryClientProvider>,
   );
   return { user: userEvent.setup(), writes };

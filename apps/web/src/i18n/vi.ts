@@ -21,7 +21,7 @@ export const vi = {
   remove: 'Xóa món',
   subtotal: 'Tạm tính',
   vat: 'VAT',
-  included: 'đã gồm VAT',
+  vatIncluded: 'Trong đó VAT',
   total: 'Tổng cộng',
   close: 'Đóng',
   insert: 'Thêm món',

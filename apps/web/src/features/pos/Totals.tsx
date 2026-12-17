@@ -11,7 +11,7 @@ export function Totals({ order }: { order: Order }): ReactNode {
         <span>{formatMoney(order.subtotal)}</span>
       </div>
       <div className="pos-between">
-        {t('vat')} {order.pricesIncludeTax && t('included')}
+        {order.pricesIncludeTax ? t('vatIncluded') : t('vat')}
         <span>{formatMoney(order.taxTotal)}</span>
       </div>
       <strong className="pos-between">
