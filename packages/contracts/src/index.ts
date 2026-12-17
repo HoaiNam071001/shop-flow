@@ -16,6 +16,7 @@ export {
 } from './pagination';
 export {
   PASSWORD_MIN_LENGTH,
+  TOKEN_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   authUserSchema,
   loginRequestSchema,

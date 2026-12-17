@@ -5,6 +5,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PERMISSIONS,
+  TOKEN_MAX_LENGTH,
   authUserSchema,
   errorResponseSchema,
   loginRequestSchema,
@@ -28,7 +29,7 @@ const user = {
 const tokens = { accessToken: 'access', refreshToken: 'rotated', expiresIn: 900 };
 
 describe('loginRequestSchema', () => {
-  it.each([PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH])(
+  it.each([1, PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH])(
     'preserves passwords of length %i',
     (length) => {
       const request = { email, password: 'x'.repeat(length - 1) + ' ' };
@@ -36,7 +37,7 @@ describe('loginRequestSchema', () => {
     },
   );
 
-  it.each([PASSWORD_MIN_LENGTH - 1, PASSWORD_MAX_LENGTH + 1])('rejects length %i', (length) => {
+  it.each([0, PASSWORD_MAX_LENGTH + 1])('rejects length %i', (length) => {
     expect(loginRequestSchema.safeParse({ email, password: 'x'.repeat(length) }).success).toBe(
       false,
     );
@@ -56,6 +57,18 @@ describe('loginResponseSchema', () => {
     expect(loginResponseSchema.safeParse(tokens).success).toBe(false);
   });
 
+  it('when the server adds a field then an older client still parses the response', () => {
+    const parsed = loginResponseSchema.parse({
+      ...tokens,
+      extra: true,
+      user: { ...user, locale: 'vi', grants: [{ roleKey: 'cashier', branchId: null, extra: 1 }] },
+    });
+    expect(parsed).toEqual({
+      ...tokens,
+      user: { ...user, grants: [{ roleKey: 'cashier', branchId: null }] },
+    });
+  });
+
   it.each([
     { roleKey: 'custom' },
     { roleKey: 'custom', branchId: '' },
@@ -72,6 +85,10 @@ describe('token refresh', () => {
     expect(refreshRequestSchema.safeParse({ refreshToken: ' ' }).success).toBe(false);
     expect(refreshResponseSchema.parse(tokens)).toEqual(tokens);
     expect(refreshResponseSchema.safeParse({ ...tokens, refreshToken: '' }).success).toBe(false);
+    expect(
+      refreshResponseSchema.safeParse({ ...tokens, refreshToken: 'x'.repeat(TOKEN_MAX_LENGTH + 1) })
+        .success,
+    ).toBe(false);
   });
 
   it.each([0, -1, 1.5])('rejects invalid lifetime %i', (expiresIn) => {
