@@ -41,10 +41,18 @@ export { Skeleton, type SkeletonProps } from './components/Skeleton/Skeleton';
 export { Spinner, type SpinnerProps } from './components/Spinner/Spinner';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState/EmptyState';
 export { ProductTile, type ProductTileProps } from './components/ProductTile/ProductTile';
-export { OrderLine, type OrderLineProps } from './components/OrderLine/OrderLine';
-export { NumericKeypad, type NumericKeypadProps } from './components/NumericKeypad/NumericKeypad';
+export {
+  InvalidQuantityError,
+  OrderLine,
+  type OrderLineProps,
+} from './components/OrderLine/OrderLine';
+export {
+  NumericKeypad,
+  type KeypadInput,
+  type NumericKeypadProps,
+} from './components/NumericKeypad/NumericKeypad';
 export { MoneyDisplay, type MoneyDisplayProps } from './components/MoneyDisplay/MoneyDisplay';
-export { StatCard, type StatCardProps } from './components/StatCard/StatCard';
+export { StatCard, type StatCardProps, type StatTrend } from './components/StatCard/StatCard';
 export { Avatar, type AvatarProps } from './components/Avatar/Avatar';
 export { Cover, type CoverProps } from './components/Cover/Cover';
 export { Kbd, type KbdProps } from './components/Kbd/Kbd';
