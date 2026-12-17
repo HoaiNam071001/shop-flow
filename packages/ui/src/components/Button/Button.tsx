@@ -13,9 +13,13 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: ReactNode;
 };
 
-type ClassOptions = Pick<ButtonProps, 'variant' | 'size' | 'block' | 'className'>;
+export type ButtonClassOptions = Pick<ButtonProps, 'variant' | 'size' | 'block' | 'className'>;
 
-function buttonClassName({ variant, size, block, className }: ClassOptions): string {
+/**
+ * Button classes for elements that must stay links (navigation) but look like a button.
+ * `loading` and `disabled` do not apply: an anchor has neither state.
+ */
+export function buttonClassName({ variant, size, block, className }: ButtonClassOptions): string {
   return cx(
     'sf-btn',
     variant && variant !== 'secondary' && `sf-btn-${variant}`,

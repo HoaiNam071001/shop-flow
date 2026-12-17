@@ -1,6 +1,8 @@
 export { Badge, type BadgeProps, type Tone } from './components/Badge/Badge';
 export {
   Button,
+  buttonClassName,
+  type ButtonClassOptions,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
