@@ -1,6 +1,7 @@
 import { Badge, Button } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
+import { UserMenu } from '@/features/auth';
 import { HealthBadge } from '@/features/health';
 import { ThemeToggle } from '@/features/theme';
 import { t } from '@/i18n';
@@ -16,6 +17,7 @@ export function App(): ReactNode {
         </span>
         <span className={styles.name}>{t('app.name')}</span>
         <span className={styles.spacer} />
+        <UserMenu />
         <ThemeToggle />
       </header>
       <main className={styles.main}>

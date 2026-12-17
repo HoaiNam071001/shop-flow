@@ -8,7 +8,7 @@ const HEALTH_POLL_MS = 30_000;
 export function useHealth(): UseQueryResult<HealthResponse> {
   return useQuery({
     queryKey: ['health'],
-    queryFn: ({ signal }) => getJson('/health', healthResponseSchema, signal),
+    queryFn: ({ signal }) => getJson('/health', healthResponseSchema, { signal }),
     refetchInterval: HEALTH_POLL_MS,
     retry: false,
   });

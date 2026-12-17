@@ -3,13 +3,32 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AuthProvider, type AuthState } from '@/features/auth';
+
 import { App } from './App';
+
+const SIGNED_IN: AuthState = {
+  status: 'authenticated',
+  session: {
+    accessToken: 'access-token',
+    expiresAt: Date.now() + 15 * 60 * 1000,
+    user: {
+      id: '0198a000-0000-7000-8000-0000000000c1',
+      organizationId: '0198a000-0000-7000-8000-000000000001',
+      email: 'owner@example.com',
+      displayName: 'An Nguyen',
+      grants: [{ roleKey: 'owner', branchId: null }],
+    },
+  },
+};
 
 function renderApp() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <App />
+      <AuthProvider initialState={SIGNED_IN}>
+        <App />
+      </AuthProvider>
     </QueryClientProvider>,
   );
 }

@@ -1,0 +1,47 @@
+import { type LoginResponse } from '@shopflow/contracts';
+import { useQueryClient } from '@tanstack/react-query';
+import { type ReactNode, useCallback, useMemo, useReducer } from 'react';
+
+import { AuthContext, type AuthContextValue } from './auth-context';
+import { authReducer, type AuthState } from './auth-state';
+import { endSession, hasStoredSession, startSession } from './session';
+import { useSessionRefresh } from './use-session-refresh';
+import { useSessionRestore } from './use-session-restore';
+
+type AuthProviderProps = {
+  children: ReactNode;
+  /** Starts in this state instead of reading storage. For tests and previews. */
+  initialState?: AuthState;
+};
+
+function initialAuthState(given: AuthState | undefined): AuthState {
+  if (given) {
+    return given;
+  }
+  return hasStoredSession() ? { status: 'restoring' } : { status: 'anonymous' };
+}
+
+export function AuthProvider({ children, initialState }: AuthProviderProps): ReactNode {
+  const queryClient = useQueryClient();
+  const [state, dispatch] = useReducer(authReducer, initialState, initialAuthState);
+
+  useSessionRestore(state.status, dispatch);
+  useSessionRefresh(state.status === 'authenticated' ? state.session.expiresAt : null, dispatch);
+
+  const signIn = useCallback((response: LoginResponse) => {
+    dispatch({ type: 'signedIn', session: startSession(response) });
+  }, []);
+
+  const signOut = useCallback(async () => {
+    dispatch({ type: 'signedOut' });
+    // Cached server data belongs to the previous user.
+    queryClient.clear();
+    await endSession();
+  }, [queryClient]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ state, signIn, signOut }),
+    [state, signIn, signOut],
+  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
