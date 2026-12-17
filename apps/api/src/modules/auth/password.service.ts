@@ -18,7 +18,7 @@ export class PasswordService {
 
   /** Spends the cost of a real check when the email is unknown, so timing does not reveal it. */
   async spendVerifyTime(plain: string): Promise<void> {
-    this.dummyHash ??= hash(TIMING_DUMMY_PASSWORD);
+    this.dummyHash ??= this.hash(TIMING_DUMMY_PASSWORD);
     await verify(await this.dummyHash, plain);
   }
 }
