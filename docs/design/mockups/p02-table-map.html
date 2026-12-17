@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ bàn · ShopFlow</title>
+<link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/base.css">
+<link rel="stylesheet" href="mockup.css">
+<link rel="stylesheet" href="floor.css">
+</head>
+<body class="shell">
+<header class="strip">
+<span class="logo">S</span><h1>Sơ đồ bàn</h1><span class="spacer"></span>
+<button id="take">Mang về</button><button id="queue">☷ Chờ phục vụ</button>
+<button id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+</header>
+<nav id="zones" aria-label="Khu vực"></nav>
+<div class="strip tools">
+<input id="q" type="search" aria-label="Tìm mã bàn" placeholder="Tìm mã bàn…" size="12">
+<span class="spacer"></span>
+<div class="strip" id="scale">
+<button id="minus" aria-label="Thu nhỏ">−</button><button id="fit">Vừa khung</button>
+<button id="plus" aria-label="Phóng to">+</button>
+</div>
+<button class="btn secondary" id="view">☷ Danh sách</button>
+</div>
+<nav id="filters" aria-label="Trạng thái"></nav>
+<div id="notice" role="status"></div>
+<main class="viewport" id="map"></main>
+<dialog id="sheet" aria-labelledby="title"><div class="stack">
+<h2 id="title"></h2>
+<div class="strip">Số khách<span class="spacer"></span>
+<button id="less" aria-label="Giảm số khách">−</button><output id="count">2</output>
+<button id="more" aria-label="Tăng số khách">+</button></div>
+<div class="strip"><button id="cancel">Hủy</button><button class="btn primary" id="start">Mở bàn và gọi món</button></div>
+</div></dialog>
+<script src="floor.js"></script>
+<script>
+const {$,node,floors,states,tabs,paint,caption}=Floor;
+let zone=0,filter=0,list=false,zoom=100,pick,timer;
+function notify(message) {
+  $('notice').textContent=message;
+  clearTimeout(timer);
+  timer=setTimeout(()=>$('notice').textContent='',2600);
+}
+function choose(t) {
+  if(t.status!=='free') { notify('Mở đơn bàn '+t.code+' → P03 Bán hàng'); return; }
+  pick=t.code;
+  $('title').textContent='Mở bàn '+pick+' · '+t.seats+' chỗ';
+  $('count').value='2';
+  $('sheet').showModal();
+}
+function render() {
+  const areas=zone===floors.length?floors:[floors[zone]];
+  const items=areas.flatMap(f=>f.items.filter(t=>t.code));
+  const keys=['',...Object.keys(states)];
+  tabs('zones',floors.map(z=>z.name+' · '+z.items.filter(t=>t.code).length).concat('Tất cả khu vực'),zone,i=>{
+    zone=i; $('map').scrollTo(0,0); render();
+  });
+  tabs('filters',keys.map(k=>(states[k]??'Tất cả')+' · '+items.filter(t=>!k||t.status===k).length),
+    filter,i=>{filter=i;render();});
+  const q=$('q').value.trim().toLowerCase();
+  const match=t=>(!filter||t.status===keys[filter])&&t.code.toLowerCase().includes(q);
+  const visible=items.filter(match);
+  const host=$('map');
+  if(!visible.length) { host.textContent='Không có bàn phù hợp bộ lọc.'; return; }
+  host.replaceChildren();
+  for(const f of areas) {
+    const mine=f.items.filter(t=>t.code&&match(t));
+    if(!mine.length) { continue; }
+    if(areas.length>1) { host.append(node('h2','area',f.name)); }
+    const section=node('div',list?'cards':'','');
+    host.append(section);
+    if(!list) { paint(section,f,{match,choose,zoom}); continue; }
+    for(const t of mine) {
+      const b=node('button',t.status,'');
+      b.append(caption(t,{}));
+      b.onclick=()=>choose(t);
+      section.append(b);
+    }
+  }
+}
+function scale(value) {
+  zoom=Math.min(250,Math.max(100,value));
+  $('fit').textContent=zoom===100?'Vừa khung':zoom+'% · Vừa khung';
+  $('minus').disabled=zoom===100;
+  $('plus').disabled=zoom===250;
+  render();
+}
+$('view').onclick=()=>{
+  list=!list;
+  $('view').textContent=list?'▦ Sơ đồ':'☷ Danh sách';
+  $('scale').style.display=list?'none':'flex';
+  render();
+};
+$('q').oninput=render;
+$('minus').onclick=()=>scale(zoom-25);
+$('plus').onclick=()=>scale(zoom+25);
+$('fit').onclick=()=>scale(100);
+$('less').onclick=()=>$('count').value=Math.max(1,Number($('count').value)-1);
+$('more').onclick=()=>$('count').value=Number($('count').value)+1;
+$('cancel').onclick=()=>$('sheet').close();
+$('start').onclick=()=>{
+  $('sheet').close();
+  notify('Đã mở bàn '+pick+' cho '+$('count').value+' khách → P03 Bán hàng');
+};
+$('take').onclick=()=>notify('Mở danh sách đơn mang về (P12)');
+$('queue').onclick=()=>location.href='p16-serve-queue.html';
+scale(100);
+</script>
+</body></html>

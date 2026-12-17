@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopFlow · Mockup giao diện</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <style>
+      .page {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .top h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 30px;
+      }
+      .lead {
+        color: var(--text-secondary);
+        margin: 0 0 24px;
+        max-width: 70ch;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: var(--size-control-lg);
+        width: 260px;
+        max-width: 100%;
+        padding: 0 10px;
+        background: var(--bg-field);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+      }
+      .search:focus-within {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-subtle);
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        font: inherit;
+        color: var(--text);
+      }
+      h2 {
+        font-size: 13px;
+        margin: 28px 0 10px;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 14px;
+        text-decoration: none;
+        color: inherit;
+        background: var(--bg-content);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-raise);
+      }
+      .card:hover {
+        border-color: var(--accent);
+      }
+      .card .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .code {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        padding: 1px 8px;
+        border-radius: var(--radius-xs);
+        background: var(--accent-subtle);
+        color: var(--accent-subtle-text);
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+      .tag {
+        margin-left: auto;
+        padding: 1px 8px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+      }
+      .tag.wip {
+        background: var(--warning-subtle);
+        color: var(--warning-text);
+      }
+      .tag.ok {
+        background: var(--success-subtle);
+        color: var(--success-text);
+      }
+      .empty {
+        padding: 32px 0;
+        color: var(--text-secondary);
+      }
+      .foot {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .foot code {
+        font-family: var(--font-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="top">
+        <div
+          class="logo"
+          style="
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-xs);
+            background: var(--accent);
+            color: var(--on-accent);
+            display: grid;
+            place-items: center;
+            font-weight: 600;
+          "
+        >
+          S
+        </div>
+        <h1>Mockup giao diện ShopFlow</h1>
+        <div class="spacer"></div>
+        <label class="search"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" /></svg
+          ><input id="q" placeholder="Tìm mã hoặc tên màn hình" aria-label="Tìm mockup"
+        /></label>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng/tối">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        </button>
+      </div>
+      <p class="lead">
+        Bản thiết kế bấm được, dùng đúng design tokens của <code>packages/ui</code>. Dữ liệu là dữ
+        liệu giả. Mã màn hình khớp với <code>docs/12-screens.md</code>. Duyệt mockup trước, rồi mới
+        viết lại màn hình thật.
+      </p>
+      <div id="out"></div>
+      <div class="foot">
+        Mở file trực tiếp bằng trình duyệt (<code>file://</code>) hoặc
+        <code>npx serve docs/design</code>. Mỗi mockup có nút đổi sáng/tối. Trạng thái "Chờ duyệt"
+        nghĩa là bạn chưa xác nhận, "Đã duyệt" là bạn đã xác nhận.
+      </div>
+    </div>
+    <script>
+      const GROUPS = [
+        [
+          'POS · Bán hàng',
+          [
+            [
+              'P02',
+              'Sơ đồ bàn',
+              'Sơ đồ lưới ô vuông: bàn là cụm ô nhiều hình dạng, 4 trạng thái, thời gian ngồi.',
+              'p02-table-map.html',
+              'ok',
+            ],
+            [
+              'P02b',
+              'Thiết kế sơ đồ bàn',
+              'Admin: kéo chọn cụm ô vuông thành bàn, di chuyển, tường/cửa/quầy, hoàn tác.',
+              'p02b-floor-editor.html',
+              'ok',
+            ],
+            [
+              'P03',
+              'Bán hàng',
+              'Danh mục, lưới món (4 kiểu hiển thị theo danh mục), cột đơn, gửi bếp.',
+              'p03-sales.html',
+              'ok',
+            ],
+            [
+              'P04',
+              'Chọn món chi tiết',
+              'Chỉ hiển thị các nhóm tuỳ chọn và control đã cấu hình cho sản phẩm tại A13.',
+              'p04-item-dialog.html',
+              'ok',
+            ],
+            [
+              'P05',
+              'Chi tiết đơn của bàn',
+              'Các lô đã gửi, tiến độ, yêu cầu hủy món, lịch sử, thao tác đơn.',
+              'p05-order-detail.html',
+              'ok',
+            ],
+            [
+              'P06',
+              'Tách bill',
+              'Chuyển món (hoặc một phần số lượng) sang bill con, kiểm tra tổng.',
+              'p06-split-bill.html',
+              'ok',
+            ],
+            [
+              'P07',
+              'Chuyển / gộp bàn',
+              'Chọn trên sơ đồ lưới: bàn trống để chuyển, hoặc đơn khác để gộp kèm xem trước.',
+              'p07-merge-transfer.html',
+              'ok',
+            ],
+            [
+              'P16',
+              'Hàng đợi phục vụ',
+              'Tổng quan, thẻ bàn có ảnh món, cảnh báo dị ứng và chờ lâu, hoàn tác.',
+              'p16-serve-queue.html',
+              'ok',
+            ],
+          ],
+        ],
+              [
+          'Quản trị · Catalog',
+          [
+            [
+              'A13',
+              'Tuỳ chọn và giao diện chọn món',
+              'Cài đặt từng sản phẩm: nhóm tuỳ chọn, kiểu dữ liệu, chọn control hiển thị, xem trước P04.',
+              'a13-product-options.html',
+              'ok',
+            ],
+            ['A13b', 'Thư viện kiểu hiển thị', 'Thử các kiểu hiển thị theo kiểu dữ liệu.', 'a13-controls-gallery.html', 'ok'],
+          ],
+        ],
+      ];
+      const LABEL = { review: ['Chờ duyệt', ''], wip: ['Đang làm', 'wip'], ok: ['Đã duyệt', 'ok'] };
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      function render() {
+        const q = $('q').value.trim().toLowerCase();
+        const nodes = [];
+        GROUPS.forEach(([group, items]) => {
+          const list = items.filter(([code, name, desc]) =>
+            `${code} ${name} ${desc}`.toLowerCase().includes(q),
+          );
+          if (!list.length) return;
+          const g = el('div', 'grid');
+          list.forEach(([code, name, desc, href, st]) => {
+            const a = el('a', 'card');
+            a.href = href;
+            const r = el('div', 'row');
+            r.append(el('span', 'code', code), el('span', 'tag ' + LABEL[st][1], LABEL[st][0]));
+            a.append(r, el('h3', '', name), el('p', '', desc));
+            g.append(a);
+          });
+          nodes.push(el('h2', '', group), g);
+        });
+        $('out').replaceChildren(
+          ...(nodes.length ? nodes : [el('div', 'empty', 'Không có mockup phù hợp')]),
+        );
+      }
+      $('q').oninput = render;
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+    </script>
+  </body>
+</html>

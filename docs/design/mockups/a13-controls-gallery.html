@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A13b Thư viện kiểu hiển thị · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+<body>
+<header class="chrome"><a href="a13-product-options.html">← A13</a><b>Thư viện kiểu hiển thị</b><span class="spacer"></span><button id="theme" aria-label="Đổi sáng tối">◐</button></header>
+<main class="gallery"></main>
+<script src="color-picker.js"></script>
+    <script src="controls.js"></script>
+<script src="options.js"></script>
+<script src="json-view.js"></script>
+<script>
+const gallery=document.querySelector('main')
+for(const [type,ids] of Object.entries(matrix)){
+ const grid=el('div','','tiles')
+ gallery.append(el('h2',types[type]),grid)
+ for(const id of ids){
+ const card=el('section','','tile')
+ const data=btn('Xem JSON',()=>showOptionJson(exampleFor(id,type),labels[id]))
+ card.append(el('b',labels[id]),el('p','Dùng khi '+registry[id].use.toLowerCase()+'.','muted'),registry[id].thumbnail(type),data)
+ const width=select({3:'3/12',4:'4/12',6:'6/12',12:'12/12'},12,value=>{
+   demo.style.width=(Number(value)/12*100)+'%'
+ },'Độ rộng · '+labels[id])
+ const demo=card.querySelector('.demo')
+ const bar=el('div','','line')
+ bar.append(el('small','Tối thiểu '+registry[id].minSpan+'/12'),width)
+ demo.before(bar)
+ grid.append(card)
+ }
+}
+</script>
+</body></html>

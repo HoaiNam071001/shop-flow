@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P04 Chọn món chi tiết · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body class="sales">
+    <iframe inert data-src="p03-sales.html" title="Màn hình bán hàng phía sau" tabindex="-1"></iframe>
+    <button id="theme" aria-label="Đổi sáng tối">◐</button>
+    <main role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm">
+      <div class="actions">
+        <a target="_blank" rel="noopener" title="Cấu hình tại A13" aria-label="Cấu hình tại A13">⚙</a><a target="_top" href="p03-sales.html" aria-label="Đóng">✕</a>
+      </div>
+      <div class="pos"></div>
+    </main>
+    <script src="color-picker.js"></script>
+    <script src="controls.js"></script>
+    <script src="options.js"></script>
+    <script>
+      document.querySelector('a').href =
+        'a13-product-options.html?product=' + encodeURIComponent(product.id);
+      const params=new URLSearchParams(location.search)
+      const backdrop=document.querySelector('iframe')
+      if(params.get('embed')==='1'){
+        document.body.classList.add('embed')
+        backdrop.remove()
+      }else backdrop.src=backdrop.dataset.src
+      const root=document.querySelector('.pos')
+      function renderDraft(){
+        try{
+          const draft=JSON.parse(localStorage.getItem(draftKey))
+          if(draft?.id!==product.id)return
+          const top=root.querySelector('.scroll')?.scrollTop??0
+          mount(root,normalizeLayout(draft))
+          root.querySelector('.scroll').scrollTop=top
+        }catch(error){console.warn('Không đọc được bản nháp',error.name)}
+      }
+      function showDeviceTab(width){
+        const frame=document.createElement('iframe')
+        const url=new URL(location.href)
+        url.searchParams.delete('w')
+        frame.title='Xem trước · '+product.name
+        frame.className='tabPreview'
+        frame.width=String(width)
+        frame.src=url.href
+        frame.onload=()=>{
+          const page=frame.contentDocument?.documentElement
+          if(page){page.dataset.theme=document.documentElement.dataset.theme}
+        }
+        document.body.replaceChildren(frame)
+      }
+      const deviceWidth=Number(params.get('w'))
+      if(params.get('embed')==='1'&&params.get('draft')==='1'&&
+         Number.isInteger(deviceWidth)&&deviceWidth>=320&&deviceWidth<=1280){
+        showDeviceTab(deviceWidth)
+      }else{
+        mount(root,product)
+        if(params.get('draft')==='1'){
+          renderDraft()
+          window.addEventListener('storage',event=>{
+            if(event.key===draftKey){renderDraft()}
+          })
+          window.addEventListener('message',event=>{
+            if(event.source!==parent||event.origin!==location.origin)return
+            if(event.data?.type==='sf-draft')renderDraft()
+          })
+        }
+      }
+    </script>
+  </body>
+</html>

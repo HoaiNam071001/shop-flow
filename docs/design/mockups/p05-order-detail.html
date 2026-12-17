@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P05 Chi tiết đơn của bàn · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <style>
+      .body {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        min-height: 0;
+      }
+      .main {
+        overflow: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .side {
+        background: var(--bg-content);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .title h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 26px;
+      }
+      .pill {
+        padding: 2px 10px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .pill.cook {
+        background: var(--warning-subtle);
+        color: var(--warning-text);
+      }
+      .pill.ready {
+        background: var(--success-subtle);
+        color: var(--success-text);
+      }
+      .pill.new {
+        background: var(--accent-subtle);
+        color: var(--accent-subtle-text);
+      }
+      .progress {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .step {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-tertiary);
+        font-weight: 500;
+      }
+      .step i {
+        height: 4px;
+        border-radius: var(--radius-full);
+        background: var(--bg-pressed);
+      }
+      .step.done {
+        color: var(--text-secondary);
+      }
+      .step.done i {
+        background: var(--accent);
+      }
+      .step.now {
+        color: var(--accent-subtle-text);
+        font-weight: 600;
+      }
+      .card {
+        background: var(--bg-content);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-raise);
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .card-head h2 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .card-head .time {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 40px 1fr auto auto;
+        gap: 4px 12px;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        min-height: var(--size-touch);
+      }
+      .line:last-child {
+        border-bottom: 0;
+      }
+      .qty {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+      .line .name {
+        font-weight: 600;
+      }
+      .line .mods {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .line .amount {
+        font-family: var(--font-mono);
+        font-weight: 600;
+      }
+      .line.voided .name,
+      .line.voided .amount,
+      .line.voided .qty {
+        text-decoration: line-through;
+        color: var(--text-tertiary);
+      }
+      .tag {
+        padding: 1px 8px;
+        border-radius: var(--radius-full);
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+      }
+      .link {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        color: var(--danger-text);
+        font-weight: 500;
+        font-size: 12px;
+      }
+      .link:hover {
+        background: var(--danger-subtle);
+      }
+      .mini {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--bg-field);
+      }
+      .mini button {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        color: var(--text-secondary);
+      }
+      .mini output {
+        min-width: 24px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-weight: 600;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--warning-text);
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .side-sec {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+      }
+      .row .v {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 6px;
+      }
+      .total .label {
+        font-weight: 600;
+        font-size: 16px;
+      }
+      .total .v {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .acts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .acts .btn {
+        height: var(--size-touch);
+        font-size: 13px;
+      }
+      .hist {
+        flex: 1;
+        overflow: auto;
+        padding: 14px 16px;
+      }
+      .hist h3 {
+        margin: 0 0 10px;
+        font-size: 13px;
+      }
+      .ev {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 10px;
+        padding-bottom: 12px;
+        position: relative;
+      }
+      .ev::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 14px;
+        bottom: 0;
+        width: 1px;
+        background: var(--border);
+      }
+      .ev:last-child::before {
+        display: none;
+      }
+      .ev b {
+        width: 13px;
+        height: 13px;
+        border-radius: var(--radius-full);
+        border: 2px solid var(--accent);
+        background: var(--bg-content);
+        margin-top: 3px;
+      }
+      .ev .t {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-tertiary);
+      }
+      .foot {
+        padding: 14px 16px;
+        background: var(--bg-chrome);
+        border-top: 1px solid var(--border);
+      }
+      .foot .btn {
+        width: 100%;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: var(--overlay);
+        display: none;
+        place-items: center;
+        padding: 16px;
+        z-index: 20;
+      }
+      .scrim.open {
+        display: grid;
+      }
+      .sheet {
+        width: min(380px, 100%);
+        background: var(--bg-content);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-modal);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sheet h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .reasons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .reasons button {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--radius-full);
+        background: var(--bg-subtle);
+        font-weight: 500;
+      }
+      .reasons button[aria-pressed='true'] {
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+      }
+      .sheet .actions {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 10px;
+      }
+      .btn.danger {
+        background: var(--danger);
+        color: var(--bg-content);
+      }
+      .back {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        height: 34px;
+        padding: 0 8px;
+        border-radius: var(--radius-sm);
+      }
+      .back:hover {
+        background: var(--bg-hover);
+      }
+      @media (max-width: 900px) {
+        .body {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto auto;
+          overflow: auto;
+        }
+        .side {
+          border-left: 0;
+          border-top: 1px solid var(--border);
+        }
+        .brand span {
+          display: none;
+        }
+        .brand {
+          width: auto;
+        }
+        .line {
+          grid-template-columns: 32px 1fr auto;
+        }
+        .line .act {
+          grid-column: 2 / -1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="chrome">
+        <button class="back" id="back">
+          <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>Sơ đồ bàn
+        </button>
+        <div class="brand">
+          <div class="logo">S</div>
+          <span>ShopFlow</span>
+        </div>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng/tối">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        </button>
+      </header>
+      <div class="body">
+        <main class="main">
+          <div class="title">
+            <h1>Bàn T03</h1>
+            <span class="muted">Tầng 1 · 4 khách</span
+            ><span class="muted num">HN01-20261217-0042</span
+            ><span class="pill cook" id="pill">Đang chế biến</span>
+          </div>
+          <div class="progress" id="progress" aria-label="Tiến độ đơn"></div>
+          <div id="batches" style="display: flex; flex-direction: column; gap: 16px"></div>
+        </main>
+        <aside class="side">
+          <div class="side-sec">
+            <div class="row"><span>Tạm tính</span><span class="v" id="sub">0 ₫</span></div>
+            <div class="row"><span>Thuế (đã gồm)</span><span class="v" id="tax">0 ₫</span></div>
+            <div class="total">
+              <span class="label">Tổng</span><span class="v" id="total">0 ₫</span>
+            </div>
+          </div>
+          <div class="side-sec">
+            <div class="acts">
+              <button class="btn secondary" data-go="Thêm món → P03 Bán hàng">Thêm món</button>
+              <button class="btn secondary" data-go="In tạm tính">In tạm tính</button>
+              <button class="btn secondary" data-go="Chuyển bàn → P07">Chuyển bàn</button>
+              <button class="btn secondary" data-go="Gộp bàn → P07">Gộp bàn</button>
+              <button class="btn secondary" data-go="Tách bill → P06" style="grid-column: 1/-1">
+                Tách bill
+              </button>
+            </div>
+          </div>
+          <div class="hist">
+            <h3>Lịch sử đơn</h3>
+            <div id="hist"></div>
+          </div>
+          <div class="foot">
+            <button class="btn primary" id="pay" data-go="Thanh toán → P08">Thanh toán</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="scrim" id="scrim">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="vt">
+        <h2 id="vt">Yêu cầu hủy món</h2>
+        <div id="vname" class="muted"></div>
+        <div class="reasons" id="reasons" role="group" aria-label="Lý do"></div>
+        <div class="muted" style="font-size: 12px">
+          Món đã gửi bếp cần quản lý duyệt bằng PIN (C07).
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="vno">Không hủy</button
+          ><button class="btn danger" id="vyes" disabled>Gửi yêu cầu hủy</button>
+        </div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      // Order lines mirror orderItemSchema: status pending | sent | voided, batch number once sent.
+      const lines = [
+        {
+          id: 1,
+          name: 'Cà phê sữa đá',
+          mods: 'Size M · Ít đá',
+          qty: 2,
+          price: 30000,
+          status: 'sent',
+          batch: 1,
+        },
+        { id: 2, name: 'Bánh croissant', mods: '', qty: 1, price: 30000, status: 'sent', batch: 1 },
+        {
+          id: 3,
+          name: 'Trà đào',
+          mods: 'Size L · Trân châu',
+          qty: 2,
+          price: 44000,
+          status: 'sent',
+          batch: 2,
+        },
+        { id: 4, name: 'Nước suối', mods: '', qty: 1, price: 10000, status: 'voided', batch: 2 },
+        {
+          id: 5,
+          name: 'Matcha latte',
+          mods: 'Dị ứng sữa đậu nành',
+          qty: 1,
+          price: 45000,
+          status: 'pending',
+          batch: null,
+        },
+      ];
+      const BATCH_TIME = { 1: '10:12', 2: '10:31' };
+      const FLOW = ['Đã gửi', 'Đang chế biến', 'Sẵn sàng', 'Đã phục vụ'];
+      let flowIndex = 1;
+      let target = null;
+      let reason = null;
+      const HISTORY = [
+        ['10:05', 'Mở bàn, 4 khách'],
+        ['10:12', 'Gửi bếp lô 1 (2 món)'],
+        ['10:31', 'Gửi bếp lô 2 (2 món)'],
+        ['10:33', 'Hủy Nước suối · quản lý Lan duyệt'],
+      ];
+      const $ = (id) => document.getElementById(id);
+      const vnd = (n) => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
+      const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      const ICON = (d) => {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', d);
+        s.append(p);
+        return s;
+      };
+      let timer;
+      const toast = (m) => {
+        const t = $('toast');
+        t.textContent = m;
+        t.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => t.classList.remove('show'), 1800);
+      };
+
+      function lineRow(l) {
+        const row = el('div', `line${l.status === 'voided' ? ' voided' : ''}`);
+        const mid = el('div');
+        mid.append(el('div', 'name', l.name));
+        if (l.mods) mid.append(el('div', 'mods', l.mods));
+        const act = el('div', 'act');
+        if (l.status === 'pending') {
+          const m = el('div', 'mini');
+          const minus = el('button');
+          minus.setAttribute('aria-label', 'Giảm');
+          minus.append(ICON('M5 12h14'));
+          const plus = el('button');
+          plus.setAttribute('aria-label', 'Tăng');
+          plus.append(ICON('M12 5v14M5 12h14'));
+          minus.onclick = () => {
+            l.qty -= 1;
+            if (l.qty < 1) lines.splice(lines.indexOf(l), 1);
+            render();
+          };
+          plus.onclick = () => {
+            l.qty += 1;
+            render();
+          };
+          m.append(minus, el('output', '', String(l.qty)), plus);
+          act.append(m);
+        } else if (l.status === 'sent') {
+          const b = el('button', 'link', 'Yêu cầu hủy');
+          b.onclick = () => {
+            target = l;
+            reason = null;
+            $('vname').textContent = `${l.qty} × ${l.name}`;
+            $('vyes').disabled = true;
+            renderReasons();
+            $('scrim').classList.add('open');
+          };
+          act.append(b);
+        } else act.append(el('span', 'tag', 'Đã hủy'));
+        row.append(
+          el('span', 'qty', l.status === 'pending' ? '' : `${l.qty}×`),
+          mid,
+          act,
+          el('span', 'amount', vnd(l.price * l.qty)),
+        );
+        // grid order: qty, name, action, amount
+        row.insertBefore(act, row.lastChild);
+        return row;
+      }
+      function card(title, status, time, list) {
+        const c = el('section', 'card');
+        const h = el('div', 'card-head');
+        h.append(el('h2', '', title));
+        if (status) h.append(el('span', `pill ${status[0]}`, status[1]));
+        if (time) h.append(el('span', 'time', time));
+        c.append(h, ...list.map(lineRow));
+        return c;
+      }
+      function render() {
+        $('progress').replaceChildren(
+          ...FLOW.map((f, i) => {
+            const s = el(
+              'div',
+              `step${i < flowIndex ? ' done' : ''}${i === flowIndex ? ' now' : ''}`,
+            );
+            s.append(el('i'), el('span', '', f));
+            return s;
+          }),
+        );
+        const pill = $('pill');
+        pill.textContent = FLOW[flowIndex];
+        pill.className = `pill ${flowIndex >= 2 ? 'ready' : 'cook'}`;
+        const cards = [];
+        [1, 2].forEach((b) => {
+          const l = lines.filter((x) => x.batch === b);
+          if (l.length) cards.push(card(`Lô ${b}`, ['cook', 'Đã gửi bếp'], BATCH_TIME[b], l));
+        });
+        const pending = lines.filter((x) => x.status === 'pending');
+        if (pending.length) cards.push(card('Chưa gửi bếp', ['new', 'Mới'], '', pending));
+        $('batches').replaceChildren(...cards);
+        const live = lines.filter((x) => x.status !== 'voided');
+        const sub = live.reduce((s, l) => s + l.price * l.qty, 0);
+        $('sub').textContent = vnd(sub);
+        $('tax').textContent = vnd(Math.round((sub * 8) / 108));
+        $('total').textContent = vnd(sub);
+        $('hist').replaceChildren(
+          ...HISTORY.map(([t, m]) => {
+            const e = el('div', 'ev');
+            const d = el('div');
+            d.append(el('div', 't', t), el('div', '', m));
+            e.append(el('b'), d);
+            return e;
+          }),
+        );
+      }
+      function renderReasons() {
+        $('reasons').replaceChildren(
+          ...['Khách đổi ý', 'Nhập nhầm', 'Món hết', 'Bếp làm sai'].map((r) => {
+            const b = el('button', '', r);
+            b.setAttribute('aria-pressed', String(reason === r));
+            b.onclick = () => {
+              reason = r;
+              $('vyes').disabled = false;
+              renderReasons();
+            };
+            return b;
+          }),
+        );
+      }
+      $('vno').onclick = () => $('scrim').classList.remove('open');
+      $('vyes').onclick = () => {
+        $('scrim').classList.remove('open');
+        toast(`Đã gửi yêu cầu hủy ${target.name} · chờ quản lý nhập PIN`);
+      };
+      document.querySelectorAll('[data-go]').forEach((b) => {
+        b.onclick = () => toast(b.dataset.go);
+      });
+      $('back').onclick = () => toast('Về sơ đồ bàn → P02');
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') $('scrim').classList.remove('open');
+      });
+      render();
+    </script>
+  </body>
+</html>
