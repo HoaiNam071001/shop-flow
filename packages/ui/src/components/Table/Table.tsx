@@ -13,6 +13,8 @@ export type TableProps<T extends object = Record<string, unknown>> = {
   columns: readonly TableColumn<T>[];
   rows: readonly (T & Row)[];
   caption?: string;
+  /** Names the scroll region; defaults to the caption. Without a name the wrapper is not focusable. */
+  label?: string;
   loading?: boolean;
   emptyState: EmptyStateProps;
   /** Omit to sort locally. For server-side sorting pass the current order or null. */
@@ -54,7 +56,8 @@ function renderRow<T extends object>(row: T & Row, columns: readonly TableColumn
 }
 
 export function Table<T extends object>(props: TableProps<T>): ReactNode {
-  const { columns, caption, loading } = props;
+  const { columns, caption, loading, label } = props;
+  const name = label ?? caption;
   const { sort, toggle, rows } = useTableSort<T & Row>(props);
   function header(column: TableColumn<T>): ReactNode {
     const direction = sort?.key === column.key ? sort.direction : undefined;
@@ -83,7 +86,12 @@ export function Table<T extends object>(props: TableProps<T>): ReactNode {
     );
   }
   return (
-    <div className="sf-tablewrap" tabIndex={0}>
+    <div
+      className="sf-tablewrap"
+      role={name ? 'region' : undefined}
+      aria-label={name}
+      tabIndex={name ? 0 : undefined}
+    >
       <table className="sf-table" aria-busy={loading}>
         {caption ? <caption className="sf-hint">{caption}</caption> : null}
         <thead>

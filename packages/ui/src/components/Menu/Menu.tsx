@@ -80,17 +80,22 @@ function renderItem(
   item: MenuProps['items'][number],
   previous: MenuProps['items'][number] | undefined,
   close: () => void,
+  index: number,
 ): ReactNode {
   if ('divider' in item) {
     return null;
   }
   return (
-    <li key={item.label} role="none">
+    <li key={`${String(index)}-${item.label}`} role="none">
       {previous && 'divider' in previous ? <Divider /> : null}
       <button
         type="button"
         role="menuitem"
         tabIndex={-1}
+        onMouseDown={(event) => {
+          // Safari does not focus buttons on click; keep focus in the menu so onBlur does not close it early.
+          event.preventDefault();
+        }}
         className={cx('sf-menu-item', item.danger && 'is-danger')}
         onClick={() => {
           close();
@@ -138,7 +143,7 @@ export function Menu({ label, items, defaultOpen = false, variant, size }: MenuP
       </Button>
       {open ? (
         <ul className="sf-menu" role="menu" id={id} aria-label={label} onKeyDown={moveFocus}>
-          {items.map((item, index) => renderItem(item, items[index - 1], close))}
+          {items.map((item, index) => renderItem(item, items[index - 1], close, index))}
         </ul>
       ) : null}
     </div>

@@ -2,18 +2,20 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
-import { Toast, Button } from '@/index';
+import { Toast, ToastRegion, Button } from '@/index';
 
 it('announces without stealing focus and restores focus on Escape', async () => {
   const onClose = vi.fn();
   render(
     <>
       <Button>Lưu</Button>
-      <Toast title="Đã lưu" closeLabel="Đóng" onClose={onClose} action={<Button>Xem</Button>} />
+      <ToastRegion label="Thông báo">
+        <Toast title="Đã lưu" closeLabel="Đóng" onClose={onClose} action={<Button>Xem</Button>} />
+      </ToastRegion>
     </>,
   );
   const origin = screen.getByRole('button', { name: 'Lưu' });
-  expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+  expect(screen.getByRole('region', { name: 'Thông báo' })).toHaveAttribute('aria-live', 'polite');
   await userEvent.tab();
   expect(origin).toHaveFocus();
   await userEvent.tab();
@@ -21,7 +23,7 @@ it('announces without stealing focus and restores focus on Escape', async () => 
   await userEvent.tab();
   await userEvent.keyboard('{Escape}');
   expect(onClose).toHaveBeenCalledOnce();
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.queryByText('Đã lưu')).not.toBeInTheDocument();
   expect(origin).toHaveFocus();
 });
 
@@ -30,24 +32,24 @@ it('pauses on hover or focus and keeps errors until dismissed', () => {
   try {
     const onClose = vi.fn();
     render(
-      <>
+      <ToastRegion label="Thông báo">
         <Toast title="Đã lưu" closeLabel="Đóng" onClose={onClose} />
         <Toast title="Lỗi" tone="danger" closeLabel="Ẩn" />
-      </>,
+      </ToastRegion>,
     );
-    const status = screen.getByRole('status');
-    fireEvent.mouseEnter(status);
+    const saved = screen.getByText('Đã lưu');
+    fireEvent.mouseEnter(saved);
     act(() => {
       vi.advanceTimersByTime(4000);
     });
-    expect(status).toBeInTheDocument();
-    fireEvent.mouseLeave(status);
+    expect(saved).toBeInTheDocument();
+    fireEvent.mouseLeave(saved);
     const close = screen.getByRole('button', { name: 'Đóng' });
     fireEvent.focus(close);
     act(() => {
       vi.advanceTimersByTime(4000);
     });
-    expect(status).toBeInTheDocument();
+    expect(saved).toBeInTheDocument();
     fireEvent.blur(close);
     act(() => {
       vi.advanceTimersByTime(3999);
@@ -57,26 +59,26 @@ it('pauses on hover or focus and keeps errors until dismissed', () => {
       vi.advanceTimersByTime(1);
     });
     expect(onClose).toHaveBeenCalledOnce();
-    expect(status).not.toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveAttribute('aria-live', 'assertive');
+    expect(saved).not.toBeInTheDocument();
+    expect(screen.getByText('Lỗi')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Ẩn' }));
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lỗi')).not.toBeInTheDocument();
   } finally {
     vi.useRealTimers();
   }
 });
 
-it('handles Escape from outside without moving focus or dismissing the entire stack', async () => {
+it('ignores Escape pressed outside the toast', async () => {
   render(
     <>
       <Button>Lưu</Button>
-      <Toast title="Đã lưu" closeLabel="Đóng" />
-      <Toast title="Lỗi" tone="danger" closeLabel="Ẩn" />
+      <ToastRegion label="Thông báo">
+        <Toast title="Lỗi" tone="danger" closeLabel="Ẩn" />
+      </ToastRegion>
     </>,
   );
   await userEvent.tab();
   await userEvent.keyboard('{Escape}');
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  expect(screen.getByRole('status')).toBeInTheDocument();
+  expect(screen.getByText('Lỗi')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Lưu' })).toHaveFocus();
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Dialog, type DialogProps } from '@/components/Dialog';
+import { Dialog, type DialogProps } from '@/components/Dialog/Dialog';
 
 export type ModalProps = DialogProps;
 

@@ -25,7 +25,12 @@ export { SearchField, type SearchFieldProps } from './components/SearchField/Sea
 export { Sidebar, type SidebarProps, type SidebarItem } from './components/Sidebar/Sidebar';
 export { Toolbar, type ToolbarProps } from './components/Toolbar/Toolbar';
 export { Sheet, type SheetProps } from './components/Sheet/Sheet';
-export { Toast, type ToastProps } from './components/Toast/Toast';
+export {
+  Toast,
+  ToastRegion,
+  type ToastProps,
+  type ToastRegionProps,
+} from './components/Toast/Toast';
 export { Table, type TableProps, type TableColumn, type TableSort } from './components/Table/Table';
 export { Pagination, type PaginationProps } from './components/Pagination/Pagination';
 export { Breadcrumb, type BreadcrumbProps } from './components/Breadcrumb/Breadcrumb';

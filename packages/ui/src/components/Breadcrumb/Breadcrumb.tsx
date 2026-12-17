@@ -14,7 +14,7 @@ export function Breadcrumb({ label, items }: BreadcrumbProps): ReactNode {
         {items.map((item, index) => {
           const current = index === items.length - 1;
           return (
-            <li key={item.href ?? item.label}>
+            <li key={`${String(index)}-${item.label}`}>
               {index > 0 ? <Icon name="chevron-right" /> : null}
               {!current && item.href ? (
                 <a href={item.href}>{item.label}</a>

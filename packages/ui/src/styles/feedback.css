@@ -116,6 +116,16 @@
   display: inline-flex;
   color: var(--accent-text);
 }
+.sf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .sf-spinner .sf-spin {
   width: var(--space-4);
   height: var(--space-4);

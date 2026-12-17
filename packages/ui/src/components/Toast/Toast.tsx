@@ -49,31 +49,24 @@ function useToast({ tone, onClose, title, description }: ToastProps) {
       clearTimeout(timer);
     };
   }, [paused, title, description, tone]);
-  useEffect(() => {
-    if (closed) {
-      return undefined;
-    }
-    function escape(event: KeyboardEvent): void {
-      if (event.key !== 'Escape' || event.defaultPrevented) {
-        return;
-      }
-      const active =
-        document.activeElement?.closest('.sf-toast') ??
-        Array.from(document.querySelectorAll('.sf-toast')).at(-1);
-      if (active === root.current) {
-        event.preventDefault();
-        close();
-      }
-    }
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('keydown', escape);
-    };
-  }, [closed]);
   return { closed, close, previousRef, root, setFocused, setHovered };
 }
 
-/** Mount one toast per notification. Notifications never take focus on arrival. */
+export type ToastRegionProps = { label: string; children?: ReactNode };
+
+/**
+ * Keep this mounted for the whole session and render toasts inside it: the live region must
+ * exist before its content changes, or screen readers skip the announcement.
+ */
+export function ToastRegion({ label, children }: ToastRegionProps): ReactNode {
+  return (
+    <div className="sf-toast-stack" role="region" aria-label={label} aria-live="polite">
+      {children}
+    </div>
+  );
+}
+
+/** Mount one toast per notification inside a ToastRegion. It never takes focus on arrival. A closed toast stays closed: remount it with a new key to show it again. Esc closes it only while focus is inside. */
 export function Toast(props: ToastProps): ReactNode {
   const { tone = 'info', title, description, action, closeLabel } = props;
   const { closed, close, previousRef, root, setFocused, setHovered } = useToast(props);
@@ -84,9 +77,12 @@ export function Toast(props: ToastProps): ReactNode {
     <div
       className="sf-toast"
       ref={root}
-      role={tone === 'danger' ? 'alert' : 'status'}
-      aria-live={tone === 'danger' ? 'assertive' : 'polite'}
-      aria-atomic="true"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          close();
+        }
+      }}
       onMouseEnter={() => {
         setHovered(true);
       }}

@@ -52,8 +52,8 @@ export function Sidebar(props: SidebarProps): ReactNode {
   }
   return (
     <nav className="sf-side" aria-label={label} style={style}>
-      {sections.map(({ title, items }) => (
-        <Fragment key={items[0]?.id ?? title}>
+      {sections.map(({ title, items }, index) => (
+        <Fragment key={`${String(index)}-${title ?? ''}`}>
           {title ? <div className="sf-side-title">{title}</div> : null}
           {items.map(renderItem)}
         </Fragment>
