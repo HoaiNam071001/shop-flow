@@ -33,3 +33,4 @@ export { PERMISSIONS, permissionKeySchema, type PermissionKey } from './permissi
 export * from './catalog';
 export { buildAttributesSchema, type AttributeRule } from './catalog-attributes';
 export * from './catalog-products';
+export * from './catalog-prices';

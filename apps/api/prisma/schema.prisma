@@ -36,10 +36,12 @@ enum AttributeDataType {
 }
 
 model Organization {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  name      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  priceBooks     PriceBook[]
+  priceBookItems PriceBookItem[]
+  id             String          @id @default(uuid(7)) @db.Uuid
+  name           String
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   branches  Branch[]
   users     User[]
@@ -55,14 +57,15 @@ model Organization {
 }
 
 model Branch {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
+  priceBooks     PriceBook[]
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
   code           String
   name           String
-  timezone       String   @default("Asia/Ho_Chi_Minh")
-  isActive       Boolean  @default(true) @map("is_active")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  timezone       String      @default("Asia/Ho_Chi_Minh")
+  isActive       Boolean     @default(true) @map("is_active")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   userRoles    UserRole[]
@@ -292,18 +295,19 @@ model Product {
 
 /// One purchasable combination of a product (Size L + Hot). Price is integer minor units.
 model ProductVariant {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  productId      String   @map("product_id") @db.Uuid
+  priceBookItems PriceBookItem[]
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  productId      String          @map("product_id") @db.Uuid
   sku            String
   barcode        String?
   /// `{ "<optionGroupId>": "<optionValueId>" }`, one entry per option group linked to the product.
-  optionValues   Json     @default("{}") @map("option_values")
-  basePrice      Int      @map("base_price")
-  isActive       Boolean  @default(true) @map("is_active")
-  sort           Int      @default(0)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  optionValues   Json            @default("{}") @map("option_values")
+  basePrice      Int             @map("base_price")
+  isActive       Boolean         @default(true) @map("is_active")
+  sort           Int             @default(0)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
 
@@ -359,4 +363,36 @@ model ProductOptionLink {
   @@id([productId, optionGroupId])
   @@index([optionGroupId], map: "idx_product_option_links_option_group_id")
   @@map("product_option_links")
+}
+
+model PriceBook {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  branchId       String?         @map("branch_id") @db.Uuid
+  name           String
+  validFrom      DateTime?       @map("valid_from") @db.Timestamptz(3)
+  validTo        DateTime?       @map("valid_to") @db.Timestamptz(3)
+  priority       Int             @default(0)
+  isActive       Boolean         @default(true) @map("is_active")
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  items          PriceBookItem[]
+
+  @@index([organizationId, id])
+  @@index([branchId])
+  @@map("price_books")
+}
+
+model PriceBookItem {
+  organizationId String         @map("organization_id") @db.Uuid
+  priceBookId    String         @map("price_book_id") @db.Uuid
+  variantId      String         @map("variant_id") @db.Uuid
+  price          Int
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  priceBook      PriceBook      @relation(fields: [priceBookId], references: [id], onDelete: Restrict)
+  variant        ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@id([priceBookId, variantId])
+  @@index([organizationId, variantId])
+  @@map("price_book_items")
 }

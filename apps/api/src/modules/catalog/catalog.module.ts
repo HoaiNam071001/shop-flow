@@ -9,6 +9,10 @@ import { CategoriesService } from './categories.service';
 import { OptionGroupsController } from './option-groups.controller';
 import { OptionGroupRepository } from './option-groups.repository';
 import { OptionGroupsService } from './option-groups.service';
+import { PricesController } from './prices.controller';
+import { PriceRepository } from './prices.repository';
+import { PricesService } from './prices.service';
+import { PriceStore } from './prices.types';
 import { ProductTypesService } from './product-types.service';
 import { ProductsController } from './products.controller';
 import { ProductRepository } from './products.repository';
@@ -16,8 +20,10 @@ import { ProductsService } from './products.service';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [CatalogController, OptionGroupsController, ProductsController],
+  controllers: [CatalogController, OptionGroupsController, ProductsController, PricesController],
   providers: [
+    PricesService,
+    { provide: PriceStore, useClass: PriceRepository },
     CatalogRepository,
     OptionGroupRepository,
     ProductRepository,

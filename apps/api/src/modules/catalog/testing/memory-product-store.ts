@@ -60,6 +60,9 @@ export class MemoryProductStore implements ProductStore {
     );
   }
 
+  variants(org: string): Variant[] {
+    return this.products.filter((p) => p.organizationId === org).flatMap((p) => p.variants);
+  }
   find(organizationId: string, id: string): Promise<Product | null> {
     const found = this.products.find((p) => p.id === id && p.organizationId === organizationId);
     return Promise.resolve(found ? withoutOwner(found) : null);

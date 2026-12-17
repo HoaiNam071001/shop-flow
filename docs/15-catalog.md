@@ -1,6 +1,6 @@
 # Catalog động (tuần 2)
 
-Kế hoạch: [04-data-model.md](04-data-model.md) mục 3.2 và [ADR-0004](adr/0004-hybrid-dynamic-catalog.md). Phần này mới có **loại mặt hàng, thuộc tính, danh mục**. Chưa có sản phẩm, biến thể, tùy chọn, giá.
+Kế hoạch: [04-data-model.md](04-data-model.md) mục 3.2 và [ADR-0004](adr/0004-hybrid-dynamic-catalog.md).
 
 ## 1. Đã có
 
@@ -47,9 +47,16 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - Endpoint: `GET/POST /catalog/option-groups`, `PATCH /:id`, `POST /:id/values`, `PATCH /:id/values/:valueId`; `GET/POST /catalog/products` (lọc `categoryId`, `status`, phân trang cursor), `GET/PATCH /catalog/products/:id`, `POST /:id/variants`, `PATCH /:id/variants/:variantId`. Ghi cần `catalog.manage`, đọc cần `menu.view`.
 - **Web**: `apps/web/src/features/catalog` có form thuộc tính động (`AttributesForm`) sinh từ định nghĩa, validate bằng `buildAttributesSchema`; thuộc tính đã ngừng dùng chỉ hiện khi sản phẩm còn giá trị.
 
+## Bảng giá theo chi nhánh
+
+- `GET/POST /catalog/price-books` để xem hoặc tạo bảng giá. `GET/PATCH /catalog/price-books/:id` để xem chi tiết hoặc cập nhật. Danh sách bảng và các dòng giá trong chi tiết đều dùng `limit`, `cursor` và trả về `nextCursor`.
+- `PUT /catalog/price-books/:id/items` nhận mảng tối đa 500 dòng `{ variantId, price }` không trùng biến thể. Các dòng khác giữ nguyên. Xóa một dòng bằng `DELETE /catalog/price-books/:id/items/:variantId`.
+- `GET /catalog/variants/:variantId/price?branchId=…` trả về `price` và `priceBookId`. Chỉ xét bảng đang bật, có biến thể và còn hiệu lực (từ `validFrom` đến trước `validTo`, mốc trống là không giới hạn). Ưu tiên `priority` cao hơn, sau đó bảng chi nhánh trước bảng chung (`branchId: null`), cuối cùng ID nhỏ hơn. Nếu không có giá phù hợp, dùng giá gốc và trả `priceBookId: null`.
+- Đọc cần `menu.view`, ghi cần `catalog.manage` trong phạm vi chi nhánh. Sửa bảng chung cần quyền trên toàn tổ chức.
+
 ## 5. Chưa làm
 
-- Giá theo chi nhánh (price book), nhóm modifier, bật/ẩn theo chi nhánh.
+- Nhóm modifier, bật/ẩn theo chi nhánh.
 - Màn quản trị web (danh sách/sửa sản phẩm) nối form với API.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
