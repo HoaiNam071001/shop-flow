@@ -14,11 +14,21 @@ Dấu hiệu làm sai: bạn đang sửa code chung để phục vụ riêng m�
 ## Commands
 
 ```bash
-pnpm dev                      # chạy local (cần docker compose up -d)
-pnpm vitest run <path>        # test hẹp, ưu tiên dùng
-pnpm verify                   # lint + typecheck + test trước khi báo xong
-pnpm db:migrate               # tạo migration sau khi đổi schema
+cp .env.example .env && docker compose up -d   # PostgreSQL + Redis
+pnpm install
+pnpm dev                                       # web :5173, api :3000, worker
+pnpm --filter <package> exec vitest run <path> # test hẹp, ưu tiên dùng
+pnpm verify                                    # typecheck + lint + test (turbo)
+pnpm build                                     # build mọi app/package
+pnpm db:migrate                                # tạo migration sau khi đổi schema
+pnpm --filter @shopflow/ui tokens:build        # sinh lại tokens.css sau khi sửa tokens.json
 ```
+
+### Traps
+
+- `apps/api` báo thiếu kiểu `PrismaClient` → chạy `pnpm db:generate` (turbo tự chạy trước typecheck/lint/test của api; cần mạng tới binaries.prisma.sh).
+- Sửa `packages/ui/src/tokens/tokens.json` mà không chạy `tokens:build` → test `tokens.test.ts` đỏ vì `tokens.css` lệch.
+- Package trong `packages/*` được dùng qua `dist/`: đổi code package rồi chạy app thì cần `pnpm build` (hoặc `pnpm dev`, turbo build trước).
 
 ### Done means
 
@@ -27,13 +37,16 @@ Chưa xong cho đến khi `pnpm lint`, `pnpm typecheck`, test liên quan và `pn
 ## Structure and main flow
 
 ```
-apps/web/        # React + Vite: POS, bếp (KDS), quản trị, trang gọi món QR
+apps/web/        # React + Vite: POS, bếp (KDS), quản trị, trang gọi món QR (src/features/<x>, src/i18n)
 apps/api/        # NestJS modular monolith
 apps/worker/     # BullMQ: email, cron, webhook, báo cáo
 apps/mobile/     # Expo (React Native): app cho chủ/quản lý
 packages/contracts/  # Zod schema + type dùng chung FE/BE/mobile, error code
 packages/api-client/ # client API có type, dùng chung web và mobile
-packages/ui/  packages/utils/  packages/eslint-config/  packages/tsconfig/
+packages/ui/         # component + design tokens (src/tokens/tokens.json là nguồn sự thật)
+packages/utils/      # tiền (số nguyên), helper thuần
+packages/tsconfig/   # base.json, react.json, nest.json
+eslint.config.js     # một cấu hình ESLint ở gốc cho cả repo
 docs/            # kế hoạch, kiến trúc, ADR
 ```
 
@@ -56,11 +69,13 @@ Luật phụ thuộc: `apps/*` không import lẫn nhau; `packages/*` không imp
 ## Standards
 
 Hard rules from engineering-standards (`https://github.com/HoaiNam071001/engineering-standards`). Read the full file named in a section only when a rule is unclear.
+
 ### Core hard rules
 
 Digest of `core/*.md` and `architecture/*.md`. Apply to every stack. Full rationale: `https://github.com/HoaiNam071001/engineering-standards/core/`.
 
 #### Size and structure
+
 - File ≤ 300 lines, component ≤ 250, function ≤ 50, params ≤ 4 (more → object), nesting ≤ 3. Hitting a limit → split by responsibility, do not suppress the rule.
 - One responsibility per file. A name that needs "and" (`validateAndSave`) is two functions.
 - Used in one place → keep next to it. Used by 2+ features → move to shared. UI repeated a 2nd time → extract a component now.
@@ -68,32 +83,39 @@ Digest of `core/*.md` and `architecture/*.md`. Apply to every stack. Full ration
 - Search for an existing shared component/hook/util BEFORE writing a new one.
 
 #### No hardcoding
+
 - Numbers, durations, routes, endpoints, storage keys, statuses, error codes, user-facing text, colors → named constants, `ROUTES`, i18n, design tokens.
 - Read env only through one validated config module, never `process.env` scattered.
 
 #### Errors and logging
+
 - Never swallow errors (`catch {}`). Handle once: either return/throw with context, or log, not both.
 - Throw typed errors with a stable `code`. User-facing messages never leak internals.
 - No `console.log` in committed code; use the logger. Never log secrets or PII.
 
 #### Security
+
 - Validate all external input at the boundary (body, query, params, headers, env, storage) with a schema.
 - Every endpoint/action checks authentication AND authorization AND resource ownership.
 - No secrets in code, logs or client bundles. Parameterized queries only.
 
 #### Data
+
 - Money: integer minor units or decimal, never float. Time: store UTC, convert at the edge.
 - User-visible strings go through i18n; never build sentences by concatenation.
 
 #### Testing and done
+
 - Test behavior through the public API. Bug fix → write the failing test first.
 - Mock only external boundaries. No fixed `sleep`; wait on a condition.
 - Not "done" until lint, typecheck and the relevant tests pass. If something was not run, say which.
 
 #### Git
+
 - Conventional Commits: `type(scope): subject`. Small PRs; refactors in separate PRs.
 
 #### Working with AI
+
 - Lint error → fix the code. Never disable the rule, add `eslint-disable` / `@ts-ignore` (exception: ask first, give the reason).
 - Search by grep/symbol, read only the needed lines. Skip `node_modules/`, `dist/`, `.next/`, lockfiles, generated files.
 - Do not invent business content or data. Missing information → ask.
@@ -135,6 +157,7 @@ Digest of `stacks/typescript/`. Full: `https://github.com/HoaiNam071001/engineer
 Digest of `stacks/react/`. Full: `https://github.com/HoaiNam071001/engineering-standards/stacks/react/` (`components.md`, `async-data.md`, `forms.md`, `styling.md`).
 
 #### Components
+
 - Function components + hooks only. One component per file, `PascalCase`, named export, ≤ 150 lines (max 250).
 - Props typed explicitly; > ~7 props means split. Do not store state that can be derived from props/state.
 - Stable `key` (id, not index, when the list changes).
@@ -144,18 +167,22 @@ Digest of `stacks/react/`. Full: `https://github.com/HoaiNam071001/engineering-s
 - Shared components (`src/components/`) have no business logic, no API calls, never import from `features/`. Features never import each other.
 
 #### Data
+
 - Server data via TanStack Query; never hand-rolled `useEffect` + `fetch`.
 - Query keys include every parameter. Debounce search input, abort stale requests, disable submit while pending (no double submit, no race).
 - `useEffect` is for syncing with external systems only (see react.dev "You Might Not Need an Effect").
 
 #### Forms
+
 - React Hook Form + Zod schema shared with the API contract. Show errors next to the field; validate on blur/submit.
 
 #### Styling
+
 - Colors, spacing, radius come from design tokens. No arbitrary Tailwind values (`w-[37px]`).
 - Semantic HTML, labels on inputs, keyboard operable, visible focus.
 
 #### Rendering
+
 - With SSR/SSG: no `Date.now()`, `Math.random()`, `window` during render.
 - Routes from `ROUTES`, text from i18n, numbers from constants.
 
@@ -174,4 +201,3 @@ Digest of `stacks/nodejs/`, `architecture/backend.md`, `architecture/api-design.
 - Graceful shutdown on SIGTERM (close HTTP server, DB, queues). `/health` and `/health/ready`.
 - Integration tests run against a real DB (Testcontainers); mock only external HTTP/email.
 - Schema changes: never edit a committed migration; use expand → migrate → contract.
-

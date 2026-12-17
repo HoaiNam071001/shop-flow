@@ -1,0 +1,5 @@
+{
+  "extends": "@shopflow/tsconfig/base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"], "paths": { "@/*": ["./src/*"] } },
+  "include": ["src", "*.config.ts"]
+}

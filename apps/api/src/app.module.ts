@@ -1,0 +1,35 @@
+import { randomUUID } from 'node:crypto';
+
+import { Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
+
+import { REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
+import { getEnv } from '@/config/env';
+import { HealthModule } from '@/modules/health';
+import { PrismaModule } from '@/prisma/prisma.module';
+
+function requestIdFrom(header: string | string[] | undefined): string {
+  return typeof header === 'string' && REQUEST_ID_PATTERN.test(header) ? header : randomUUID();
+}
+
+@Module({
+  imports: [
+    // forRootAsync reads the env during bootstrap, so a bad env is reported by main.ts.
+    LoggerModule.forRootAsync({
+      useFactory: () => ({
+        pinoHttp: {
+          level: getEnv().LOG_LEVEL,
+          genReqId: (request, response) => {
+            const id = requestIdFrom(request.headers[REQUEST_ID_HEADER]);
+            response.setHeader(REQUEST_ID_HEADER, id);
+            return id;
+          },
+          redact: ['req.headers.authorization', 'req.headers.cookie'],
+        },
+      }),
+    }),
+    PrismaModule,
+    HealthModule,
+  ],
+})
+export class AppModule {}

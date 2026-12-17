@@ -1,0 +1,8 @@
+{
+  "extends": "@shopflow/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "*.config.ts"]
+}

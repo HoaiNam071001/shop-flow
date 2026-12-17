@@ -1,0 +1,28 @@
+{
+  "name": "@shopflow/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup src/main.ts --format esm --clean",
+    "dev": "dotenv -e ../../.env -- tsx watch src/main.ts",
+    "start": "dotenv -e ../../.env -- node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bullmq": "^5.81.6",
+    "pino": "^10.4.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@shopflow/tsconfig": "workspace:*",
+    "@types/node": "^22.20.8",
+    "dotenv-cli": "^11.1.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.16",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.7"
+  }
+}

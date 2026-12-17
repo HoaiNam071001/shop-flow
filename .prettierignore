@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist/
+coverage/
+docs/design/ui-reference/
+packages/ui/src/styles/tokens.css
+.claude/
