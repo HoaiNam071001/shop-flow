@@ -21,7 +21,7 @@ export function Cart({ access, ...props }: Controls & { access: Access }): React
       <strong>
         {order.code} · {t(order.status)}
       </strong>
-      <Batches {...props} />
+      <Batches items={order.items} controls={props} />
       <Totals order={order} />
       {isOrderOpen(order.status) && <BillActions controls={props} access={access} />}
       <div className="pos-between">

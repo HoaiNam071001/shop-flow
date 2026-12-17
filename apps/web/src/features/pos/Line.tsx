@@ -8,27 +8,28 @@ import { t } from '@/i18n';
 import type { Controls } from './Sales';
 import { Stepper } from './Stepper';
 import { TextDialog } from './TextDialog';
-export function Line({ item, controls }: { item: OrderItem; controls: Controls }): ReactNode {
+type Props = { item: OrderItem; controls: Controls | undefined };
+export function Line({ item, controls }: Props): ReactNode {
   const [edit, setEdit] = useState(false);
-  const { busy, submit } = controls;
+
   return (
     <article>
       <div className="pos-between">
         <strong>
           {item.quantity} × {item.name}
         </strong>
-        {formatMoney(item.lineTotal)}
+        {controls && formatMoney(item.lineTotal)}
       </div>
       {item.modifiers.map((m) => (
         <div key={m.modifierId}>{m.name}</div>
       ))}
       {item.note && <p>{item.note}</p>}
       {item.status === 'voided' && t('voided')}
-      {item.status === 'pending' && (
+      {controls && item.status === 'pending' && (
         <div className="pos-row">
           <Stepper item={item} controls={controls} />
           <Button
-            disabled={busy}
+            disabled={controls.busy}
             onClick={() => {
               setEdit(true);
             }}
@@ -36,16 +37,16 @@ export function Line({ item, controls }: { item: OrderItem; controls: Controls }
             {t('note')}
           </Button>
           <Button
-            disabled={busy}
+            disabled={controls.busy}
             onClick={() => {
-              submit({ remove: item.id });
+              controls.submit({ remove: item.id });
             }}
           >
             {t('remove')}
           </Button>
         </div>
       )}
-      {edit && (
+      {controls && edit && (
         <TextDialog
           controls={controls}
           item={item}

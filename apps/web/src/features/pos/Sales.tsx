@@ -6,8 +6,7 @@ import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 import { ApiRequestError, getJson } from '@/lib/api-client';
 
-import { Cart } from './Cart';
-import { Menu } from './Menu';
+import { SalesPanels } from './SalesPanels';
 import { tables, change, orderPath, type Access, type Change } from './data';
 type Props = { id: string; access: Access };
 export type Controls = {
@@ -90,10 +89,7 @@ export function Sales(props: Props): ReactNode {
     <>
       {notice && <strong role="status">{t('changed')}</strong>}
       {controls.error && <p role="alert">{controls.error}</p>}
-      <div className="pos-sales">
-        <Menu access={props.access} controls={controls} />
-        <Cart access={props.access} key={String(order.version) + String(notice)} {...controls} />
-      </div>
+      <SalesPanels access={props.access} controls={controls} notice={notice} />
     </>
   );
 }

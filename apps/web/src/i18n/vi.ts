@@ -2,6 +2,12 @@
 export const vi = {
   pos: 'Bán hàng',
   tables: 'Sơ đồ bàn',
+  serve: 'Chờ bưng',
+  refreshOrders: 'Làm mới',
+  noWaiting: 'Không có đơn nào đang chờ.',
+  salesMenu: 'Thực đơn',
+  cartCount: 'Đơn ({count} món)',
+  unknownTable: 'Chưa rõ bàn',
   free: 'Trống',
   busy: 'Có khách',
   away: 'Mang về',

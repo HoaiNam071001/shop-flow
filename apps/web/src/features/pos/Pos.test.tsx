@@ -63,9 +63,8 @@ const resources: Record<string, unknown> = {
   'catalog/option-groups': page([]),
   ['catalog/variants/' + id + '/price']: { price: 100, priceBookId: null },
 };
-function mount(route = ROUTES.order(id), conflict = false) {
-  let reads = 0;
-  const writes = vi.fn((url: string, init: RequestInit) => {
+function writeMock(conflict: boolean) {
+  return vi.fn((url: string, init: RequestInit) => {
     if (conflict) {
       return Response.json(
         {
@@ -87,11 +86,25 @@ function mount(route = ROUTES.order(id), conflict = false) {
       { status: init.method === 'POST' ? 201 : 200 },
     );
   });
+}
+function queuePage(url: string, status: string, writes: number) {
+  const params = new URLSearchParams(url.split('?')[1]);
+  const matches = params.get('branchId') === branchId && params.get('status') === status && !writes;
+  return Response.json(
+    page(matches ? [{ ...order, status, items: [{ ...item, status: 'sent', batch: 1 }] }] : []),
+  );
+}
+function mount(route = ROUTES.order(id), conflict = false, status = '') {
+  let reads = 0;
+  const writes = writeMock(conflict);
   vi.stubGlobal(
     'fetch',
     posApi((url, init) => {
       if (init.method !== 'GET') {
         return writes(url, init);
+      }
+      if (url.startsWith('orders?')) {
+        return queuePage(url, status, writes.mock.calls.length);
       }
       if (url.includes('/tables') && writes.mock.calls.length) {
         return Response.json(page([{ ...table, openOrderId: other, openOrderIds: [other] }]));
@@ -210,4 +223,49 @@ it('uses the returned version when removing an edited item', async () => {
       expect.objectContaining({ method: 'DELETE' }),
     );
   });
+});
+
+it('serves a ready order by version and refreshes the queue', async () => {
+  const { user, writes } = mount(ROUTES.serve, false, 'ready');
+  expect(await screen.findByText(table.code)).toBeInTheDocument();
+  expect(screen.getByText(/Kem/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: t('serve') })).toHaveAttribute('aria-current', 'page');
+  await user.click(screen.getByRole('button', { name: t('served') }));
+  expect(await screen.findByText(t('noWaiting'))).toBeInTheDocument();
+  expect(writes.mock.calls[0]?.[0]).toBe(path + '/status');
+  expect(writes.mock.calls[0]?.[1].method).toBe('POST');
+  expect(JSON.parse(z.string().parse(writes.mock.calls[0]?.[1].body))).toEqual({
+    version: order.version,
+    status: 'served',
+  });
+});
+it.each(['confirmed', 'in_progress'])('keeps %s read-only', async (status) => {
+  mount(ROUTES.serve, false, status);
+  await screen.findByText(order.code);
+  expect(screen.queryByRole('button', { name: t('served') })).toBeNull();
+});
+it('refreshes after a stale serve', async () => {
+  const { user } = mount(ROUTES.serve, true, 'ready');
+  await user.click(await screen.findByRole('button', { name: t('served') }));
+  await screen.findByText(t('changed'));
+  expect(await screen.findByText(t('noWaiting'))).toBeInTheDocument();
+});
+it('shows an empty queue', async () => {
+  mount(ROUTES.serve);
+  expect(await screen.findByText(t('noWaiting'))).toBeInTheDocument();
+});
+it('switches sales panels on phones', async () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const { user } = mount();
+  await screen.findByRole('button', { name: /Trà/ });
+  expect(screen.queryByText(/Kem/)).toBeNull();
+  await user.click(screen.getByText(t('cartCount').replace('{count}', '1')));
+  await screen.findByText(/Kem/);
+  expect(screen.queryByRole('button', { name: /Trà/ })).toBeNull();
+  await user.click(screen.getByText(t('salesMenu')));
+  await screen.findByRole('button', { name: /Trà/ });
 });

@@ -83,3 +83,14 @@
   min-height: var(--size-touch);
   min-width: var(--size-touch);
 }
+
+@media (width < 48rem) {
+  .titlebar {
+    flex-wrap: wrap;
+    height: auto;
+    overflow-wrap: anywhere;
+  }
+  .main {
+    padding: var(--space-3);
+  }
+}

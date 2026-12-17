@@ -12,18 +12,23 @@ function batches(items: OrderItem[]) {
   }
   return Array.from(result);
 }
-export function Batches(props: Controls): ReactNode {
-  const { order } = props;
+export function Batches({
+  items,
+  controls,
+}: {
+  items: OrderItem[];
+  controls?: Controls;
+}): ReactNode {
   return (
     <div className="pos-lines">
-      {!order.items.length && t('noData')}
-      {batches(order.items).map(([batch, items]) => (
+      {!items.length && t('noData')}
+      {batches(items).map(([batch, items]) => (
         <section key={batch ?? 'pending'}>
           <h3>
             {batch === null ? t('pending') : t('batch')} {batch}
           </h3>
           {items.map((item) => (
-            <Line key={item.id} item={item} controls={props} />
+            <Line key={item.id} item={item} controls={controls} />
           ))}
         </section>
       ))}

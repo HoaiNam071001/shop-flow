@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 export const ROUTES = {
   home: '#/',
   pos: '#/pos',
+  serve: '#/pos/serve',
   order: (id: string): string => `#/pos/orders/${id}`,
   categories: '#/categories',
   optionGroups: '#/option-groups',

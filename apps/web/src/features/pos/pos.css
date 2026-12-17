@@ -39,7 +39,7 @@
 }
 .pos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(3 * var(--size-touch)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(3 * var(--size-touch))), 1fr));
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
@@ -99,4 +99,34 @@
 }
 .pos :is(button, select, input, a):focus-visible {
   outline: var(--space-1) solid var(--accent);
+}
+
+.pos {
+  overflow-wrap: anywhere;
+}
+.pos select,
+.pos input,
+.pos button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.pos a[aria-current] {
+  font-weight: bold;
+  color: var(--accent);
+}
+.pos-queue {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(7 * var(--size-touch))), 1fr));
+}
+.pos-queue [data-cooking='true'] {
+  color: var(--text-secondary);
+}
+.pos-queue .pos-lines {
+  flex: auto;
+}
+.pos-sales-phone {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}
+.pos-sales-phone .pos-lines {
+  flex: auto;
 }

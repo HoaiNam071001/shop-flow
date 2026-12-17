@@ -32,7 +32,7 @@ function Screen(): ReactNode {
     token: state.session.accessToken,
     route,
   };
-  if (route === ROUTES.pos || route.startsWith(ROUTES.order(''))) {
+  if (route === ROUTES.pos || route === ROUTES.serve || route.startsWith(ROUTES.order(''))) {
     return <Pos route={route} token={access.token} userId={access.userId} />;
   }
   if (route.startsWith(ROUTES.products) || adminRoutes.includes(route)) {
