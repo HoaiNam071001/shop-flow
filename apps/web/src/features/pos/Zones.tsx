@@ -1,9 +1,8 @@
 import type { PosTable } from '@shopflow/contracts';
 import type { ReactNode } from 'react';
 
-import { t } from '@/i18n';
-
-import { zones, openOrder } from './floor-utils';
+import { TableTile } from './TableTile';
+import { zones } from './floor-utils';
 export function Zones({
   list,
   busy,
@@ -20,21 +19,7 @@ export function Zones({
           <h3>{zone}</h3>
           <div className="pos-grid">
             {list.map((x) => (
-              <button
-                key={x.id}
-                disabled={busy}
-                data-active={Boolean(x.openOrderId)}
-                onClick={() => {
-                  if (x.openOrderId) {
-                    openOrder(x.openOrderId);
-                  } else {
-                    start(x.id);
-                  }
-                }}
-              >
-                <strong>{x.code}</strong>
-                <span>{t(x.openOrderId ? 'busy' : 'free')}</span>
-              </button>
+              <TableTile key={x.id} table={x} busy={busy} start={start} />
             ))}
           </div>
         </section>

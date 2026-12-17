@@ -33,7 +33,7 @@ function useCreate({ branchId, access: { token } }: Props) {
           token,
           signal: new AbortController().signal,
         });
-        const id = list.find((x) => x.id === tableId)?.openOrderId;
+        const id = list.find((x) => x.id === tableId)?.openOrderIds[0];
         if (!id) {
           throw error;
         }

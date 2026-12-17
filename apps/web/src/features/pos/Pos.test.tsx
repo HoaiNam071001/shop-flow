@@ -9,51 +9,7 @@ import { t } from '@/i18n';
 
 import { Pos } from './Pos';
 import { posApi } from './api-fetch.test-helper';
-const id = crypto.randomUUID();
-const other = crypto.randomUUID();
-const branchId = crypto.randomUUID();
-const table = {
-  id,
-  branchId,
-  zone: 'A',
-  code: 'A01',
-  seats: null,
-  sort: 0,
-  isActive: true,
-  openOrderId: null,
-};
-const item = {
-  id,
-  variantId: id,
-  name: 'Kem',
-  sku: 'K',
-  quantity: 1,
-  unitPrice: 100,
-  modifiers: [],
-  lineTotal: 100,
-  taxRateBps: 0,
-  taxAmount: 0,
-  note: null,
-  status: 'pending',
-  batch: null,
-};
-const order = {
-  id,
-  branchId,
-  code: 'D01',
-  channel: 'dine_in',
-  tableId: id,
-  note: null,
-  guestCount: null,
-  status: 'draft',
-  version: 1,
-  pricesIncludeTax: true,
-  subtotal: 100,
-  total: 100,
-  taxTotal: 0,
-  createdAt: new Date().toISOString(),
-  items: [item],
-};
+import { id, other, branchId, table, item, order, page, path } from './pos-fixtures.test-helper';
 const variant = {
   id,
   sku: 'S',
@@ -86,8 +42,6 @@ const group = {
   maxSelect: 1,
   modifiers: [modifier, { ...modifier, id: other, name: 'Đá' }],
 };
-const page = (items: unknown[]) => ({ items, nextCursor: null });
-const path = 'orders/' + id;
 const resources: Record<string, unknown> = {
   branches: page([
     {
@@ -100,7 +54,7 @@ const resources: Record<string, unknown> = {
   ]),
   ['branches/' + branchId + '/tables']: page([
     table,
-    { ...table, id: other, code: 'A02', openOrderId: id },
+    { ...table, id: other, code: 'A02', openOrderId: id, openOrderIds: [id] },
   ]),
   orders: page([]),
   'catalog/products': page([product]),
@@ -140,7 +94,7 @@ function mount(route = ROUTES.order(id), conflict = false) {
         return writes(url, init);
       }
       if (url.includes('/tables') && writes.mock.calls.length) {
-        return Response.json(page([{ ...table, openOrderId: other }]));
+        return Response.json(page([{ ...table, openOrderId: other, openOrderIds: [other] }]));
       }
       if (url === path) {
         reads += 1;

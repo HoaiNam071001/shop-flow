@@ -8,7 +8,7 @@ import { ApiRequestError, getJson } from '@/lib/api-client';
 
 import { Cart } from './Cart';
 import { Menu } from './Menu';
-import { change, orderPath, type Access, type Change } from './data';
+import { tables, change, orderPath, type Access, type Change } from './data';
 type Props = { id: string; access: Access };
 export type Controls = {
   order: Order;
@@ -16,6 +16,13 @@ export type Controls = {
   submit: (action: Change, done?: () => void) => void;
   error: string;
 };
+function message(error: unknown, action: Change) {
+  return t(
+    'tableId' in action && error instanceof ApiRequestError && error.code === ERROR_CODES.CONFLICT
+      ? 'tableBusy'
+      : 'saveFailed',
+  );
+}
 function useSales({ id, access: { token, userId } }: Props) {
   const client = useQueryClient();
   const [notice, setNotice] = useState(false);
@@ -33,13 +40,21 @@ function useSales({ id, access: { token, userId } }: Props) {
       setNotice(false);
       await client.cancelQueries({ queryKey });
     },
-    onSuccess: (next) => {
+    onSuccess: (result) => {
+      const next = 'split' in result ? result.order : result;
+      if ('split' in result) {
+        client.setQueryData([orderPath(result.split.id), userId], result.split);
+        window.location.hash = ROUTES.order(result.split.id);
+      }
       client.setQueryData(queryKey, next);
       if (!isOrderOpen(next.status)) {
         window.location.hash = ROUTES.pos;
       }
     },
-    onError: async (error) => {
+    onError: async (error, { order }) => {
+      if (error instanceof ApiRequestError && error.code === ERROR_CODES.CONFLICT) {
+        await client.invalidateQueries({ queryKey: [tables(order.branchId), userId] });
+      }
       if (error instanceof ApiRequestError && error.code === ERROR_CODES.ORDER_VERSION_CONFLICT) {
         setNotice(true);
         await query.refetch();
@@ -51,7 +66,7 @@ function useSales({ id, access: { token, userId } }: Props) {
     notice,
     mutation,
     busy: mutation.isPending || query.isFetching,
-    error: mutation.isError && !notice ? t('saveFailed') : '',
+    error: mutation.isError && !notice ? message(mutation.error, mutation.variables.action) : '',
   };
 }
 export function Sales(props: Props): ReactNode {
@@ -77,7 +92,7 @@ export function Sales(props: Props): ReactNode {
       {controls.error && <p role="alert">{controls.error}</p>}
       <div className="pos-sales">
         <Menu access={props.access} controls={controls} />
-        <Cart key={order.version} {...controls} />
+        <Cart access={props.access} key={String(order.version) + String(notice)} {...controls} />
       </div>
     </>
   );

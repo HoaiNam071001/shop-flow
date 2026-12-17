@@ -1,5 +1,10 @@
 import {
   type PosTable,
+  splitResultSchema,
+  type SplitResult,
+  type SplitOrderLine,
+  type MergeOrder,
+  type TransferOrder,
   PAGE_SIZE_MAX,
   orderSchema,
   orderPageSchema,
@@ -88,15 +93,27 @@ export function price(
   };
 }
 export type Change =
+  | Omit<TransferOrder, 'version'>
+  | Omit<MergeOrder, 'version'>
+  | { items: SplitOrderLine[] }
   | { add: AddOrderItem }
   | { edit: string; values: UpdateOrderItem }
   | { remove: string }
   | { reason: string }
   | { send: true };
-export function change(order: Order, token: string, action: Change): Promise<Order> {
+export function change(order: Order, token: string, action: Change): Promise<Order | SplitResult> {
   const path = orderPath(order.id);
   const items = path + '/items';
   const version = order.version;
+  if ('items' in action) {
+    return postJson(path + '/split', splitResultSchema, { token, body: { version, ...action } });
+  }
+  if ('tableId' in action || 'sourceOrderId' in action) {
+    return postJson(path + ('tableId' in action ? '/transfer' : '/merge'), orderSchema, {
+      token,
+      body: { version, ...action },
+    });
+  }
   if ('add' in action) {
     return postJson(items, orderSchema, { token, body: action.add });
   }
