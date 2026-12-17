@@ -102,3 +102,10 @@ export async function putJson<Output>(
 ): Promise<Output> {
   return parseWith(await send(path, { ...options, method: 'PUT' }), schema);
 }
+export async function deleteJson<T>(
+  path: string,
+  schema: JsonSchema<T>,
+  token: string,
+): Promise<T> {
+  return parseWith(await send(path, { method: 'DELETE', token }), schema);
+}

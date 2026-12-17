@@ -1,0 +1,102 @@
+.pos :is(button, select, input, a, label) {
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+}
+.pos :is(label, a),
+.pos-row,
+.pos-between {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.pos-between,
+.pos label {
+  justify-content: space-between;
+}
+.pos label {
+  margin-block: var(--space-2);
+}
+.pos :is(select, input),
+.pos nav button,
+.pos-grid > button,
+.pos-cart {
+  background: var(--bg-content);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+.pos button:enabled {
+  cursor: pointer;
+}
+.pos button:disabled {
+  opacity: 0.6;
+}
+.pos button:is([aria-pressed='true'], [data-active='true']) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(3 * var(--size-touch)), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.pos-grid > button {
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
+  min-height: calc(2 * var(--size-touch));
+  overflow-wrap: anywhere;
+}
+.pos-grid > button img {
+  width: 100%;
+  height: calc(2 * var(--size-touch));
+  object-fit: cover;
+  border-radius: var(--radius-xs);
+}
+.pos-sales {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(calc(8 * var(--size-touch)), 2fr);
+  gap: var(--space-4);
+  height: calc(100dvh - 4 * var(--size-touch));
+}
+.pos-menu,
+.pos-lines {
+  overflow: auto;
+}
+.pos-cart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.pos-lines {
+  flex: 1;
+}
+.pos article {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.pos article .pos-row {
+  margin-top: var(--space-2);
+}
+.pos nav {
+  position: sticky;
+  top: 0;
+  background: var(--bg-chrome);
+  padding: var(--space-2);
+}
+.pos nav.pos-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.pos .sf-modal label:has(input[type='checkbox']) {
+  justify-content: flex-start;
+}
+.pos :is(button, select, input, a):focus-visible {
+  outline: var(--space-1) solid var(--accent);
+}

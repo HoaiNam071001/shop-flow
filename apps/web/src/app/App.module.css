@@ -77,3 +77,9 @@
   background: var(--bg-chrome);
   border-top: 1px solid var(--border);
 }
+.titlebar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+}

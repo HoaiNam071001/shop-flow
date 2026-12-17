@@ -3,6 +3,7 @@ import { type ReactNode } from 'react';
 import { useAuth, UserMenu } from '@/features/auth';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
+import { Pos } from '@/features/pos';
 import { ThemeToggle } from '@/features/theme';
 import { t } from '@/i18n';
 
@@ -10,7 +11,7 @@ import styles from './App.module.css';
 import { Welcome } from './Welcome';
 import { ROUTES, useRoute } from './routes';
 
-export function App(): ReactNode {
+function Screen(): ReactNode {
   const route = useRoute();
   const { state } = useAuth();
   const adminRoutes = [
@@ -19,6 +20,29 @@ export function App(): ReactNode {
     ROUTES.modifierGroups,
     ROUTES.priceBooks,
   ];
+  if (state.status !== 'authenticated') {
+    return <Welcome />;
+  }
+  const branchIds = [
+    ...new Set(state.session.user.grants.flatMap((g) => (g.branchId ? [g.branchId] : []))),
+  ];
+  const access = {
+    branchIds,
+    userId: state.session.user.id,
+    token: state.session.accessToken,
+    route,
+  };
+  if (route === ROUTES.pos || route.startsWith(ROUTES.order(''))) {
+    return <Pos {...access} />;
+  }
+  if (route.startsWith(ROUTES.products) || adminRoutes.includes(route)) {
+    return (
+      <Catalog key={route} {...access} manage={state.session.user.canManageCatalog === true} />
+    );
+  }
+  return <Welcome />;
+}
+export function App(): ReactNode {
   return (
     <div className={styles.shell}>
       <header className={styles.titlebar}>
@@ -28,26 +52,13 @@ export function App(): ReactNode {
         <span className={styles.name}>{t('app.name')}</span>
         <span className={styles.spacer} />
         <a href={ROUTES.home}>{t('home')}</a>
+        <a href={ROUTES.pos}>{t('pos')}</a>
         <a href={ROUTES.products}>{t('products')}</a>
         <UserMenu />
         <ThemeToggle />
       </header>
       <main className={styles.main}>
-        {state.status === 'authenticated' &&
-        (route.startsWith(ROUTES.products) || adminRoutes.includes(route)) ? (
-          <Catalog
-            key={route}
-            route={route}
-            token={state.session.accessToken}
-            branchIds={state.session.user.grants.flatMap(({ branchId }) =>
-              branchId ? [branchId] : [],
-            )}
-            manage={state.session.user.canManageCatalog === true}
-            userId={state.session.user.id}
-          />
-        ) : (
-          <Welcome />
-        )}
+        <Screen />{' '}
       </main>
       <footer className={styles.statusbar}>
         <span>{t('health.label')}</span>
