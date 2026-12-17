@@ -1,87 +1,91 @@
 # ShopFlow UI
 
-Nền tảng giao diện cho ShopFlow: POS, màn hình bếp (KDS), trang gọi món QR và trang quản trị. Phong cách **gọn, vuông vắn, lấy cảm hứng từ macOS**: thanh công cụ trên cùng, thanh bên nền xám nhạt, nội dung trên nền trắng, chia vùng bằng đường kẻ mảnh, một màu nhấn chàm.
+Nền tảng giao diện cho ShopFlow: POS, màn hình bếp (KDS), trang gọi món QR và trang quản trị. Phong cách **gọn, rõ ràng, theo ghosthand**: các lớp nền trung tính phân biệt rõ (chrome, thanh bên, nội dung, bề mặt, ô nhập), một màu nhấn duy nhất, nền phụ là màu pha độ trong suốt thấp thay vì thêm màu mới, số và mã dùng font mono. Theme tối là bảng **Slate** (xám ám xanh, lớp càng cao càng sáng).
 
-Hệ thống trung tính về ngành: dùng cho quán ăn, bán lẻ, dịch vụ. Màu danh mục và theme chi nhánh là dữ liệu cấu hình, chỉ ghi đè token, không đổi bố cục.
+Hệ thống trung tính về ngành. Màu danh mục và theme chi nhánh là dữ liệu cấu hình, chỉ ghi đè token, không đổi bố cục. Nguồn sự thật của token nằm trong code: `packages/ui/src/tokens/tokens.json` của repo shop-flow.
 
 ## Nguyên tắc
 
-1. **Nhanh hơn đẹp.** Thu ngân thao tác trong giờ cao điểm: một đơn tại quầy dưới 30 giây. Vùng chạm tối thiểu `size-touch` (44px), nút chính POS `size-touch-lg` (52px).
-2. **Vuông vắn, nhất quán.** Bo góc chỉ có 4 bậc: `radius-xs` 4px (badge, phím), `radius-sm` 6px (nút, ô nhập), `radius-md` 8px (thẻ, ô món, popover), `radius-lg` 10px (hộp thoại). Không nút tròn dạng viên thuốc.
-3. **Phẳng.** Không gradient. Bóng chỉ cho lớp nổi: `shadow-popover` (menu, toast), `shadow-modal` (hộp thoại, bảng bên).
-4. **Màu có nghĩa.** Một màu nhấn (`accent`, chàm) cho hành động chính và mục đang chọn. Xanh lá, cam, đỏ **chỉ** dành cho trạng thái. Màu danh mục chỉ để nhận diện nhóm món.
-5. **Phân cấp bằng chữ.** Đậm 600 cho tiêu đề và số tiền, `text-secondary` cho thông tin phụ. Số tiền luôn dùng chữ số đều độ rộng (`font-variant-numeric: tabular-nums`).
-6. **Mọi màn đều có trạng thái** đang tải (`Skeleton`), lỗi (`Alert`), trống (`EmptyState`).
+1. **Nhẹ, ít màu.** Nền và bề mặt là màu trung tính cố định. Chỉ một màu nhấn (`accent`), dùng cho trạng thái: mục đang chọn, công tắc bật, gạch dưới tab, nút chính.
+2. **Opacity thay vì màu mới.** Chip, ô icon, nền segmented, nhãn trạng thái dùng màu pha trong suốt (`bg-subtle`, `accent-subtle`, `danger-subtle`…).
+3. **Gradient chỉ ở 3 chỗ:** nút chính (accent 82% → accent), viền ô nhập đang focus (accent → accent 20%), viền mục đang chọn. Luôn là một màu nhạt dần.
+4. **Gọn.** Điều khiển 30px, ô nhập và mục menu 34px, hàng danh sách và mục thanh bên 36px. Riêng POS, KDS, trang QR giữ vùng chạm 44–48px.
+5. **Bo góc nhỏ:** `radius-xs` 5 (badge nhỏ, phím), `radius-sm` 7 (nút, ô nhập), `radius-md` 9 (thẻ, ô món), `radius-lg` 12 (popover, hộp thoại). Nhãn trạng thái bo tròn.
+6. **Số, mã, thời gian, tiền** dùng `font-mono` với chữ số đều độ rộng.
+7. **Mọi màn đều có trạng thái** đang tải (`Skeleton`), lỗi (`Alert`), trống (`EmptyState`).
 
 ## Màu
 
-Hai theme `light` (mặc định) và `dark`, chọn bằng `data-theme` trên `<html>`. Mọi cặp chữ/nền dưới đây đạt WCAG AA (4.5:1) ở cả hai theme.
+Hai theme `light` (mặc định) và `dark` (Slate), chọn bằng `data-theme` trên `<html>`. Mọi cặp chữ/nền dưới đây đạt WCAG AA (4.5:1) ở cả hai theme.
 
 | Vai trò | Token | Dùng cho |
 |---|---|---|
-| Nền ứng dụng | `bg-window` | Nền sau các panel |
+| Nền nội dung | `bg-window` | Vùng nội dung, lưới món POS |
+| Chrome | `bg-chrome` | Thanh tiêu đề, toolbar, thanh trạng thái, chân hộp thoại |
 | Thanh bên | `bg-sidebar` | Danh mục, điều hướng quản trị |
-| Nội dung | `bg-content` | Thẻ, bảng, cột đơn, hộp thoại |
-| Nền phụ | `bg-subtle`, `bg-hover`, `bg-pressed` | Ô nhập, tiêu đề bảng; hover; nhấn |
-| Viền | `border`, `border-subtle`, `border-strong` | Viền điều khiển; kẻ dòng; viền khi hover |
-| Chữ | `text`, `text-secondary`, `text-tertiary` | Nội dung; phụ; chỉ placeholder và trạng thái tắt |
+| Bề mặt | `bg-content` | Thẻ, bảng, cột đơn, popover, hộp thoại |
+| Khối con | `bg-panel` | Khối thu gọn bên trong thẻ |
+| Ô nhập | `bg-field` | Ô nhập, select |
+| Nổi | `bg-raised` | Mục đang chọn của segmented |
+| Pha trong suốt | `bg-subtle`, `bg-hover`, `bg-pressed`, `bg-group` | Chip, ô icon; hover; nhấn; khung nhóm nét đứt |
+| Viền | `border`, `border-subtle`, `border-strong` | Viền thường; kẻ dòng; hover và nét đứt |
+| Chữ | `text`, `text-secondary`, `text-tertiary` | Nội dung; phụ và icon; chỉ placeholder và ⓘ |
 | Nhấn | `accent`, `accent-hover`, `accent-text`, `on-accent` | Nút chính, mục chọn; link; chữ trên nền nhấn |
-| Nhấn nhạt | `accent-subtle`, `accent-subtle-text` | Nhãn, dòng chọn, thông báo info |
+| Nhấn nhạt | `accent-subtle`, `accent-subtle-text` | Nhãn "Mới", dòng chọn, mục thanh bên đang chọn |
 | Thành công | `success`, `success-subtle`, `success-text` | Đã xong, đã thanh toán, đang kết nối |
 | Cảnh báo | `warning`, `warning-subtle`, `warning-text` | Đã gửi bếp, chờ duyệt, sắp hết |
 | Nguy hiểm | `danger`, `danger-hover`, `danger-subtle`, `danger-text` | Hủy, lỗi, tạm hết |
 | Lớp phủ | `overlay` | Nền sau hộp thoại |
 | Đảo màu | `bg-inverse`, `text-inverse` | Tooltip |
-| Trung tính đặc | `neutral` | Chấm và dấu cần chữ trắng |
-| Danh mục | `cat-<màu>`, `cat-<màu>-tint`, `cat-<màu>-ink` | orange, green, pink, gold, teal, indigo |
+| Danh mục | `cat-<màu>`, `-tint` (16%/24%), `-soft` (8%/12%), `-ink` | orange, green, pink, gold, teal, indigo |
 
 Quy tắc:
-- Chữ trên nền `accent`, `success`, `warning`, `danger`, `neutral` luôn là `on-accent`.
-- Chữ trên nền nhạt dùng token `-text` (hoặc `-ink` với danh mục) cùng họ, không dùng `text`.
-- `text-tertiary` không dùng cho nội dung cần đọc.
-- Trạng thái không chỉ dựa vào màu: luôn có chữ (Badge) hoặc biểu tượng đi kèm.
+- Chữ trên nền đặc `accent`, `success`, `warning`, `danger`, `neutral` luôn là `on-accent` (trắng ở theme sáng, xanh đậm `#0B1B33` ở theme tối).
+- Chữ trên nền pha dùng token `-text` (hoặc `-ink` với danh mục) cùng họ.
+- Nút phá hủy (Hủy món, Hoàn tiền) dùng nền `danger-subtle`, chữ `danger-text`, không dùng nền đỏ đặc.
+- Màu danh mục chỉ để nhận diện nhóm món, không thay màu trạng thái.
 
 ## Chữ
 
-Font **Inter** (Google Fonts), dự phòng `-apple-system, system-ui`. Mã đơn, SKU, phím tắt dùng `font-mono`.
+Font **Segoe UI Variable** trên Windows, **Plus Jakarta Sans** ở nơi khác (tự host qua `@fontsource`, có tiếng Việt, chạy offline). Mono: **Cascadia Mono**, dự phòng **JetBrains Mono**.
 
 | Style | Cỡ / dòng | Dùng cho |
 |---|---|---|
-| `display` | 28/34, 600 | Tiêu đề trang quản trị, số lớn trên dashboard |
-| `title` | 22/28, 600 | Tổng tiền, tiêu đề lớn |
-| `headline` | 17/24, 600 | Tiêu đề khối, hộp thoại |
-| `body-lg` | 15/22 | Màn cảm ứng: POS, KDS, trang QR |
-| `body` | 13/20 | Mặc định trong quản trị |
-| `body-strong` | 13/20, 600 | Nhấn mạnh, tiêu đề bảng |
-| `caption` | 12/16 | Gợi ý, thời gian, metadata |
-| `label` | 11/14, 600 | Nhãn nhóm trong thanh bên |
-| `mono` | 12/16 | Mã đơn, SKU |
+| `display` | 22/28, 600 | Tiêu đề trang, số lớn trên dashboard |
+| `title` | 19/26, 600 | Tên tài liệu, tổng tiền |
+| `headline` | 16/22, 600 | Tiêu đề khối, hộp thoại |
+| `body-lg` | 14/20 | Chữ mặc định; POS, KDS, trang QR |
+| `body` | 13/18 | Bảng, quản trị dày |
+| `body-strong` | 13/18, 600 | Tên món, tiêu đề bảng |
+| `caption` | 12/16 | Gợi ý, thời gian, thanh trạng thái |
+| `label` | 11/14, 600 | Nhãn nhóm, badge |
+| `mono` | 12/16 | Mã đơn, SKU, giờ, phím tắt |
 
 ## Khoảng cách, kích thước
 
 - Lưới 4px: `space-1` 4 · `space-2` 8 · `space-3` 12 · `space-4` 16 · `space-5` 20 · `space-6` 24 · `space-8` 32 · `space-10` 40 · `space-12` 48.
-- Điều khiển: `size-control-sm` 26px (bảng dày), `size-control-md` 32px (quản trị), `size-control-lg` 40px (form tablet), `size-touch` 44px, `size-touch-lg` 52px.
+- Điều khiển: `size-control-sm` 24, `size-control-md` 30, `size-control-lg` 34 (ô nhập, mục menu), `size-row` 36 (hàng danh sách, thanh bên), `size-touch` 44, `size-touch-lg` 48 (nút chính POS).
 
 ## Bố cục theo bề mặt
 
 | Bề mặt | Bố cục |
 |---|---|
-| POS (tablet ngang ≥ 1280×800) | `Toolbar` 52px · `Sidebar` danh mục 200px · lưới `ProductTile` 4 cột · cột đơn 360px gồm `OrderLine` và hai nút `xl` (Gửi bếp `warning`, Thanh toán `primary`) |
-| KDS | Chữ `body-lg` trở lên, thẻ đơn theo cột trạng thái, màu thời gian chờ theo tone |
-| Trang QR (điện thoại) | Một cột, `SegmentedControl` danh mục cuộn ngang, thanh giỏ cố định đáy |
-| Quản trị | `Sidebar` điều hướng 220px · `Toolbar` có tìm kiếm và nút chính · `Table` trong `Card` · bộ lọc trong `Sheet` |
+| POS (tablet ngang ≥ 1280×800) | Thanh tiêu đề `bg-chrome` · `Sidebar` danh mục · lưới `ProductTile` · cột đơn với `OrderLine` và hai nút `xl` (Gửi bếp `warning`, Thanh toán `primary`) · thanh trạng thái (ca, kết nối) |
+| KDS | Chữ `body-lg` trở lên, thẻ đơn theo cột trạng thái |
+| Trang QR (điện thoại) | Một cột, danh mục cuộn ngang, thanh giỏ cố định đáy |
+| Quản trị | `Sidebar` 216px (mục chọn: nền `accent-subtle` + vạch trái accent) · `Toolbar` · `Table` trong `Card` · bộ lọc trong `Sheet` · thanh trạng thái |
 
 ## Giọng văn
 
 - Tiếng Việt, ngắn, động từ đứng đầu nhãn nút: "Thêm món", "Gửi bếp", "Thanh toán".
 - Viết hoa chữ đầu câu, không viết hoa toàn bộ (trừ mã viết tắt).
-- Tiền: số nguyên, dấu chấm phân cách nghìn, hậu tố "đ": `147.000 đ`. Dùng `formatMoney`.
+- Tiền: số nguyên, dấu chấm phân cách nghìn, hậu tố "đ": `147.000 đ`, hiển thị bằng font mono. Dùng `formatMoney`.
 - Lỗi nói cách sửa: "Mã SKU đã tồn tại." thay vì "Dữ liệu không hợp lệ".
 - Hành động không hoàn tác được luôn hỏi lại bằng `Modal`, nêu rõ hậu quả.
 
 ## Biểu tượng
 
-Biểu tượng nét 24×24, nét 1.8, đầu bo tròn, màu theo `currentColor`, qua component `Icon`. Cỡ 16 trong nút và dòng, 20 trên POS. Biểu tượng đứng một mình phải có nhãn (`IconButton` bắt buộc `label`).
+Biểu tượng nét 24×24, nét 1.8, đầu bo tròn, màu theo `currentColor` (mặc định `text-secondary`), qua component `Icon`. Cỡ 16 trong nút và dòng, 20 trên POS. Biểu tượng đứng một mình phải có nhãn (`IconButton` bắt buộc `label`).
 
 ## Focus và truy cập
 
