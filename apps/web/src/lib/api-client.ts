@@ -15,7 +15,7 @@ export class ApiRequestError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   /** Access token. Sent as `Authorization: Bearer`. */
   token?: string;
@@ -80,4 +80,11 @@ export async function postEmpty(
   options: Pick<RequestOptions, 'body' | 'token' | 'signal'>,
 ): Promise<void> {
   await send(path, { ...options, method: 'POST' });
+}
+export async function patchJson<Output>(
+  path: string,
+  schema: JsonSchema<Output>,
+  options: Pick<RequestOptions, 'body' | 'token' | 'signal'>,
+): Promise<Output> {
+  return parseWith(await send(path, { ...options, method: 'PATCH' }), schema);
 }

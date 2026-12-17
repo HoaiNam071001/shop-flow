@@ -21,6 +21,7 @@ export const authUserSchema = z.object({
   organizationId: idSchema,
   email: emailSchema,
   displayName: z.string().regex(/\S/),
+  canManageCatalog: z.boolean().optional(),
   grants: z.array(grantSchema),
 });
 

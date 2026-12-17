@@ -17,6 +17,7 @@
     "@hookform/resolvers": "^7.0.22",
     "@shopflow/contracts": "workspace:*",
     "@shopflow/ui": "workspace:*",
+    "@shopflow/utils": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
