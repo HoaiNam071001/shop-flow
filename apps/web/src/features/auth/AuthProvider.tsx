@@ -1,6 +1,6 @@
 import { type LoginResponse } from '@shopflow/contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, useCallback, useMemo, useReducer } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useReducer } from 'react';
 
 import { AuthContext, type AuthContextValue } from './auth-context';
 import { authReducer, type AuthState } from './auth-state';
@@ -28,16 +28,22 @@ export function AuthProvider({ children, initialState }: AuthProviderProps): Rea
   useSessionRestore(state.status, dispatch);
   useSessionRefresh(state.status === 'authenticated' ? state.session.expiresAt : null, dispatch);
 
+  // Cached server data belongs to the previous user. Clear it however the session ended: an
+  // explicit sign-out, a rejected refresh token, or a failed restore.
+  useEffect(() => {
+    if (state.status === 'anonymous') {
+      queryClient.clear();
+    }
+  }, [state.status, queryClient]);
+
   const signIn = useCallback((response: LoginResponse) => {
     dispatch({ type: 'signedIn', session: startSession(response) });
   }, []);
 
   const signOut = useCallback(async () => {
     dispatch({ type: 'signedOut' });
-    // Cached server data belongs to the previous user.
-    queryClient.clear();
     await endSession();
-  }, [queryClient]);
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({ state, signIn, signOut }),

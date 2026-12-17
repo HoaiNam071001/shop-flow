@@ -48,29 +48,29 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
   return response;
 }
 
-async function parseWith<T extends z.ZodTypeAny>(
-  response: Response,
-  schema: T,
-): Promise<z.output<T>> {
+/** A schema that turns unknown JSON into `Output`. Keeps `parse` typed instead of `any`. */
+type JsonSchema<Output> = z.ZodType<Output, z.ZodTypeDef, unknown>;
+
+async function parseWith<Output>(response: Response, schema: JsonSchema<Output>): Promise<Output> {
   const body: unknown = await response.json();
-  return schema.parse(body) as z.output<T>;
+  return schema.parse(body);
 }
 
 /** GET a JSON resource and validate it against the shared contract schema. */
-export async function getJson<T extends z.ZodTypeAny>(
+export async function getJson<Output>(
   path: string,
-  schema: T,
+  schema: JsonSchema<Output>,
   options: Pick<RequestOptions, 'token' | 'signal'> = {},
-): Promise<z.output<T>> {
+): Promise<Output> {
   return parseWith(await send(path, options), schema);
 }
 
 /** POST a JSON body and validate the JSON answer against the shared contract schema. */
-export async function postJson<T extends z.ZodTypeAny>(
+export async function postJson<Output>(
   path: string,
-  schema: T,
+  schema: JsonSchema<Output>,
   options: Pick<RequestOptions, 'body' | 'token' | 'signal'>,
-): Promise<z.output<T>> {
+): Promise<Output> {
   return parseWith(await send(path, { ...options, method: 'POST' }), schema);
 }
 

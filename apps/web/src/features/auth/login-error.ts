@@ -11,9 +11,10 @@ const LOGIN_ERROR_KEYS: Partial<Record<ErrorCode, MessageKey>> = {
 
 /** Picks the user-facing text for a failed sign-in. Never shows server or network internals. */
 export function loginErrorKey(error: unknown): MessageKey {
-  if (!(error instanceof ApiRequestError)) {
-    // fetch itself failed: offline, DNS, CORS, server down.
-    return 'auth.error.network';
+  if (error instanceof ApiRequestError) {
+    return (error.code && LOGIN_ERROR_KEYS[error.code]) ?? 'auth.error.generic';
   }
-  return (error.code && LOGIN_ERROR_KEYS[error.code]) ?? 'auth.error.generic';
+  // fetch rejects with a TypeError when it cannot reach the server: offline, DNS, CORS, down.
+  // Anything else (for example a response that fails validation) is a fault, not a connection.
+  return error instanceof TypeError ? 'auth.error.network' : 'auth.error.generic';
 }

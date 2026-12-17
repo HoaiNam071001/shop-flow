@@ -3,7 +3,7 @@ import { type AuthUser, type LoginResponse, type RefreshResponse } from '@shopfl
 import { ApiRequestError } from '@/lib/api-client';
 
 import * as authApi from './auth-api';
-import { HTTP_UNAUTHORIZED, MS_PER_SECOND } from './auth.constants';
+import { HTTP_UNAUTHORIZED, MS_PER_SECOND, SESSION_RENEW_LOCK } from './auth.constants';
 import { clearRefreshToken, readRefreshToken, saveRefreshToken } from './token-storage';
 
 export type Session = {
@@ -51,15 +51,27 @@ async function renew(): Promise<Session> {
   }
 }
 
+/**
+ * Runs `renew` while holding a lock shared by every tab of this browser. All tabs read and write
+ * the same stored refresh token, so two tabs renewing together would spend one single-use token
+ * twice. Whoever waits for the lock then reads the token the other tab just stored.
+ * Browsers without Web Locks run it directly; the API's short reuse grace window covers them.
+ */
+function renewExclusively(): Promise<Session> {
+  if (typeof navigator === 'undefined' || !('locks' in navigator)) {
+    return renew();
+  }
+  return navigator.locks.request(SESSION_RENEW_LOCK, renew);
+}
+
 let renewing: Promise<Session> | null = null;
 
 /**
- * Renews the session. Concurrent callers share one request: the refresh token is single use, so
- * a second parallel call (React StrictMode runs effects twice) would look like token theft and
- * the API would revoke the whole login.
+ * Renews the session. Concurrent callers in this tab share one request (React StrictMode runs
+ * effects twice, and the refresh token is single use); other tabs are serialised by a lock.
  */
 export function renewSession(): Promise<Session> {
-  renewing ??= renew().finally(() => {
+  renewing ??= renewExclusively().finally(() => {
     renewing = null;
   });
   return renewing;

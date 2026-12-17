@@ -1,80 +1,17 @@
-import { type LoginResponse, type RefreshResponse } from '@shopflow/contracts';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { StrictMode, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthGate } from './AuthGate';
-import { AuthProvider } from './AuthProvider';
-import { UserMenu } from './UserMenu';
 import { REFRESH_TOKEN_STORAGE_KEY } from './auth.constants';
-
-const USER = {
-  id: '0198a000-0000-7000-8000-0000000000c1',
-  organizationId: '0198a000-0000-7000-8000-000000000001',
-  email: 'owner@example.com',
-  displayName: 'An Nguyen',
-  grants: [{ roleKey: 'owner', branchId: null }],
-};
-
-const LOGIN_OK: LoginResponse = {
-  accessToken: 'access-1',
-  refreshToken: 'refresh-1',
-  expiresIn: 900,
-  user: USER,
-};
-
-const REFRESH_OK: RefreshResponse = {
-  accessToken: 'access-2',
-  refreshToken: 'stored-2',
-  expiresIn: 900,
-};
-
-const ERROR_INVALID_CREDENTIALS = {
-  error: { code: 'AUTH_INVALID_CREDENTIALS', message: 'Invalid email or password' },
-};
-
-type Call = { route: string; authorization: string | null; body: unknown };
-type Routes = Record<string, () => Response | Error>;
-
-/** Fakes the network (the one external boundary) and records what the app sent. */
-function stubApi(routes: Routes): Call[] {
-  const calls: Call[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((url: string, init?: RequestInit) => {
-      const route = `${init?.method ?? 'GET'} ${new URL(url).pathname}`;
-      const headers = new Headers(init?.headers);
-      const rawBody = typeof init?.body === 'string' ? init.body : undefined;
-      calls.push({
-        route,
-        authorization: headers.get('authorization'),
-        body: rawBody === undefined ? undefined : (JSON.parse(rawBody) as unknown),
-      });
-      const result = routes[route]?.() ?? new Response(null, { status: 404 });
-      return result instanceof Error ? Promise.reject(result) : Promise.resolve(result);
-    }),
-  );
-  return calls;
-}
-
-function renderGate(options: { strict?: boolean } = {}): void {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  const tree: ReactNode = (
-    <QueryClientProvider client={client}>
-      <AuthProvider>
-        <AuthGate>
-          <UserMenu />
-          <p>Protected area</p>
-        </AuthGate>
-      </AuthProvider>
-    </QueryClientProvider>
-  );
-  render(options.strict === true ? <StrictMode>{tree}</StrictMode> : tree);
-}
+import {
+  ERROR_INVALID_CREDENTIALS,
+  LOGIN_OK,
+  REFRESH_OK,
+  USER,
+  renderGate,
+  stubApi,
+  type Routes,
+} from './testing/auth-test-kit';
 
 async function signIn(email: string, password: string): Promise<void> {
   const user = userEvent.setup();
