@@ -80,6 +80,14 @@ export class AuthRepository implements AuthStore {
     });
   }
 
+  async hasActiveRefreshToken(familyId: string, now: Date): Promise<boolean> {
+    const found = await this.prisma.refreshToken.findFirst({
+      where: { familyId, revokedAt: null, expiresAt: { gt: now } },
+      select: { id: true },
+    });
+    return found !== null;
+  }
+
   async revokeFamily(familyId: string): Promise<void> {
     await this.prisma.refreshToken.updateMany({
       where: { familyId, revokedAt: null },

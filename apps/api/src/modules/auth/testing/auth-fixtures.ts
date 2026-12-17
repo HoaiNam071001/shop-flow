@@ -6,11 +6,12 @@ import { JwtModule } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { PERMISSIONS, loginResponseSchema, type LoginResponse } from '@shopflow/contracts';
 import request from 'supertest';
-import { assert, afterEach, beforeAll, expect } from 'vitest';
+import { assert, afterEach, beforeAll, expect, vi } from 'vitest';
 
 import { HttpExceptionFilter } from '@/common/errors/http-exception.filter';
 import { AuditRepository, AuditService, type AuditRow, type AuditStore } from '@/modules/audit';
 import { AUTH_CONFIG, type AuthConfig } from '@/modules/auth/auth.config';
+import { MS_PER_SECOND } from '@/modules/auth/auth.constants';
 import { AuthController } from '@/modules/auth/auth.controller';
 import { Public, RequirePermission } from '@/modules/auth/auth.decorators';
 import { AuthRepository } from '@/modules/auth/auth.repository';
@@ -39,6 +40,7 @@ export const CONFIG: AuthConfig = {
   accessSecret: 'test-secret-that-is-at-least-32-chars-long',
   accessTtlSeconds: 900,
   refreshTtlSeconds: 3600,
+  refreshReuseGraceSeconds: 30,
 };
 
 type Account = { user: LoginUser; context: AuthContext };
@@ -131,6 +133,14 @@ class MemoryStore implements AuthStore {
     old.revokedAt = new Date();
     await this.createRefreshToken(next);
     return true;
+  }
+
+  hasActiveRefreshToken(familyId: string, now: Date): Promise<boolean> {
+    return Promise.resolve(
+      [...this.tokens.values()].some(
+        (token) => token.familyId === familyId && !token.revokedAt && token.expiresAt > now,
+      ),
+    );
   }
 
   revokeFamily(familyId: string): Promise<void> {
@@ -232,7 +242,14 @@ beforeAll(async () => {
   passwordHash = await new PasswordService().hash(PASSWORD);
 });
 
+/** Moves `Date` forward. Only the clock is faked, so sockets and timers keep working. */
+export function jumpForward(seconds: number): void {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(Date.now() + seconds * MS_PER_SECOND);
+}
+
 afterEach(async () => {
+  vi.useRealTimers();
   await app?.close();
   app = undefined;
 });

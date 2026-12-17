@@ -3,7 +3,14 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { AUDIT_ACTIONS } from '@/modules/audit';
-import { CASHIER_ID, ORG_ID, login, start } from '@/modules/auth/testing/auth-fixtures';
+import {
+  CASHIER_ID,
+  CONFIG,
+  ORG_ID,
+  jumpForward,
+  login,
+  start,
+} from '@/modules/auth/testing/auth-fixtures';
 
 describe('refresh tokens', () => {
   it('when a refresh token is used then it returns a new pair and rotates the token', async () => {
@@ -20,8 +27,8 @@ describe('refresh tokens', () => {
     expect(body.accessToken).not.toBe('');
   });
 
-  it('when a used refresh token is replayed then the whole login chain is revoked', async () => {
-    const { server } = await start();
+  it('when a used token is replayed inside the grace window then it gets a fresh token and the chain lives', async () => {
+    const { server, auditRows } = await start();
     const session = await login(server, 'cashier@example.com');
     const rotated = await request(server)
       .post('/auth/refresh')
@@ -31,11 +38,49 @@ describe('refresh tokens', () => {
     const replay = await request(server)
       .post('/auth/refresh')
       .send({ refreshToken: session.refreshToken });
+    const replayed = refreshResponseSchema.parse(replay.body);
+    const stillWorks = await request(server).post('/auth/refresh').send({ refreshToken: newer });
+
+    expect(replay.status).toBe(200);
+    expect(replayed.refreshToken).not.toBe(newer);
+    expect(stillWorks.status).toBe(200);
+    expect(auditRows.map((row) => row.action)).toEqual([
+      AUDIT_ACTIONS.AUTH_LOGIN,
+      AUDIT_ACTIONS.AUTH_REFRESH_GRACE,
+    ]);
+  });
+
+  it('when a used token is replayed after the grace window then the whole login chain is revoked', async () => {
+    const { server } = await start();
+    const session = await login(server, 'cashier@example.com');
+    const rotated = await request(server)
+      .post('/auth/refresh')
+      .send({ refreshToken: session.refreshToken });
+    const newer = refreshResponseSchema.parse(rotated.body).refreshToken;
+    jumpForward(CONFIG.refreshReuseGraceSeconds + 1);
+
+    const replay = await request(server)
+      .post('/auth/refresh')
+      .send({ refreshToken: session.refreshToken });
     const afterReplay = await request(server).post('/auth/refresh').send({ refreshToken: newer });
 
     expect(replay.status).toBe(401);
     expect(replay.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
     expect(afterReplay.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
+  });
+
+  it('when a used token is replayed right after logout then it is still refused', async () => {
+    const { server } = await start();
+    const session = await login(server, 'cashier@example.com');
+    await request(server).post('/auth/refresh').send({ refreshToken: session.refreshToken });
+    await request(server).post('/auth/logout').send({ refreshToken: session.refreshToken });
+
+    const replay = await request(server)
+      .post('/auth/refresh')
+      .send({ refreshToken: session.refreshToken });
+
+    expect(replay.status).toBe(401);
+    expect(replay.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
   });
 
   it('when the refresh token is unknown then it answers AUTH_TOKEN_INVALID', async () => {
@@ -82,7 +127,7 @@ describe('refresh tokens', () => {
     expect(refresh.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
   });
 
-  it('when two requests refresh the same token concurrently then one succeeds and reuse revokes the family', async () => {
+  it('when two requests refresh the same token concurrently then both succeed with different tokens', async () => {
     const { server, store, auditRows } = await start();
     const session = await login(server, 'cashier@example.com');
     const refresh = (refreshToken: string) =>
@@ -93,20 +138,15 @@ describe('refresh tokens', () => {
       refresh(session.refreshToken),
       refresh(session.refreshToken),
     ]);
-    const [winner, loser] = first.status === 200 ? [first, second] : [second, first];
 
-    expect(winner.status).toBe(200);
-    expect(loser.status).toBe(401);
-    expect(loser.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
+    expect([first.status, second.status]).toEqual([200, 200]);
+    const tokens = [first, second].map((r) => refreshResponseSchema.parse(r.body).refreshToken);
+    expect(new Set(tokens).size).toBe(2);
     expect(auditRows.map((row) => row.action)).toEqual([
       AUDIT_ACTIONS.AUTH_LOGIN,
-      AUDIT_ACTIONS.AUTH_REFRESH_REUSE,
+      AUDIT_ACTIONS.AUTH_REFRESH_GRACE,
     ]);
-
-    const rotated = refreshResponseSchema.parse(winner.body);
-    expect(rotated.refreshToken).not.toBe(session.refreshToken);
-    const retry = await refresh(rotated.refreshToken);
-    expect(retry.status).toBe(401);
-    expect(retry.body).toMatchObject({ error: { code: 'AUTH_TOKEN_REVOKED' } });
+    const next = await refresh(tokens[0] ?? '');
+    expect(next.status).toBe(200);
   });
 });

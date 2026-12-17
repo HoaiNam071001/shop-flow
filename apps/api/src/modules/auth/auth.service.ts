@@ -68,7 +68,7 @@ export class AuthService {
       throw unauthorized('AUTH_TOKEN_INVALID', 'Invalid refresh token');
     }
     if (stored.revokedAt) {
-      throw await this.reuseDetected(stored, meta);
+      return this.replayed(stored, stored.revokedAt, meta);
     }
     if (stored.expiresAt.getTime() <= Date.now()) {
       throw unauthorized('AUTH_TOKEN_EXPIRED', 'Refresh token expired');
@@ -78,11 +78,33 @@ export class AuthService {
       throw unauthorized('AUTH_TOKEN_INVALID', 'Invalid refresh token');
     }
     const session = await this.sessions.rotate(context, stored);
-    if (!session) {
-      // Two requests presented the same token at once: treat it as reuse.
+    // Losing the rotation means another request spent this token an instant ago.
+    return session ?? this.replayed(stored, new Date(), meta);
+  }
+
+  /**
+   * A spent refresh token came back. Right after a rotation that is normal (a second tab, or a
+   * response lost on a bad connection), so the chain continues with a fresh token. Otherwise it
+   * means the token leaked: revoke the whole chain.
+   */
+  private async replayed(
+    stored: StoredRefreshToken,
+    spentAt: Date,
+    meta: RequestMeta,
+  ): Promise<RefreshResponse> {
+    const context = await this.store.findContext(stored.userId);
+    if (!context || !(await this.sessions.isReplayWithinGrace(stored, spentAt))) {
       throw await this.reuseDetected(stored, meta);
     }
-    return session;
+    await this.audit.record({
+      organizationId: stored.organizationId,
+      actorId: stored.userId,
+      action: AUDIT_ACTIONS.AUTH_REFRESH_GRACE,
+      resourceType: 'user',
+      resourceId: stored.userId,
+      requestId: meta.requestId,
+    });
+    return this.sessions.open(context, stored.familyId);
   }
 
   /** Idempotent: an unknown or already revoked token is not an error. */

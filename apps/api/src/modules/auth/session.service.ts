@@ -51,6 +51,22 @@ export class SessionService {
     return rotated ? this.issue(context, refresh.token) : null;
   }
 
+  /**
+   * True when `stored` was spent only moments ago AND its login chain is still alive. A chain
+   * that was revoked (logout, earlier theft detection) has no live token, so a replay after that
+   * is never forgiven, however recent.
+   */
+  async isReplayWithinGrace(
+    stored: Pick<StoredRefreshToken, 'familyId'>,
+    spentAt: Date,
+  ): Promise<boolean> {
+    const graceMs = this.config.refreshReuseGraceSeconds * MS_PER_SECOND;
+    if (Date.now() - spentAt.getTime() > graceMs) {
+      return false;
+    }
+    return this.store.hasActiveRefreshToken(stored.familyId, new Date());
+  }
+
   private async issue(context: AuthContext, refreshToken: string): Promise<SessionTokens> {
     const accessToken = await this.tokens.signAccessToken({
       userId: context.userId,

@@ -63,4 +63,6 @@ export type AuthStore = {
   /** Revokes `oldId` and stores `next` atomically. False when `oldId` was already revoked. */
   rotateRefreshToken(oldId: string, next: NewRefreshToken): Promise<boolean>;
   revokeFamily(familyId: string): Promise<void>;
+  /** True when the family still has a token that is neither revoked nor expired. */
+  hasActiveRefreshToken(familyId: string, now: Date): Promise<boolean>;
 };

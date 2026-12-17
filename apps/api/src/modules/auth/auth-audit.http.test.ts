@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { AUDIT_ACTIONS } from '@/modules/audit';
 import {
   CASHIER_ID,
+  CONFIG,
   LOCKED_ID,
   ORG_ID,
   PASSWORD,
+  jumpForward,
   login,
   start,
 } from '@/modules/auth/testing/auth-fixtures';
@@ -52,10 +54,11 @@ describe('audit trail', () => {
     expect(auditRows).toEqual([]);
   });
 
-  it('when a used refresh token is replayed then the theft is recorded', async () => {
+  it('when a used refresh token is replayed after the grace window then the theft is recorded', async () => {
     const { server, auditRows } = await start();
     const session = await login(server, 'cashier@example.com');
     await request(server).post('/auth/refresh').send({ refreshToken: session.refreshToken });
+    jumpForward(CONFIG.refreshReuseGraceSeconds + 1);
 
     await request(server).post('/auth/refresh').send({ refreshToken: session.refreshToken });
 
