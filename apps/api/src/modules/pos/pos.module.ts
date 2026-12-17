@@ -6,6 +6,8 @@ import { PrismaModule } from '@/prisma/prisma.module';
 
 import { OrderAccess } from './order-access';
 import { OrderActionsController } from './order-actions.controller';
+import { OrderBillsController } from './order-bills.controller';
+import { OrderBillsService } from './order-bills.service';
 import { OrderFlowService } from './order-flow.service';
 import { OrderItemsService } from './order-items.service';
 import { OrdersController } from './orders.controller';
@@ -20,7 +22,7 @@ import { TableStore } from './tables.types';
 /** POS: tables and orders of a branch (docs/16-pos.md). */
 @Module({
   imports: [PrismaModule, CatalogModule, AuditModule],
-  controllers: [TablesController, OrdersController, OrderActionsController],
+  controllers: [TablesController, OrdersController, OrderActionsController, OrderBillsController],
   providers: [
     { provide: OrderStore, useClass: OrdersRepository },
     { provide: TableStore, useClass: TablesRepository },
@@ -28,6 +30,7 @@ import { TableStore } from './tables.types';
     OrdersService,
     OrderItemsService,
     OrderFlowService,
+    OrderBillsService,
     TablesService,
   ],
 })

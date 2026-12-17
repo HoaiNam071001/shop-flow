@@ -8,6 +8,9 @@ export const AUDIT_ACTIONS = {
   ORDER_SENT: 'order.send',
   ORDER_STATUS_CHANGED: 'order.status_change',
   ORDER_CANCELLED: 'order.cancel',
+  ORDER_TRANSFERRED: 'order.transfer',
+  ORDER_MERGED: 'order.merge',
+  ORDER_SPLIT: 'order.split',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

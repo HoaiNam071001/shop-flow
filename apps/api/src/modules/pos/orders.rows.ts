@@ -28,6 +28,8 @@ export function toRecord(row: OrderRow): OrderRecord {
     total: row.total,
     version: row.version,
     lastBatch: row.lastBatch,
+    mergedIntoId: row.mergedIntoId,
+    splitFromId: row.splitFromId,
     createdAt: row.createdAt.toISOString(),
     items: row.items.map((item) => ({
       id: item.id,

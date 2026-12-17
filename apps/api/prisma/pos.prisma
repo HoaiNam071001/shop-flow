@@ -16,6 +16,7 @@ enum OrderStatus {
   paid
   cancelled
   refunded
+  merged
 
   @@map("order_status")
 }
@@ -83,6 +84,10 @@ model Order {
   lastBatch        Int          @default(0) @map("last_batch")
   clientId         String?      @map("client_id") @db.Uuid
   cancelReason     String?      @map("cancel_reason")
+  /// Set when the order was merged into another one (status `merged`).
+  mergedIntoId     String?      @map("merged_into_id") @db.Uuid
+  /// A bill split off another order, sitting at the same table (not the table's main order).
+  splitFromId      String?      @map("split_from_id") @db.Uuid
   createdById      String       @map("created_by_id") @db.Uuid
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -92,6 +97,10 @@ model Order {
   table        PosTable?    @relation(fields: [tableId], references: [id], onDelete: Restrict)
   createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   items        OrderItem[]
+  mergedInto   Order?       @relation("OrderMerges", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom   Order[]      @relation("OrderMerges")
+  splitFrom    Order?       @relation("OrderSplits", fields: [splitFromId], references: [id], onDelete: Restrict)
+  splits       Order[]      @relation("OrderSplits")
 
   @@unique([branchId, code], map: "uq_orders_branch_id_code")
   @@unique([branchId, clientId], map: "uq_orders_branch_id_client_id")
@@ -100,6 +109,8 @@ model Order {
   @@index([tableId], map: "idx_orders_table_id")
   @@index([organizationId], map: "idx_orders_organization_id")
   @@index([createdById], map: "idx_orders_created_by_id")
+  @@index([mergedIntoId], map: "idx_orders_merged_into_id")
+  @@index([splitFromId], map: "idx_orders_split_from_id")
   @@map("orders")
 }
 

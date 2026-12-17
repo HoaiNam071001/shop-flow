@@ -4,7 +4,7 @@ import { type PermissionKey } from '@shopflow/contracts';
 import { branchScopeFor, isBranchInScope, type AuthContext } from '@/modules/auth';
 
 import { notFound, staleVersion } from './order-errors';
-import { type OrderChange, type OrderRecord, OrderStore } from './orders.types';
+import { type OrderChange, type OrderRecord, type OrderWrite, OrderStore } from './orders.types';
 
 /** Branch-scoped access to orders: an order outside the caller's branches is "not found". */
 @Injectable()
@@ -45,6 +45,15 @@ export class OrderAccess {
     if (!saved) {
       const current = await this.store.find(auth.organizationId, order.id);
       throw staleVersion(current?.version ?? order.version);
+    }
+    return saved;
+  }
+
+  /** Writes several orders together; any of them changed in between → 409, nothing written. */
+  async commitAll(auth: AuthContext, writes: OrderWrite[]): Promise<OrderRecord[]> {
+    const saved = await this.store.applyAll(auth.organizationId, writes);
+    if (!saved) {
+      throw staleVersion();
     }
     return saved;
   }

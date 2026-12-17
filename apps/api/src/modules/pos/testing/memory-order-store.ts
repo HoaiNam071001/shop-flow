@@ -1,4 +1,4 @@
-import { isOrderOpen } from '@shopflow/contracts';
+import { isOrderOpen, type OrderItem } from '@shopflow/contracts';
 
 import { orderCode } from '@/modules/pos/order-code';
 import {
@@ -9,6 +9,8 @@ import {
   type OrderChange,
   type OrderPageRequest,
   type OrderRecord,
+  type OrderWrite,
+  type SplitBill,
 } from '@/modules/pos/orders.types';
 
 import { type PosWorld } from './pos-world';
@@ -96,6 +98,8 @@ export class MemoryOrderStore extends OrderStore {
       total: 0,
       version: 0,
       lastBatch: 0,
+      mergedIntoId: null,
+      splitFromId: null,
       createdAt: CREATED_AT,
       items: [],
     };
@@ -107,21 +111,118 @@ export class MemoryOrderStore extends OrderStore {
   }
 
   apply(organizationId: string, id: string, change: OrderChange): Promise<OrderRecord | null> {
+    return this.applyAll(organizationId, [{ id, change }]).then((saved) => saved?.[0] ?? null);
+  }
+
+  /** All or nothing, like the DB transaction: state is restored if any write fails. */
+  applyAll(organizationId: string, writes: OrderWrite[]): Promise<OrderRecord[] | null> {
+    const before = structuredClone(this.orders);
+    try {
+      const saved: OrderRecord[] = [];
+      for (const write of writes) {
+        const order = this.write(organizationId, write);
+        if (!order) {
+          return Promise.resolve(this.restore(before));
+        }
+        saved.push(order);
+      }
+      return Promise.resolve(structuredClone(saved));
+    } catch (error) {
+      this.restore(before);
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  async split(input: SplitBill): Promise<{ order: OrderRecord; split: OrderRecord } | null> {
+    const before = structuredClone(this.orders);
+    const order = this.write(input.organizationId, input.source);
+    if (!order) {
+      return this.restore(before);
+    }
+    const { createItems, adoptItems, ...fields } = input.bill;
+    const created = await this.create({
+      ...input,
+      channel: fields.channel,
+      tableId: null,
+      guestCount: null,
+      note: null,
+      clientId: null,
+    });
+    const split = this.orders.find((o) => o.id === created.id);
+    if (!split) {
+      throw new Error('Split vanished');
+    }
+    Object.assign(split, fields);
+    split.items = this.nextItems(split, {
+      createItems,
+      adoptItems,
+      updateItems: [],
+      deleteItemIds: [],
+    });
+    const source = this.orders.find((o) => o.id === order.id);
+    return structuredClone({ order: source ?? order, split });
+  }
+
+  splitsOf(organizationId: string, orderId: string): Promise<OrderRecord[]> {
+    const rows = this.orders.filter(
+      (o) =>
+        o.organizationId === organizationId && o.splitFromId === orderId && isOrderOpen(o.status),
+    );
+    return Promise.resolve(structuredClone(rows));
+  }
+
+  private write(organizationId: string, { id, change }: OrderWrite): OrderRecord | null {
     const order = this.orders.find((o) => o.id === id && o.organizationId === organizationId);
     if (order?.version !== change.expectedVersion) {
-      return Promise.resolve(null);
+      return null;
     }
     const { cancelReason: _cancelReason, ...fields } = change.order;
+    const moving = fields.tableId !== undefined && fields.tableId !== order.tableId;
+    if (moving && fields.tableId !== null && (fields.splitFromId ?? order.splitFromId) === null) {
+      const busy = this.orders.find(
+        (o) =>
+          o.id !== id &&
+          o.tableId === fields.tableId &&
+          o.splitFromId === null &&
+          isOrderOpen(o.status),
+      );
+      if (busy) {
+        throw new TableBusyError(busy.id);
+      }
+    }
     Object.assign(order, fields, { version: order.version + 1 });
-    order.items = order.items
+    order.items = this.nextItems(order, change);
+    return order;
+  }
+
+  /** The order's lines after the change; adopted lines leave their old order. */
+  private nextItems(
+    order: OrderRecord,
+    change: Omit<OrderChange, 'expectedVersion' | 'order'>,
+  ): OrderItem[] {
+    const items = order.items
       .filter((item) => !change.deleteItemIds.includes(item.id))
       .map((item) => {
         const patch = change.updateItems.find((p) => p.id === item.id);
         return patch ? { ...item, ...patch } : item;
       });
     for (const { sort: _sort, ...item } of change.createItems) {
-      order.items.push({ ...item, id: this.world.nextId() });
+      items.push({ ...item, id: this.world.nextId() });
     }
-    return Promise.resolve(structuredClone(order));
+    for (const adopted of change.adoptItems ?? []) {
+      const from = this.orders.find((o) => o.id === adopted.fromOrderId);
+      const item = from?.items.find((i) => i.id === adopted.id);
+      if (!from || !item) {
+        throw new Error('Adopted line not found');
+      }
+      from.items = from.items.filter((i) => i.id !== adopted.id);
+      items.push({ ...item, batch: adopted.batch });
+    }
+    return items;
+  }
+
+  private restore(before: OrderRecord[]): null {
+    this.orders.splice(0, this.orders.length, ...before);
+    return null;
   }
 }

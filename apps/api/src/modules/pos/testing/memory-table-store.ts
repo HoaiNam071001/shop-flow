@@ -13,6 +13,8 @@ import { TableStore } from '@/modules/pos/tables.types';
 import { type MemoryOrderStore } from './memory-order-store';
 import { type PosWorld } from './pos-world';
 
+type WorldRow = PosTable & { organizationId: string };
+
 export class MemoryTableStore extends TableStore {
   constructor(
     private readonly world: PosWorld,
@@ -51,6 +53,7 @@ export class MemoryTableStore extends TableStore {
       branchId,
       isActive: true,
       openOrderId: null,
+      openOrderIds: [],
     };
     this.world.tables.push(row);
     return Promise.resolve(this.view(row));
@@ -83,11 +86,14 @@ export class MemoryTableStore extends TableStore {
     }
   }
 
-  private view({
-    organizationId: _organizationId,
-    ...table
-  }: PosTable & { organizationId: string }): PosTable {
-    const open = this.orders.orders.find((o) => o.tableId === table.id && isOrderOpen(o.status));
-    return { ...table, openOrderId: open?.id ?? null };
+  private view({ organizationId: _organizationId, ...table }: WorldRow): PosTable {
+    const open = this.orders.orders
+      .filter((o) => o.tableId === table.id && isOrderOpen(o.status))
+      .sort((a, b) => Number(a.splitFromId !== null) - Number(b.splitFromId !== null));
+    return {
+      ...table,
+      openOrderId: open.find((o) => o.splitFromId === null)?.id ?? null,
+      openOrderIds: open.map((o) => o.id),
+    };
   }
 }

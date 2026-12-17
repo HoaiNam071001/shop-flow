@@ -17,8 +17,8 @@ const DUPLICATE_CODE = 'A table with this code already exists in the branch';
 const TABLE_INCLUDE = {
   orders: {
     where: { status: { in: [...OPEN_ORDER_STATUSES] } },
-    select: { id: true },
-    take: 1,
+    select: { id: true, splitFromId: true },
+    orderBy: [{ splitFromId: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }],
   },
 } satisfies Prisma.PosTableInclude;
 
@@ -33,7 +33,8 @@ function toTable(row: TableRow): PosTable {
     seats: row.seats,
     sort: row.sort,
     isActive: row.isActive,
-    openOrderId: row.orders[0]?.id ?? null,
+    openOrderId: row.orders.find((order) => order.splitFromId === null)?.id ?? null,
+    openOrderIds: row.orders.map((order) => order.id),
   };
 }
 

@@ -25,6 +25,15 @@ Kế hoạch: [02-features-roadmap.md](02-features-roadmap.md) tuần 3, [03-arc
 - Mỗi bàn chỉ có một đơn đang mở: index duy nhất một phần `uq_orders_open_table`. Mở bàn đang bận → 409 `CONFLICT`, `details.openOrderId` là đơn đang mở.
 - `clientId` (UUID do client sinh) làm tạo đơn idempotent: gửi lại cùng `clientId` trả đơn cũ.
 
+### Chuyển bàn, gộp đơn, tách bill
+
+- **Chuyển bàn** (`POST /orders/:id/transfer`): đơn tại chỗ sang một bàn trống cùng chi nhánh. Đơn chính mang theo các bill đã tách của nó. Bàn đích đang bận → 409 `CONFLICT` kèm `openOrderId`.
+- **Gộp đơn** (`POST /orders/:id/merge`): mọi dòng của đơn nguồn chuyển sang đơn đích, giữ nguyên id dòng. Số đợt gửi bếp của đơn nguồn được đánh lại sau các đợt của đơn đích. Đơn nguồn đóng với trạng thái `merged` và `merged_into_id`. Trạng thái đơn đích là trạng thái kém tiến độ hơn trong hai đơn (bỏ qua `draft`), để bếp không mất việc dở. Số khách được cộng dồn. Cần version của cả hai đơn.
+- **Tách bill** (`POST /orders/:id/split`): chuyển một số dòng, hoặc một phần số lượng của dòng, sang một bill mới cùng bàn để thanh toán riêng. Dòng chuyển trọn giữ id; dòng chuyển một phần được chép thành dòng mới và cả hai được tính lại tiền và thuế. Phải còn ít nhất một dòng ở đơn gốc. Bill mới có `split_from_id` trỏ về đơn chính của bàn, cùng trạng thái, cùng chế độ VAT đã chụp và cùng số đợt.
+- Một bàn có một **đơn chính** (`split_from_id` rỗng) và các bill tách. Index `uq_orders_open_table` chỉ áp lên đơn chính. `tables.openOrderIds` liệt kê mọi đơn đang mở của bàn (đơn chính trước).
+- Gộp đơn chính vào một bill tách của nó: bill đó thành đơn chính, các bill tách còn lại trỏ về nó. Trong transaction, đơn nguồn được đóng trước vì index được kiểm tra theo từng câu lệnh.
+- Ghi audit `order.transfer`, `order.merge`, `order.split`. Cả ba cần `order.edit`.
+
 ### Khóa lạc quan
 
 Mỗi lệnh sửa đơn gửi `version` client đang thấy. Lệch → 409 `ORDER_VERSION_CONFLICT`, `details.currentVersion`. Web tải lại đơn và báo "đơn vừa được người khác sửa". Ghi đơn và dòng món nằm trong một transaction có điều kiện `version`.
@@ -55,10 +64,10 @@ Quyền mới: `table.view`, `order.edit`, `order.send` (Phục vụ trở lên)
 
 - Test HTTP với store trong bộ nhớ: `apps/api/src/modules/pos/*.http.test.ts` (tính thuế gồm/không gồm VAT, giới hạn món thêm, version cũ, món đã gửi, đợt gửi, quyền hủy, trạng thái bếp, phạm vi chi nhánh/tổ chức, bàn bận, `clientId`).
 - Đã chạy tay trên PostgreSQL thật: tạo bàn, mở bàn, bàn bận 409, thêm món, gửi bếp, version cũ 409, 6 đơn tạo song song nhận số liên tiếp không trùng; và trên trình duyệt (1024×768) qua màn `#/pos`.
+- Gộp/tách/chuyển: `bills.http.test.ts`; chạy tay trên PostgreSQL thật (tách một phần dòng, chuyển bàn kèm bill tách, chuyển vào bàn bận 409, gộp hai bàn có đánh lại đợt, gộp đơn chính vào bill tách của nó) và trên trình duyệt (hộp tách bill, chuyển sang bill mới, hộp chuyển bàn chỉ hiện bàn trống).
 
 ## 4. Chưa làm
 
-- Gộp/tách bill, chuyển bàn (phần còn lại của tuần 3).
 - Giao diện phục vụ trên điện thoại.
 - Web chưa hiện nút hủy đơn đã gửi bếp: session web chỉ có vai trò, chưa có danh sách quyền theo chi nhánh để biết người dùng có `order.void`.
 - Màn quản lý bàn và cấu hình VAT chi nhánh trên web (API bàn đã có; đổi `prices_include_tax` chưa có API).

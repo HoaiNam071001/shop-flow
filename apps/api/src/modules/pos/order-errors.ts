@@ -13,8 +13,8 @@ export const invalid = (message: string, details?: unknown): AppError =>
   new AppError(ERROR_CODES.VALIDATION_FAILED, message, { status: HttpStatus.BAD_REQUEST, details });
 
 /** The client edited an order someone else changed since: it must reload, never overwrite. */
-export const staleVersion = (currentVersion: number): AppError =>
+export const staleVersion = (currentVersion?: number): AppError =>
   new AppError(ERROR_CODES.ORDER_VERSION_CONFLICT, 'The order was changed by someone else', {
     status: HttpStatus.CONFLICT,
-    details: { currentVersion },
+    details: currentVersion === undefined ? undefined : { currentVersion },
   });

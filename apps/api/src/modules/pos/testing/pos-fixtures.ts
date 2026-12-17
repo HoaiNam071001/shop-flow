@@ -19,6 +19,8 @@ import { PermissionsGuard } from '@/modules/auth/permissions.guard';
 import { SellableLookup } from '@/modules/catalog';
 import { OrderAccess } from '@/modules/pos/order-access';
 import { OrderActionsController } from '@/modules/pos/order-actions.controller';
+import { OrderBillsController } from '@/modules/pos/order-bills.controller';
+import { OrderBillsService } from '@/modules/pos/order-bills.service';
 import { OrderFlowService } from '@/modules/pos/order-flow.service';
 import { OrderItemsService } from '@/modules/pos/order-items.service';
 import { OrdersController } from '@/modules/pos/orders.controller';
@@ -99,7 +101,7 @@ export async function startPos(): Promise<{
   const orders = new MemoryOrderStore(world);
   const audit = vi.fn(() => Promise.resolve());
   const moduleRef = await Test.createTestingModule({
-    controllers: [TablesController, OrdersController, OrderActionsController],
+    controllers: [TablesController, OrdersController, OrderActionsController, OrderBillsController],
     providers: [
       { provide: OrderStore, useValue: orders },
       { provide: TableStore, useValue: new MemoryTableStore(world, orders) },
@@ -109,6 +111,7 @@ export async function startPos(): Promise<{
       OrdersService,
       OrderItemsService,
       OrderFlowService,
+      OrderBillsService,
       TablesService,
       { provide: APP_GUARD, useClass: HeaderAuthGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
