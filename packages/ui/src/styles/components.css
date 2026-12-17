@@ -2,6 +2,10 @@
 @import './choices.css';
 @import './layout.css';
 @import './modal.css';
+@import './navigation.css';
+@import './popovers.css';
+@import './feedback.css';
+@import './table.css';
 /* Compact style (after Ghosthand): neutral layers, one accent, low-opacity fills.
    Gradients appear in only three places: primary button, focused field border, selected item ring. */
 

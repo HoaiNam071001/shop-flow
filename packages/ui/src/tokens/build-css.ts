@@ -39,9 +39,18 @@ export function buildTokensCss(file: TokensFile): string {
     ([key, stack]) => `  --font-${key}: ${stack};`,
   );
   const scales = [
+    ...Object.entries(file.type.weights).map(([name, weight]) => `  --weight-${name}: ${weight};`),
+    ...file.type.groups.flatMap(({ family, styles }) =>
+      styles.map(
+        ({ name, fontSize, lineHeight, fontWeight }) =>
+          `  --type-${name}: ${String(fontWeight)} ${fontSize}/${lineHeight} var(--font-${family});`,
+      ),
+    ),
     ...plain(file.spacing.tokens),
     ...plain(file.radius.tokens),
     ...plain(file.size.tokens),
+    ...plain(file.motion.tokens),
+    ...plain(file.layer.tokens),
   ];
   return `${HEADER}\n${blocks.join('\n\n')}\n\n:root {\n${[...families, ...scales].join('\n')}\n}\n`;
 }
