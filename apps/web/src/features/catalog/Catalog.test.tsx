@@ -16,6 +16,7 @@ const input = {
   categoryId: null,
   attributes: {},
   taxRateBps: 825,
+  imageUrl: null,
   optionGroupIds: [],
   variants: [variant],
 };

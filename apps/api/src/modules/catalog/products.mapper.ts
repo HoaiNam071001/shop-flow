@@ -43,6 +43,7 @@ export function toProduct(row: ProductRow): Product {
     name: row.name,
     status: row.status,
     taxRateBps: row.taxRateBps,
+    imageUrl: row.imageUrl,
     attributes: row.attributes,
     optionGroupIds: row.optionLinks.map((link) => link.optionGroupId),
     variants: row.variants.map(toVariant),

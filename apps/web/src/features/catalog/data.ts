@@ -59,3 +59,6 @@ type EditorData = {
   definitions: z.infer<typeof productTypePageSchema>['items'];
   optionsList: z.infer<typeof optionGroupPageSchema>['items'];
 };
+
+/** Shipped with the web app under `public/demo/`. */
+export const EMPTY_PRODUCTS_ART = '/demo/empty/empty-product-list.svg';

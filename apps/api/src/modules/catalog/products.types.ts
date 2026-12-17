@@ -8,7 +8,12 @@ import {
   type VariantInput,
 } from '@shopflow/contracts';
 
-export type ProductFilter = Pick<ProductListQuery, 'categoryId' | 'status'>;
+import { type AttributeMatch } from './attribute-filter';
+
+export type ProductFilter = Pick<ProductListQuery, 'categoryId' | 'status' | 'productTypeId'> & {
+  /** Products whose `attributes` contain these pairs (jsonb `@>`, served by the GIN index). */
+  attributes?: AttributeMatch;
+};
 
 /**
  * Products and variants of one organization. A row of another organization is simply not found.

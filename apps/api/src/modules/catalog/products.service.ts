@@ -17,6 +17,7 @@ import {
 
 import { AppError } from '@/common/errors/app-error';
 
+import { attributeFilter, type AttributeMatch } from './attribute-filter';
 import { CATALOG_STORE, OPTION_GROUP_STORE, PRODUCT_STORE } from './catalog.constants';
 import { type CatalogStore } from './catalog.types';
 import { type OptionGroupStore } from './option-groups.types';
@@ -41,11 +42,20 @@ export class ProductsService {
   ) {}
 
   async list(organizationId: string, query: ProductListQuery): Promise<ProductList> {
-    const { cursor, limit, ...filter } = query;
+    const { cursor, limit, attributeKey, attributeValue, ...filter } = query;
+    const attributes =
+      attributeKey === undefined || attributeValue === undefined
+        ? undefined
+        : await this.attributeMatch(
+            organizationId,
+            filter.productTypeId,
+            attributeKey,
+            attributeValue,
+          );
     const rows = await this.products.list(
       organizationId,
       { after: cursor, take: limit + 1 },
-      filter,
+      { ...filter, attributes },
     );
     const items = rows.slice(0, limit);
     const last = items.at(-1);
@@ -140,6 +150,25 @@ export class ProductsService {
     if (id !== null && !(await this.products.categoryExists(organizationId, id))) {
       throw notFound('Category');
     }
+  }
+
+  private async attributeMatch(
+    organizationId: string,
+    productTypeId: string | undefined,
+    key: string,
+    raw: string,
+  ): Promise<AttributeMatch> {
+    const type = productTypeId
+      ? await this.catalog.findProductType(organizationId, productTypeId)
+      : null;
+    if (!type) {
+      throw notFound('Product type');
+    }
+    const result = attributeFilter(type.attributes, key, raw);
+    if ('problem' in result) {
+      throw invalid(result.problem, [{ path: 'attributeValue', message: result.problem }]);
+    }
+    return result.match;
   }
 
   private assertAttributes(type: ProductType | null, attributes: Record<string, unknown>): void {

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "dotenv -e ../../.env -- prisma migrate dev",
-    "db:seed": "nest build && dotenv -e ../../.env -- node dist/seed/run-seed.js"
+    "db:seed": "nest build && dotenv -e ../../.env -- node dist/seed/run-seed.js",
+    "db:seed:demo": "nest build && dotenv -e ../../.env -- node dist/seed/demo/run-demo-seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.14",

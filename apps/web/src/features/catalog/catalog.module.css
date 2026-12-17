@@ -41,3 +41,30 @@
   flex-wrap: wrap;
   align-items: center;
 }
+
+.thumb {
+  display: block;
+  width: var(--size-touch-lg);
+  height: var(--size-touch-lg);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+.emptyArt {
+  width: calc(var(--space-12) * 5);
+  max-width: 100%;
+  height: auto;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

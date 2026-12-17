@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import {
   type CreateProduct,
   type Product,
@@ -11,6 +12,7 @@ import {
 import { toInputJsonObject } from '@/common/json';
 import { PrismaService } from '@/prisma/prisma.service';
 
+import { type AttributeMatch } from './attribute-filter';
 import { PRODUCT_INCLUDE, toProduct, toVariant } from './products.mapper';
 import { type ProductFilter, type ProductStore } from './products.types';
 import { orConflict } from './unique-conflict';
@@ -26,15 +28,52 @@ export class ProductRepository implements ProductStore {
     page: { after?: string; take: number },
     filter: ProductFilter,
   ): Promise<Product[]> {
+    if (filter.attributes) {
+      return this.listByAttributes(organizationId, page, {
+        ...filter,
+        attributes: filter.attributes,
+      });
+    }
     const rows = await this.prisma.product.findMany({
       where: {
         organizationId,
         ...(page.after ? { id: { gt: page.after } } : {}),
         ...(filter.categoryId ? { categoryId: filter.categoryId } : {}),
         ...(filter.status ? { status: filter.status } : {}),
+        ...(filter.productTypeId ? { productTypeId: filter.productTypeId } : {}),
       },
       orderBy: { id: 'asc' },
       take: page.take,
+      include: PRODUCT_INCLUDE,
+    });
+    return rows.map(toProduct);
+  }
+
+  /**
+   * Prisma has no jsonb containment operator: the page of ids is selected with `@>` (served by
+   * `idx_products_attributes_gin`) and every other filter, then loaded with Prisma.
+   */
+  private async listByAttributes(
+    organizationId: string,
+    page: { after?: string; take: number },
+    filter: ProductFilter & { attributes: AttributeMatch },
+  ): Promise<Product[]> {
+    const optional = (value: string | undefined, column: Prisma.Sql, cast: Prisma.Sql) =>
+      value === undefined ? Prisma.empty : Prisma.sql`AND ${column} = ${value}::${cast}`;
+    const uuid = Prisma.sql`uuid`;
+    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM products
+      WHERE organization_id = ${organizationId}::uuid
+        AND attributes @> ${JSON.stringify(filter.attributes)}::jsonb
+        ${page.after === undefined ? Prisma.empty : Prisma.sql`AND id > ${page.after}::uuid`}
+        ${optional(filter.categoryId, Prisma.sql`category_id`, uuid)}
+        ${optional(filter.productTypeId, Prisma.sql`product_type_id`, uuid)}
+        ${optional(filter.status, Prisma.sql`status`, Prisma.sql`product_status`)}
+      ORDER BY id
+      LIMIT ${page.take}`;
+    const rows = await this.prisma.product.findMany({
+      where: { organizationId, id: { in: ids.map((row) => row.id) } },
+      orderBy: { id: 'asc' },
       include: PRODUCT_INCLUDE,
     });
     return rows.map(toProduct);
@@ -69,6 +108,7 @@ export class ProductRepository implements ProductStore {
           categoryId: input.categoryId,
           name: input.name,
           taxRateBps: input.taxRateBps,
+          imageUrl: input.imageUrl,
           attributes: toInputJsonObject(input.attributes),
           createdById,
           optionLinks: {

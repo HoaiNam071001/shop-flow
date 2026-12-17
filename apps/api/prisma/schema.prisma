@@ -276,6 +276,7 @@ model Product {
   name           String
   status         ProductStatus @default(draft)
   /// Basis points: 800 = 8%.
+  imageUrl       String?       @map("image_url")
   taxRateBps     Int           @default(0) @map("tax_rate_bps")
   attributes     Json          @default("{}")
   createdById    String?       @map("created_by_id") @db.Uuid
@@ -291,6 +292,8 @@ model Product {
   @@index([organizationId, status], map: "idx_products_organization_id_status")
   @@index([categoryId], map: "idx_products_category_id")
   @@index([productTypeId], map: "idx_products_product_type_id")
+  /// Attribute filters use `attributes @> {...}`; jsonb_path_ops is smaller and serves `@>` only.
+  @@index([attributes(ops: JsonbPathOps)], type: Gin, map: "idx_products_attributes_gin")
   @@map("products")
 }
 

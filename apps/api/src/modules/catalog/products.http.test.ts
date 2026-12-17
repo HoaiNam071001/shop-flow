@@ -382,6 +382,51 @@ describe('listing products', () => {
     expect(live.items).toEqual([]);
   });
 
+  it('when filtering by a filterable attribute then only matching products are listed', async () => {
+    const { server } = await startCatalog();
+    const { type } = await setup(server);
+    const gradeA = await createProduct(server, newProduct(type.id));
+    await createProduct(
+      server,
+      newProduct(type.id, { attributes: { grade: 'b' }, variants: [variant('CF-02')] }),
+    );
+
+    const page = productPageSchema.parse(
+      (
+        await request(server).get(
+          `/catalog/products?productTypeId=${type.id}&attributeKey=grade&attributeValue=a`,
+        )
+      ).body,
+    );
+
+    expect(page.items.map((product) => product.id)).toEqual([gradeA.id]);
+  });
+
+  it.each([
+    ['the attribute is not filterable', 'attributeKey=origin&attributeValue=VN'],
+    ['the value is not one of the enum options', 'attributeKey=grade&attributeValue=z'],
+  ])('when %s then the filter answers 400', async (_name, filter) => {
+    const { server } = await startCatalog();
+    const { type } = await setup(server);
+
+    const response = await request(server).get(
+      `/catalog/products?productTypeId=${type.id}&${filter}`,
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ error: { code: 'VALIDATION_FAILED' } });
+  });
+
+  it('when an attribute filter has no product type then it answers 400', async () => {
+    const { server } = await startCatalog();
+
+    const response = await request(server).get(
+      '/catalog/products?attributeKey=grade&attributeValue=a',
+    );
+
+    expect(response.status).toBe(400);
+  });
+
   it('when a cashier lists products then it is allowed', async () => {
     const { server } = await startCatalog();
 

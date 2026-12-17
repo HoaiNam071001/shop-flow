@@ -109,12 +109,24 @@ export const variantSchema = z.object({
 
 // ---- products ----
 
+export const IMAGE_URL_MAX_LENGTH = 2048;
+
+/**
+ * A product picture: an absolute https URL (object storage, CDN) or a path on the web app itself
+ * (`/demo/products/banh-mi.webp`). Uploading is not built yet; this only stores where it lives.
+ */
+export const imageUrlSchema = z
+  .string()
+  .max(IMAGE_URL_MAX_LENGTH)
+  .regex(/^(https:\/\/[^\s]+|\/[^/\s][^\s]*)$/, 'Use an https URL or a path starting with /');
+
 export const createProductSchema = z
   .object({
     productTypeId: idSchema,
     categoryId: idSchema.nullable().default(null),
     name: nameSchema,
     taxRateBps: z.number().int().min(0).max(TAX_RATE_BPS_MAX).default(0),
+    imageUrl: imageUrlSchema.nullable().default(null),
     /** Checked against the product type's attribute definitions. */
     attributes: z.record(z.string(), z.unknown()).default({}),
     optionGroupIds: z.array(idSchema).max(OPTION_GROUPS_PER_PRODUCT_MAX).default([]),
@@ -127,6 +139,7 @@ export const updateProductSchema = z
     name: nameSchema,
     categoryId: idSchema.nullable(),
     taxRateBps: z.number().int().min(0).max(TAX_RATE_BPS_MAX),
+    imageUrl: imageUrlSchema.nullable(),
     attributes: z.record(z.string(), z.unknown()),
     status: z.enum(PRODUCT_STATUSES),
   })
@@ -140,15 +153,42 @@ export const productSchema = z.object({
   name: z.string(),
   status: z.enum(PRODUCT_STATUSES),
   taxRateBps: z.number().int(),
+  imageUrl: z.string().nullable(),
   attributes: z.record(z.string(), z.unknown()),
   optionGroupIds: z.array(idSchema),
   variants: z.array(variantSchema),
 });
 
-export const productListQuerySchema = cursorQuerySchema.extend({
-  categoryId: idSchema.optional(),
-  status: z.enum(PRODUCT_STATUSES).optional(),
-});
+export const ATTRIBUTE_FILTER_VALUE_MAX = 200;
+
+/**
+ * `attributeKey` + `attributeValue` filter on one attribute of one product type, so the value can
+ * be read with that attribute's data type (`"true"` as a boolean, `"12"` as a number).
+ */
+export const productListQuerySchema = cursorQuerySchema
+  .extend({
+    categoryId: idSchema.optional(),
+    status: z.enum(PRODUCT_STATUSES).optional(),
+    productTypeId: idSchema.optional(),
+    attributeKey: z.string().min(1).max(ATTRIBUTE_FILTER_VALUE_MAX).optional(),
+    attributeValue: z.string().min(1).max(ATTRIBUTE_FILTER_VALUE_MAX).optional(),
+  })
+  .superRefine((query, ctx) => {
+    if ((query.attributeKey === undefined) !== (query.attributeValue === undefined)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['attributeValue'],
+        message: 'attributeKey and attributeValue go together',
+      });
+    }
+    if (query.attributeKey !== undefined && query.productTypeId === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['productTypeId'],
+        message: 'An attribute filter needs productTypeId',
+      });
+    }
+  });
 
 export const productPageSchema = pageSchema(productSchema);
 export const optionGroupPageSchema = pageSchema(optionGroupSchema);

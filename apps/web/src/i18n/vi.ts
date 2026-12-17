@@ -32,6 +32,7 @@ export const vi = {
   unlimited: 'Không giới hạn',
   editEntry: 'Chỉnh sửa',
   'catalog.emptyPrice': 'Chưa có giá',
+  'catalog.image': 'Ảnh',
   groups: 'Nhóm tùy chọn',
   home: 'Trang chủ',
   products: 'Sản phẩm',

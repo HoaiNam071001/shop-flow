@@ -54,6 +54,14 @@ export class MemoryProductStore implements ProductStore {
         .filter((product) => page.after === undefined || product.id > page.after)
         .filter((product) => !filter.categoryId || product.categoryId === filter.categoryId)
         .filter((product) => !filter.status || product.status === filter.status)
+        .filter(
+          (product) => !filter.productTypeId || product.productTypeId === filter.productTypeId,
+        )
+        .filter((product) =>
+          Object.entries(filter.attributes ?? {}).every(
+            ([key, value]) => product.attributes[key] === value,
+          ),
+        )
         .sort((a, b) => a.id.localeCompare(b.id))
         .slice(0, page.take)
         .map(withoutOwner),
@@ -87,6 +95,7 @@ export class MemoryProductStore implements ProductStore {
       name: input.name,
       status: 'draft',
       taxRateBps: input.taxRateBps,
+      imageUrl: input.imageUrl,
       attributes: input.attributes,
       optionGroupIds: input.optionGroupIds,
       variants: input.variants.map((variant, sort) => ({

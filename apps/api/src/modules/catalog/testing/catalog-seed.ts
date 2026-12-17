@@ -12,7 +12,7 @@ const post = async (server: Server, path: string, body: object, org?: string) =>
   return response;
 };
 
-/** Creates a product type with an enum attribute `grade` (required) and a free `origin` text. */
+/** Creates a product type with a filterable enum attribute `grade` (required) and a free `origin` text. */
 export async function createCoffeeType(server: Server, org?: string): Promise<Created> {
   const response = await post(
     server,
@@ -30,6 +30,7 @@ export async function createCoffeeType(server: Server, org?: string): Promise<Cr
             { value: 'b', label: 'B' },
           ],
           required: true,
+          filterable: true,
         },
         { key: 'origin', label: 'Xuất xứ', dataType: 'string' },
       ],
