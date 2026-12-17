@@ -122,10 +122,16 @@ describe('categories', () => {
 
     const response = await request(server)
       .patch(`/catalog/categories/${child}`)
-      .send({ name: 'Renamed', parentId: null, sort: 3 });
+      .send({ name: 'Renamed', isActive: false, parentId: null, sort: 3 });
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ id: child, name: 'Renamed', parentId: null, sort: 3 });
+    expect(response.body).toMatchObject({
+      id: child,
+      name: 'Renamed',
+      isActive: false,
+      parentId: null,
+      sort: 3,
+    });
   });
 
   it('when the category belongs to another organization then updating it answers 404', async () => {

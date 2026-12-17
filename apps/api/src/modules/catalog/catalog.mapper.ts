@@ -45,6 +45,7 @@ export function toCategory(row: Prisma.CategoryGetPayload<object>): Category {
   return categorySchema.parse({
     id: row.id,
     parentId: row.parentId,
+    isActive: row.isActive,
     name: row.name,
     sort: row.sort,
   });

@@ -34,11 +34,13 @@ export function ProductDetails({
         {t('category')}
         <select {...register('categoryId', { setValueAs: (v: unknown) => (v === '' ? null : v) })}>
           <option value="">{t('none')}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          {categories
+            .filter((c) => c.isActive || c.id === product?.categoryId)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
         </select>
       </label>
       <label>

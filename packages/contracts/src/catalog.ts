@@ -122,11 +122,17 @@ export const createCategorySchema = z
   .strict();
 
 export const updateCategorySchema = z
-  .object({ name: nameSchema, parentId: idSchema.nullable(), sort: z.number().int() })
+  .object({
+    isActive: z.boolean(),
+    name: nameSchema,
+    parentId: idSchema.nullable(),
+    sort: z.number().int(),
+  })
   .partial()
   .strict();
 
 export const categorySchema = z.object({
+  isActive: z.boolean().default(true),
   id: idSchema,
   parentId: idSchema.nullable(),
   name: z.string(),

@@ -136,7 +136,7 @@ export class MemoryCatalogStore implements CatalogStore {
     organizationId: string,
     input: { name: string; parentId: string | null; sort: number },
   ): Promise<Category> {
-    const category = { id: this.nextId(), ...input };
+    const category = { id: this.nextId(), isActive: true, ...input };
     this.categories.push({ ...category, organizationId });
     return Promise.resolve(category);
   }

@@ -8,19 +8,19 @@ import { useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { getJson } from '@/lib/api-client';
-export type Access = { token: string; userId: string; manage: boolean };
+export type Access = { token: string; userId: string; manage: boolean; branchIds?: string[] };
 export const products = '/catalog/products';
 export const productPath = (id: string): string => `${products}/${id}`;
 export const variantsPath = (id: string): string => `${productPath(id)}/variants`;
-const categories = '/catalog/categories';
+export const categories = '/catalog/categories';
 const types = '/catalog/product-types';
-const groups = '/catalog/option-groups';
+export const groups = '/catalog/option-groups';
 type Request = { token: string; signal: AbortSignal };
-async function all<T>(
+export async function all<T>(
   path: string,
   schema: z.ZodType<{ items: T[]; nextCursor: string | null }, z.ZodTypeDef, unknown>,
   options: Request,
-) {
+): Promise<T[]> {
   const result: T[] = [];
   let url = path;
   while (url) {

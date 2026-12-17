@@ -248,6 +248,7 @@ model AttributeDefinition {
 
 /// Category tree for the whole chain. Adjacency list: the tree is small and is read whole.
 model Category {
+  isActive       Boolean  @default(true) @map("is_active")
   id             String   @id @default(uuid(7)) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   parentId       String?  @map("parent_id") @db.Uuid
