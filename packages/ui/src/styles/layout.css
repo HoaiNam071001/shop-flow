@@ -1,0 +1,49 @@
+.sf-card {
+  background: var(--bg-content);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.sf-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.sf-card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sf-card-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.sf-card-body {
+  padding: var(--space-4);
+}
+.sf-divider {
+  border: 0;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 0;
+}
+.sf-card-heading {
+  flex: 1;
+  min-width: 0;
+}
+.sf-icon {
+  flex: none;
+}
+.sf-iconbtn.sf-iconbtn-sm {
+  width: calc(var(--space-6) + var(--space-1) / 2);
+  height: calc(var(--space-6) + var(--space-1) / 2);
+}
+.sf-iconbtn.sf-iconbtn-lg {
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
+.sf-iconbtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

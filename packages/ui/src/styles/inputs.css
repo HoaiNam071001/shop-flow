@@ -1,0 +1,141 @@
+.sf-control.sf-textarea {
+  height: auto;
+  padding: var(--space-2) calc(var(--space-5) / 2);
+  align-items: stretch;
+}
+.sf-textarea textarea {
+  resize: vertical;
+  min-height: 64px;
+  line-height: 20px;
+}
+.sf-control.sf-select {
+  position: relative;
+  padding-right: calc(var(--space-6) + var(--space-1));
+}
+.sf-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.sf-select .sf-chev {
+  position: absolute;
+  right: var(--space-2);
+  pointer-events: none;
+  color: var(--text-secondary);
+}
+.sf-control.sf-search {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+.sf-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+}
+.sf-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  position: relative;
+  color: var(--text);
+}
+.sf-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.sf-box {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-field);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-accent);
+}
+.sf-box .sf-icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.6;
+  opacity: 0;
+}
+.sf-check input:checked + .sf-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.sf-check input:checked + .sf-box .sf-icon {
+  opacity: 1;
+}
+.sf-check input:disabled + .sf-box,
+.sf-check input:disabled ~ span {
+  opacity: 0.45;
+}
+.sf-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  position: relative;
+  color: var(--text);
+}
+.sf-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.sf-track {
+  width: 34px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--bg-pressed);
+  position: relative;
+  transition: background 0.15s;
+  flex: none;
+}
+.sf-track::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-1) / 2);
+  left: calc(var(--space-1) / 2);
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background: var(--on-accent);
+  box-shadow: var(--shadow-raise);
+  transition: transform 0.15s;
+}
+.sf-switch input:checked + .sf-track {
+  background: var(--accent);
+}
+.sf-switch input:checked + .sf-track::after {
+  transform: translateX(14px);
+}
+.sf-check input:focus-visible + .sf-box,
+.sf-switch input:focus-visible + .sf-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.sf-switch input:disabled ~ span,
+.sf-control:has(:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sf-textarea textarea {
+  height: auto;
+}
