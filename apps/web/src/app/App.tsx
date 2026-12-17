@@ -10,13 +10,12 @@ import styles from './App.module.css';
 export function App(): ReactNode {
   return (
     <div className={styles.shell}>
-      <header className={styles.toolbar}>
+      <header className={styles.titlebar}>
         <span className={styles.logo} aria-hidden="true">
           S
         </span>
         <span className={styles.name}>{t('app.name')}</span>
         <span className={styles.spacer} />
-        <HealthBadge />
         <ThemeToggle />
       </header>
       <main className={styles.main}>
@@ -29,14 +28,16 @@ export function App(): ReactNode {
             <Button variant="primary" size="lg">
               {t('demo.primary')}
             </Button>
-            <Button variant="warning" size="lg">
-              {t('demo.kitchen')}
-            </Button>
+            <Button size="lg">{t('demo.kitchen')}</Button>
             <Button size="lg">{t('demo.secondary')}</Button>
             <Badge tone="warning">{t('demo.badge')}</Badge>
           </div>
         </section>
       </main>
+      <footer className={styles.statusbar}>
+        <span>{t('health.label')}</span>
+        <HealthBadge />
+      </footer>
     </div>
   );
 }

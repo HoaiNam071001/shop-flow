@@ -17,7 +17,7 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 | 10  | [App cho chủ](10-owner-app.md)                               | App mobile native: chức năng, backend cần thêm, kỹ thuật, bảo mật               |
 | 11  | [Chi tiết chức năng theo role](11-role-features-detail.md)   | Từng role làm được gì, quy tắc, permission, luồng duyệt, quyết định phạm vi MVP |
 | 12  | [Danh sách màn hình](12-screens.md)                          | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe                    |
-| 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn, vuông vắn kiểu macOS, design tokens, kế hoạch thiết kế          |
+| 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn theo ghosthand, design tokens sáng/tối, kế hoạch thiết kế        |
 |     | [ADR](adr/README.md)                                         | Các quyết định kiến trúc                                                        |
 
 ## Trạng thái

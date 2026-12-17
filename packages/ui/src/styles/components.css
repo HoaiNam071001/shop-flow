@@ -1,5 +1,10 @@
+/* Compact style (after Ghosthand): neutral layers, one accent, low-opacity fills.
+   Gradients appear in only three places: primary button, focused field border, selected item ring. */
+
+/* Button */
 .sf-btn {
   font: inherit;
+  font-size: 13px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -13,29 +18,33 @@
   color: var(--text);
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    background 0.12s,
-    border-color 0.12s;
 }
 .sf-btn:hover {
   border-color: var(--border-strong);
-  background: var(--bg-subtle);
 }
 .sf-btn:active {
-  background: var(--bg-pressed);
+  background: var(--bg-hover);
 }
 .sf-btn[disabled] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .sf-btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
   color: var(--on-accent);
+  font-weight: 600;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 82%, transparent),
+    var(--accent)
+  );
+  border-color: color-mix(in srgb, var(--accent) 90%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 4px 12px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .sf-btn-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 .sf-btn-tinted {
   background: var(--accent-subtle);
@@ -43,34 +52,33 @@
   color: var(--accent-subtle-text);
 }
 .sf-btn-tinted:hover {
-  background: var(--accent-subtle);
-  border-color: var(--accent);
-}
-.sf-btn-danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--on-accent);
-}
-.sf-btn-danger:hover {
-  background: var(--danger-hover);
-  border-color: var(--danger-hover);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .sf-btn-warning {
   background: var(--warning-subtle);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--warning) 32%, transparent);
   color: var(--warning-text);
 }
 .sf-btn-warning:hover {
   border-color: var(--warning);
-  background: var(--warning-subtle);
+}
+.sf-btn-danger {
+  background: var(--danger-subtle);
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
+  color: var(--danger-text);
+}
+.sf-btn-danger:hover {
+  border-color: var(--danger);
 }
 .sf-btn-ghost {
   background: transparent;
   border-color: transparent;
+  color: var(--text-secondary);
 }
 .sf-btn-ghost:hover {
   background: var(--bg-hover);
   border-color: transparent;
+  color: var(--text);
 }
 .sf-btn-sm {
   height: var(--size-control-sm);
@@ -105,6 +113,8 @@
     animation-duration: 2s;
   }
 }
+
+/* Icon button */
 .sf-iconbtn {
   font: inherit;
   display: inline-flex;
@@ -112,15 +122,15 @@
   justify-content: center;
   width: var(--size-control-md);
   height: var(--size-control-md);
+  padding: 0;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-content);
-  color: var(--text);
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 0;
 }
 .sf-iconbtn:hover {
-  background: var(--bg-subtle);
+  color: var(--text);
   border-color: var(--border-strong);
 }
 .sf-iconbtn-ghost {
@@ -131,14 +141,8 @@
   background: var(--bg-hover);
   border-color: transparent;
 }
-.sf-iconbtn-sm {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-}
-.sf-iconbtn-lg {
-  width: var(--size-touch);
-  height: var(--size-touch);
-}
+
+/* Field */
 .sf-field {
   display: flex;
   flex-direction: column;
@@ -146,9 +150,9 @@
   min-width: 0;
 }
 .sf-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 .sf-hint {
   font-size: 12px;
@@ -164,36 +168,39 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: var(--size-control-md);
+  height: var(--size-control-lg);
   padding: 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-content);
+  background: var(--bg-field);
   color: var(--text-secondary);
 }
+.sf-control:hover {
+  border-color: var(--border-strong);
+}
 .sf-control:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-subtle);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bg-field), var(--bg-field)) padding-box,
+    linear-gradient(90deg, var(--focus), color-mix(in srgb, var(--focus) 20%, transparent))
+      border-box;
 }
 .sf-control.is-invalid {
   border-color: var(--danger);
 }
-.sf-control.is-invalid:focus-within {
-  box-shadow: 0 0 0 3px var(--danger-subtle);
-}
 .sf-control-lg {
-  height: var(--size-control-lg);
+  height: var(--size-touch);
 }
 .sf-input {
   flex: 1;
   min-width: 0;
+  height: 100%;
+  padding: 0;
   border: 0;
   outline: none;
   background: transparent;
   font: inherit;
   color: var(--text);
-  padding: 0;
-  height: 100%;
 }
 .sf-input::placeholder {
   color: var(--text-tertiary);
@@ -202,60 +209,90 @@
   outline: none;
 }
 .sf-affix {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
+
+/* Modal */
 .sf-overlay {
   position: fixed;
   inset: 0;
-  background: var(--overlay);
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  z-index: 50;
+  background: var(--overlay);
 }
 .sf-modal {
   width: 100%;
   max-width: 440px;
-  background: var(--bg-content);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
+  max-height: calc(100% - 32px);
   display: flex;
   flex-direction: column;
-  max-height: calc(100% - 32px);
+  background: var(--bg-content);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
   outline: none;
-}
-.sf-modal-lg {
-  max-width: 640px;
 }
 .sf-modal-head {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-5) var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+.sf-modal-heading {
+  flex: 1;
+  min-width: 0;
 }
 .sf-modal-title {
   margin: 0;
-  font-size: 17px;
-  line-height: 24px;
+  font-size: 16px;
+  line-height: 22px;
   font-weight: 600;
-  flex: 1;
 }
 .sf-modal-desc {
   margin: 2px 0 0;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .sf-modal-body {
-  padding: var(--space-2) var(--space-5) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   overflow: auto;
 }
 .sf-modal-foot {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg-chrome);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* Badge: low-opacity fill, never a new colour */
+.sf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sf-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+.sf-tone-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 .sf-tone-info {
   background: var(--accent-subtle);
@@ -272,34 +309,4 @@
 .sf-tone-danger {
   background: var(--danger-subtle);
   color: var(--danger-text);
-}
-.sf-tone-neutral {
-  background: var(--bg-subtle);
-  color: var(--text);
-}
-.sf-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--radius-xs);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sf-badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.sf-badge-lg {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 12px;
-}
-.sf-modal-heading {
-  flex: 1;
-  min-width: 0;
 }
