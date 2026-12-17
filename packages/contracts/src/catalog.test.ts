@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   attributeDefinitionInputSchema,
+  PRODUCT_STATUS_TRANSITIONS,
   buildAttributesSchema,
+  createOptionGroupSchema,
+  createProductSchema,
   createCategorySchema,
   createProductTypeSchema,
+  variantInputSchema,
   type AttributeRule,
 } from './index';
 
@@ -131,5 +135,60 @@ describe('createCategorySchema', () => {
   it('when the parent is not a uuid then it is refused', () => {
     expect(createCategorySchema.safeParse({ name: 'x', parentId: 'nope' }).success).toBe(false);
     expect(createCategorySchema.safeParse({ name: 'x', parentId: ID }).success).toBe(true);
+  });
+});
+
+describe('product contracts', () => {
+  const variant = { sku: 'CF-01', basePrice: 25000 };
+
+  it('when a product has no variants then it is refused', () => {
+    const input = { productTypeId: ID, name: 'Cà phê', variants: [] };
+    expect(createProductSchema.safeParse(input).success).toBe(false);
+  });
+
+  it('when a product is created then optional parts default to empty', () => {
+    const parsed = createProductSchema.parse({
+      productTypeId: ID,
+      name: 'Cà phê',
+      variants: [variant],
+    });
+    expect(parsed).toMatchObject({
+      categoryId: null,
+      taxRateBps: 0,
+      attributes: {},
+      optionGroupIds: [],
+    });
+    expect(parsed.variants[0]).toMatchObject({ barcode: null, optionValues: {} });
+  });
+
+  it.each([-1, 1.5, Number.NaN])(
+    'when the price is %s then the variant is refused',
+    (basePrice) => {
+      expect(variantInputSchema.safeParse({ ...variant, basePrice }).success).toBe(false);
+    },
+  );
+
+  it('when the sku has spaces then it is refused', () => {
+    expect(variantInputSchema.safeParse({ ...variant, sku: 'CF 01' }).success).toBe(false);
+  });
+
+  it('when the tax is above 100% then the product is refused', () => {
+    const input = { productTypeId: ID, name: 'x', taxRateBps: 10001, variants: [variant] };
+    expect(createProductSchema.safeParse(input).success).toBe(false);
+  });
+
+  it('when an option group repeats a value key then it is refused', () => {
+    const values = [
+      { key: 's', label: 'S' },
+      { key: 's', label: 'Small' },
+    ];
+    expect(createOptionGroupSchema.safeParse({ key: 'size', name: 'Cỡ', values }).success).toBe(
+      false,
+    );
+  });
+
+  it('when a product is moved back to draft then the transition table forbids it', () => {
+    expect(PRODUCT_STATUS_TRANSITIONS.active).not.toContain('draft');
+    expect(PRODUCT_STATUS_TRANSITIONS.draft).toContain('active');
   });
 });
