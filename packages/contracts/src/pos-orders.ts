@@ -56,8 +56,18 @@ export function isOrderOpen(status: OrderStatus): boolean {
   return OPEN_ORDER_STATUSES.some((open) => open === status);
 }
 
-/** `pending`: not sent to the kitchen yet, editable. `sent`: part of a send batch. */
-export const ORDER_ITEM_STATUSES = ['pending', 'sent', 'voided'] as const;
+/**
+ * `pending`: not sent yet, editable. `sent`: queued at its kitchen station. `preparing`, `ready`:
+ * set by the kitchen. `served`: brought to the guest. Kitchen moves: `KITCHEN_ITEM_TRANSITIONS`.
+ */
+export const ORDER_ITEM_STATUSES = [
+  'pending',
+  'sent',
+  'preparing',
+  'ready',
+  'served',
+  'voided',
+] as const;
 export type OrderItemStatus = (typeof ORDER_ITEM_STATUSES)[number];
 
 const id = z.string().uuid();
@@ -148,6 +158,10 @@ export const orderItemSchema = z.object({
   taxAmount: moneySchema,
   note: z.string().nullable(),
   status: z.enum(ORDER_ITEM_STATUSES),
+  /** Kitchen station chosen when the line was sent; null while pending or when nothing routes. */
+  stationId: id.nullable(),
+  sentAt: z.string().datetime().nullable(),
+  readyAt: z.string().datetime().nullable(),
   /** Send batch number (1, 2...) once sent to the kitchen; null while pending. */
   batch: z.number().int().nullable(),
 });
