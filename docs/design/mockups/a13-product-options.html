@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A13 Tuỳ chọn sản phẩm · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="chrome">
+      <span class="logo">S</span><b>ShopFlow</b><span class="muted">Danh mục / A13</span
+      ><span class="spacer"></span><button id="theme" aria-label="Đổi sáng tối">◐</button>
+    </header>
+    <main class="workspace">
+      <aside>
+        <h3>Sản phẩm</h3>
+        <input id="search" type="search" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" />
+        <nav></nav>
+        <button id="reset">Khôi phục dữ liệu mẫu</button>
+      </aside>
+      <article>
+        <div class="line">
+          <h2 id="name"></h2>
+          <small role="status" id="saved"></small><button id="json">Xem JSON</button
+          ><button id="save" class="primary">Lưu</button>
+        </div>
+        <a href="a13-controls-gallery.html">Xem toàn bộ kiểu hiển thị ↗</a>
+        <p class="banner" id="inherit"></p>
+        <div class="line">
+          <b>Thứ tự hiển thị</b
+          ><select id="add" aria-label="Thêm nhóm"></select>
+        </div>
+        <div id="groups"></div>
+        <section id="editor"></section>
+      </article>
+      <section class="preview">
+        <div class="line"><b id="previewTitle">Xem trước · P04</b><output id="scale"></output>
+          <button id="expand" aria-label="Phóng to xem trước" aria-haspopup="dialog"><span aria-hidden="true">⛶</span> Phóng to</button>
+          <button id="closePreview">Đóng</button>
+        </div>
+        <button id="deviceToggle" aria-expanded="false" aria-controls="deviceTools">Thiết bị</button>
+        <div id="deviceTools">
+        <div class="line" id="devices"></div>
+        <div class="line">
+          <input id="range" type="range" min="320" max="1280" step="10" aria-label="Độ rộng thiết bị"/>
+          <input id="pixels" type="number" min="320" max="1280" step="10" aria-label="Độ rộng px"/>
+          <button id="rotate">↻ Xoay</button>
+          <label><input type="checkbox" id="fit" checked/> Vừa khung</label>
+        </div>
+        </div>
+        <div id="pane"><div id="device">
+          <div id="viewport"><iframe id="preview" title="Xem trước P04"></iframe></div>
+          <button id="edge" aria-label="Kéo để đổi độ rộng">⋮</button>
+        </div></div>
+        <a target="_blank" rel="noopener" id="draftTab">Mở tab mới</a>
+        <a target="_blank" id="open">Mở P04 với sản phẩm này ↗</a
+        ><small class="muted">P04 dùng bản đã lưu.</small>
+      </section>
+    </main>
+    <dialog id="largePreview" aria-labelledby="previewTitle">
+      <aside><b>Sửa nhanh</b><div id="quickGroups"></div></aside>
+    </dialog>
+      <template id="layoutHelp"><p class="banner">formLayout sắp xếp nhóm và trường theo ref. span là số cột trên 12 từ 600 px,
+        spanSm dành cho điện thoại (mặc định 12). newRow bắt đầu hàng mới.
+        layout của nhóm phản ánh cùng kích thước. config.columns là số cột lựa chọn bên trong.
+        Tổng tiền luôn ở chân hộp thoại.</p>
+    </template>
+    <script src="color-picker.js"></script>
+    <script src="controls.js"></script>
+    <script src="options.js"></script>
+    <script src="json-view.js"></script>
+    <script src="a13.js"></script>
+  </body>
+</html>

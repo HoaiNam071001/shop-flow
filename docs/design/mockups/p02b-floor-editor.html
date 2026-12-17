@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thiết kế sơ đồ bàn · ShopFlow</title>
+<link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/base.css">
+<link rel="stylesheet" href="mockup.css">
+<link rel="stylesheet" href="floor.css">
+</head>
+<body class="shell">
+<header class="strip">
+<h1>Thiết kế sơ đồ bàn</h1><span class="spacer"></span>
+<span id="notice" role="status"></span>
+<button id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+<button id="save" class="btn primary">Lưu sơ đồ</button>
+</header>
+<nav id="zones" aria-label="Khu vực"></nav>
+<div class="strip tools" id="tools">
+<button id="add">+ Khu vực</button><button id="rename">Đổi tên</button>
+<button id="size"></button><span class="spacer"></span>
+<button id="undo">↶ Hoàn tác</button><button id="redo">↷ Làm lại</button>
+</div>
+<nav id="modes" aria-label="Công cụ"></nav>
+<div class="strip tools"><span class="muted" id="tip"></span>
+<button id="resume" class="btn secondary" hidden>Chi tiết bàn</button></div>
+<div id="feedback" role="alert"></div>
+<div class="workspace">
+<main id="board" class="viewport"></main>
+<aside id="properties" class="panel" hidden>
+<form id="form" class="stack">
+<h2 id="heading"></h2>
+<label>Mã bàn<input id="code" required maxlength="12" autocomplete="off"></label>
+<label>Số chỗ<input id="seats" type="number" min="1" required></label>
+<label>Khu vực<select id="zone"></select></label>
+<span id="count" class="muted"></span>
+<div id="error" role="alert"></div>
+<div class="strip"><button type="button" id="extend">+ Thêm ô</button>
+<button type="button" id="rotate">↻ Xoay 90°</button></div>
+<div class="strip"><button class="btn primary">Áp dụng</button>
+<button type="button" id="cancel">Hủy</button></div>
+<button type="button" class="danger" id="remove">Xóa bàn</button>
+</form>
+</aside>
+</div>
+<dialog id="settings"><form id="settingsForm" class="stack">
+<h2 id="section"></h2>
+<label id="naming">Tên khu vực <input id="name" maxlength="32" required></label>
+<div id="dimensions" class="stack">
+<label>Số cột <input id="width" type="number" required min="1" max="60"></label>
+<label>Số hàng <input id="height" type="number" required min="1" max="60"></label>
+</div>
+<span class="danger" id="warning" role="alert"></span>
+<div class="strip"><button class="btn primary">Áp dụng</button><button id="close" type="button">Hủy</button></div>
+</form></dialog>
+<script src="floor.js"></script>
+<script>
+const {$,node,paint,shape,bounds,rect,tabs,decor}=Floor;
+const modes=['Chọn / Di chuyển','Vẽ bàn','Tẩy',...Object.values(decor),'Kéo khung'];
+const hints=['Chọn bàn để sửa hoặc kéo đến vị trí mới. Tự căn theo ô.',
+  'Kéo để vẽ. Giữ Shift hoặc chọn Thêm ô để nối vào bàn đang chọn.',
+  'Kéo qua các ô cần xóa.','Kéo để đặt tường.','Kéo để đặt cửa.','Kéo để đặt quầy.','Vuốt để xem phần còn lại.'];
+const historyList=[structuredClone(Floor.floors)];
+let cursor=0,saved=JSON.stringify(historyList[0]),zone=0,mode=0,selected=null,draft=null,drag,grid;
+const all=()=>historyList[cursor];
+const floor=()=>all()[zone];
+const board=$('board');
+const message=text=>$('feedback').textContent=text;
+const same=(a,b)=>String(a)===String(b);
+function conflict(f,cells,ignore) {
+  const used=new Set(f.items.filter(t=>t!==ignore).flatMap(t=>t.cells.map(String)));
+  if(cells.some(([x,y])=>x<0||y<0||x>=f.w||y>=f.h)) { return 'Vượt giới hạn lưới.'; }
+  return cells.some(c=>used.has(String(c)))?'Ô đã có bàn hoặc vật dụng.':'';
+}
+function commit(next,target=zone) {
+  historyList.splice(cursor+1,Infinity,next);
+  cursor++;
+  zone=target;
+  reset();
+}
+function reset() {
+  zone=Math.min(zone,all().length-1);
+  selected=null;
+  draft=null;
+  $('properties').hidden=true;
+  message('');
+  render();
+}
+function render() {
+  tabs('zones',all().map(f=>f.name),zone,i=>{zone=i;reset();});
+  tabs('modes',modes,mode,i=>{
+    mode=i;
+    if(i===1 && (draft||selected)) { extend(); return; }
+    reset();
+  });
+  const status=JSON.stringify(all())===saved?'Đã lưu':'● Chưa lưu';
+  $('notice').textContent=draft?'Đang chỉnh bàn':status;
+  $('undo').disabled=cursor===0;
+  $('redo').disabled=cursor===historyList.length-1;
+  $('size').textContent='Lưới '+floor().w+' × '+floor().h;
+  $('tip').textContent=hints[mode];
+  $('resume').hidden=!draft||!$('properties').hidden;
+  board.classList.toggle('pan',mode===6);
+  grid=paint(board,floor(),{edit:true,selected,choose:t=>edit(t,t.cells)});
+  if(draft && draft!==selected?.cells) { ghost(draft,false); }
+}
+function ghost(cells,invalid) {
+  grid.querySelector('.ghost')?.remove();
+  const visible=cells.filter(([x,y])=>x>=0&&y>=0&&x<floor().w&&y<floor().h);
+  if(!visible.length) { return; }
+  const overlay=shape({kind:'ghost',cells:visible},{edit:true});
+  if(invalid) { overlay.classList.add('invalid'); }
+  grid.append(overlay);
+}
+function edit(t,cells,keep=false) {
+  selected=t;
+  draft=cells;
+  $('properties').hidden=false;
+  $('heading').textContent=t?'Thuộc tính bàn':'Tạo bàn';
+  $('count').textContent=cells.length+' ô vuông';
+  $('remove').hidden=!t;
+  $('error').textContent='';
+  if(!keep) {
+    $('code').value=t?.code??'';
+    $('seats').value=t?.seats??2;
+    $('zone').replaceChildren(...all().map(f=>node('option','',f.name)));
+    $('zone').selectedIndex=zone;
+  }
+  render();
+}
+function extend() {
+  mode=1;
+  $('properties').hidden=true;
+  render();
+}
+$('extend').onclick=extend;
+$('resume').onclick=()=>edit(selected,draft,true);
+$('cancel').onclick=reset;
+$('remove').onclick=()=>{
+  const next=structuredClone(all());
+  next[zone].items.splice(floor().items.indexOf(selected),1);
+  commit(next);
+};
+$('rotate').onclick=()=>{
+  const b=bounds(draft);
+  const cells=draft.map(([x,y])=>[b.x+b.h-1-(y-b.y),b.y+x-b.x]);
+  const error=conflict(floor(),cells,selected);
+  if(error) { $('error').textContent=error; return; }
+  edit(selected,cells,true);
+};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const code=$('code').value.trim().toUpperCase(),target=$('zone').selectedIndex;
+  const duplicate=all().some(f=>f.items.some(t=>t!==selected&&t.code===code));
+  let error=conflict(all()[target],draft,selected);
+  if(!code) { error='Nhập mã bàn.'; }
+  if(duplicate) { error='Mã bàn đã tồn tại.'; }
+  if(error) { $('error').textContent=error; return; }
+  const next=structuredClone(all());
+  if(selected) { next[zone].items.splice(floor().items.indexOf(selected),1); }
+  next[target].items.push({status:'free',...selected,code,seats:Number($('seats').value),cells:draft,zone:target+1});
+  commit(next,target);
+};
+function point(e) {
+  const r=grid.getBoundingClientRect();
+  return [Math.floor((e.clientX-r.left)*floor().w/r.width),Math.floor((e.clientY-r.top)*floor().h/r.height)];
+}
+board.onpointerdown=e=>{
+  if(mode===6||drag||e.button!==0||!grid.contains(e.target)) { return; }
+  const start=point(e);
+  const hit=floor().items.find(t=>t.cells.some(c=>same(c,start)));
+  const adding=(mode===1&&draft)||(e.shiftKey&&selected);
+  if(!mode&&!adding&&!hit) { reset(); return; }
+  board.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,start,move:!mode&&!adding?hit:null,base:adding?draft:[]};
+  update(e);
+};
+function update(e) {
+  if(!drag||drag.id!==e.pointerId) { return; }
+  const end=point(e),{start,move,base}=drag;
+  const b=bounds([start,end]);
+  if(move) {
+    drag.cells=move.cells.map(([x,y])=>[x+end[0]-start[0],y+end[1]-start[1]]);
+  } else {
+    const cells=[...base,...rect(b.x,b.y,Math.min(b.w,61),Math.min(b.h,61))];
+    drag.cells=[...new Map(cells.map(c=>[String(c),c])).values()];
+  }
+  drag.error=mode===2?'':conflict(floor(),drag.cells,move??selected);
+  message(drag.error);
+  ghost(drag.cells,Boolean(drag.error));
+}
+board.onpointermove=update;
+board.onpointercancel=()=>{drag=null;render();};
+board.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId) { return; }
+  update(e);
+  const {cells,error,move,start,base}=drag;
+  drag=null;
+  if(error) { render(); return; }
+  const next=structuredClone(all());
+  const f=next[zone];
+  if(move) {
+    if(same(start,point(e))) {
+      if(move.code) { edit(move,move.cells); } else { render(); }
+      return;
+    }
+    f.items[floor().items.indexOf(move)].cells=cells;
+  } else if(mode===2) {
+    const erased=new Set(cells.map(String));
+    f.items=f.items.map(t=>({...t,cells:t.cells.filter(c=>!erased.has(String(c)))})).filter(t=>t.cells.length);
+  } else if(mode>=3) {
+    f.items.push({kind:Object.keys(decor)[mode-3],cells});
+  } else {
+    edit(selected,cells,base.length>0);
+    return;
+  }
+  commit(next);
+};
+$('undo').onclick=()=>{cursor--;reset();};
+$('redo').onclick=()=>{cursor++;reset();};
+$('save').onclick=()=>{
+  if(draft) { $('resume').click();$('form').requestSubmit();if(draft) { return; } }
+  saved=JSON.stringify(all());
+  render();
+};
+function settings(action) {
+  const sizing=action==='size';
+  $('section').textContent={size:'Kích thước lưới',add:'Thêm khu vực',rename:'Đổi tên khu vực'}[action];
+  $('name').disabled=sizing;
+  $('naming').hidden=sizing;
+  $('dimensions').style.display=sizing?'grid':'none';
+  $('width').value=floor().w;
+  $('height').value=floor().h;
+  $('name').value=action==='rename'?floor().name:'';
+  $('warning').textContent='';
+  $('settingsForm').onsubmit=e=>{
+    e.preventDefault();
+    const next=structuredClone(all()),name=$('name').value.trim();
+    const f=next[zone];
+    if(sizing) {
+      f.w=Number($('width').value);
+      f.h=Number($('height').value);
+      if(f.items.some(t=>conflict(f,t.cells,t))) {
+        $('warning').textContent='Lưới mới sẽ cắt mất bàn hoặc vật dụng.'; return;
+      }
+    } else if(!name||next.some((z,i)=>(action==='add'||i!==zone)&&z.name.toLowerCase()===name.toLowerCase())) {
+      $('warning').textContent='Nhập tên khu vực khác.'; return;
+    } else if(action==='add') { next.push({name,w:f.w,h:f.h,items:[]}); }
+    else { f.name=name; }
+    $('settings').close();
+    commit(next,action==='add'?next.length-1:zone);
+  };
+  $('settings').showModal();
+}
+for(const id of ['size','add','rename']) { $(id).onclick=()=>settings(id); }
+$('close').onclick=()=>$('settings').close();
+reset();
+</script>
+</body></html>

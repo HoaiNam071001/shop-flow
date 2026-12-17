@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P16 Hàng đợi phục vụ · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <style>
+      .body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px 16px 0;
+      }
+      .stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--bg-content);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-raise);
+      }
+      .stat .ico {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .stat .ico svg {
+        width: 20px;
+        height: 20px;
+      }
+      .stat.ready .ico {
+        background: var(--success-subtle);
+        color: var(--success-text);
+      }
+      .stat.cook .ico {
+        background: var(--warning-subtle);
+        color: var(--warning-text);
+      }
+      .stat.late .ico {
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+      }
+      .stat b {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 24px;
+        line-height: 28px;
+      }
+      .stat span {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px 10px;
+        flex-wrap: wrap;
+      }
+      .bar .segmented {
+        width: 340px;
+        max-width: 100%;
+      }
+      .count {
+        font-family: var(--font-mono);
+        margin-left: 6px;
+        opacity: 0.8;
+      }
+      .zones {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+        flex-wrap: wrap;
+      }
+      .zones button {
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        background: var(--bg-content);
+        font-weight: 500;
+      }
+      .zones button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+        color: var(--accent-subtle-text);
+        font-weight: 600;
+      }
+      .list {
+        flex: 1;
+        overflow: auto;
+        padding: 0 16px 24px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+
+      .card {
+        --st: var(--success);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-content);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-raise);
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          opacity 0.2s;
+      }
+      .card.cook {
+        --st: var(--warning);
+      }
+      .card.leaving {
+        transform: translateX(24px);
+        opacity: 0;
+      }
+      .card.late {
+        border-color: var(--danger);
+        box-shadow:
+          0 0 0 1px var(--danger) inset,
+          var(--shadow-raise);
+      }
+      .c-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 14px 10px;
+      }
+      .badge {
+        width: 52px;
+        height: 52px;
+        border-radius: var(--radius-md);
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--bg-content);
+        background: var(--st);
+        flex: none;
+        font-family: var(--font-mono);
+      }
+      .c-title {
+        min-width: 0;
+      }
+      .c-title .z {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .c-title .code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-tertiary);
+      }
+      .timer {
+        margin-left: auto;
+        text-align: right;
+      }
+      .timer b {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 22px;
+        line-height: 26px;
+      }
+      .timer span {
+        font-size: 11px;
+        color: var(--text-secondary);
+      }
+      .card.late .timer b {
+        color: var(--danger-text);
+      }
+      .sla {
+        height: 4px;
+        margin: 0 14px 10px;
+        border-radius: var(--radius-full);
+        background: var(--bg-pressed);
+        overflow: hidden;
+      }
+      .sla i {
+        display: block;
+        height: 100%;
+        width: var(--p);
+        border-radius: inherit;
+        background: var(--st);
+      }
+      .card.late .sla i {
+        background: var(--danger);
+      }
+      .pillrow {
+        display: flex;
+        gap: 6px;
+        padding: 0 14px 8px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 10px;
+        border-radius: var(--radius-full);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .pill svg {
+        width: 12px;
+        height: 12px;
+        stroke-width: 2.6;
+      }
+      .pill.ready {
+        background: var(--success-subtle);
+        color: var(--success-text);
+      }
+      .pill.cook {
+        background: var(--warning-subtle);
+        color: var(--warning-text);
+      }
+      .pill.late {
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+      }
+      .warn {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 14px 8px;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .warn svg {
+        margin-top: 1px;
+      }
+      .batches {
+        border-top: 1px solid var(--border-subtle);
+      }
+      .batch {
+        padding: 10px 14px;
+      }
+      .batch + .batch {
+        border-top: 1px dashed var(--border);
+      }
+      .batch h3 {
+        margin: 0 0 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-tertiary);
+        display: flex;
+        justify-content: space-between;
+      }
+      .it {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 0;
+      }
+      .it .th {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle) center / cover;
+        border: 1px solid var(--border-subtle);
+      }
+      .it .n {
+        font-weight: 600;
+      }
+      .it .m {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .it .q {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 15px;
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle);
+      }
+      .c-foot {
+        padding: 12px 14px 14px;
+        margin-top: auto;
+      }
+      .c-foot .btn {
+        width: 100%;
+        height: var(--size-touch-lg);
+        font-size: 15px;
+        gap: 10px;
+      }
+      .c-foot .btn svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2.4;
+      }
+      .hint {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--text-secondary);
+        font-size: 12px;
+        height: var(--size-touch);
+        border-radius: var(--radius-sm);
+        background: var(--bg-group);
+        border: 1px dashed var(--border-strong);
+      }
+      .spin {
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--border-strong);
+        border-top-color: var(--warning);
+        border-radius: var(--radius-full);
+        animation: sf-rot 0.9s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spin {
+          animation: none;
+        }
+        .card {
+          transition: none;
+        }
+      }
+      .empty {
+        padding: 72px 0;
+        text-align: center;
+        color: var(--text-secondary);
+        display: grid;
+        gap: 8px;
+        justify-items: center;
+      }
+      .empty .big {
+        width: 72px;
+        height: 72px;
+        border-radius: var(--radius-full);
+        background: var(--success-subtle);
+        color: var(--success-text);
+        display: grid;
+        place-items: center;
+      }
+      .empty .big svg {
+        width: 32px;
+        height: 32px;
+        stroke-width: 2.4;
+      }
+      .empty strong {
+        color: var(--text);
+        font-size: 16px;
+      }
+      .recent {
+        margin-top: 24px;
+      }
+      .recent h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        margin: 0 0 8px;
+      }
+      .rrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: var(--bg-content);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        margin-bottom: 6px;
+      }
+      .rrow .num {
+        font-weight: 700;
+      }
+      .rrow button {
+        margin-left: auto;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+      .rrow button:hover {
+        background: var(--accent-subtle);
+      }
+      .toast {
+        display: flex;
+        align-items: center;
+      }
+      @media (max-width: 700px) {
+        .brand span {
+          display: none;
+        }
+        .brand {
+          width: auto;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .stat {
+          padding: 8px 12px;
+        }
+        .stat b {
+          font-size: 20px;
+        }
+        .zones {
+          margin-left: 0;
+        }
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="chrome">
+        <div class="brand">
+          <div class="logo">S</div>
+          <span>ShopFlow</span>
+        </div>
+        <strong>Phục vụ</strong><span class="muted">Chi nhánh 1</span>
+        <div class="spacer"></div>
+        <button
+          class="icon-btn"
+          id="sound"
+          aria-label="Âm báo"
+          aria-pressed="true"
+          title="Âm báo khi có món sẵn sàng"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10 21h4" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng/tối">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+        </button>
+      </header>
+      <div class="body">
+        <section class="hero" id="hero" aria-label="Tổng quan"></section>
+        <div class="bar">
+          <div class="segmented" id="tabs" role="tablist"></div>
+          <div class="zones" id="zones" role="group" aria-label="Khu vực"></div>
+        </div>
+        <main class="list" id="list"></main>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      // Order status in_progress → ready → served (ORDER_STATUS_TRANSITIONS). Only `ready` orders can be marked served.
+      const IMG = '../../../apps/web/public/demo/products/';
+      const orders = [
+        {
+          id: 1,
+          where: 'T03',
+          zone: 'Tầng 1',
+          code: '0042',
+          status: 'ready',
+          waited: 6,
+          batches: [
+            [
+              1,
+              [
+                [2, 'Cà phê sữa đá', 'Size M · Ít đá', 'iced-milk-coffee.webp'],
+                [1, 'Bánh croissant', '', 'croissant.webp'],
+              ],
+            ],
+            [2, [[1, 'Matcha latte', '', 'matcha-latte.webp', 'Dị ứng sữa đậu nành']]],
+          ],
+        },
+        {
+          id: 2,
+          where: 'B04',
+          zone: 'Tầng 2',
+          code: '0045',
+          status: 'ready',
+          waited: 2,
+          batches: [
+            [
+              1,
+              [
+                [3, 'Trà đào', 'Size L', 'peach-tea.webp'],
+                [2, 'Bánh mì', '', 'banh-mi.webp'],
+              ],
+            ],
+          ],
+        },
+        {
+          id: 5,
+          where: 'S02',
+          zone: 'Sân vườn',
+          code: '0049',
+          status: 'ready',
+          waited: 1,
+          batches: [[1, [[1, 'Trái cây', 'Hộp nhỏ', 'fruit-cup.webp']]]],
+        },
+        {
+          id: 3,
+          where: 'T08',
+          zone: 'Tầng 1',
+          code: '0046',
+          status: 'cook',
+          waited: 9,
+          batches: [
+            [
+              1,
+              [
+                [2, 'Cà phê đen', '', 'black-coffee.webp'],
+                [1, 'Trái cây', 'Hộp nhỏ', 'fruit-cup.webp'],
+              ],
+            ],
+          ],
+        },
+        {
+          id: 4,
+          where: 'B01',
+          zone: 'Tầng 2',
+          code: '0047',
+          status: 'cook',
+          waited: 3,
+          batches: [[1, [[1, 'Nước suối', '', 'bottled-water.webp']]]],
+        },
+      ];
+      const LATE = 5; // minutes a ready order may wait before it is flagged
+      const COOK_SLA = 12; // minutes expected for the kitchen
+      const state = { tab: 'ready', zone: 'all' };
+      const recent = [];
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      const svg = (d) => {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        d.forEach((p) => {
+          const e = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          e.setAttribute('d', p);
+          s.append(e);
+        });
+        return s;
+      };
+      const I = {
+        check: ['m5 12 5 5 9-10'],
+        clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+        warn: ['M12 3l10 18H2L12 3z', 'M12 10v4', 'M12 17h.01'],
+        flame: ['M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z'],
+      };
+      let timer;
+      function toast(msg, undo) {
+        const t = $('toast');
+        t.replaceChildren(msg);
+        if (undo) {
+          const u = el('button', '', 'Hoàn tác');
+          u.style.cssText =
+            'margin-left:12px;font-weight:600;text-decoration:underline;pointer-events:auto;color:inherit';
+          u.onclick = () => {
+            undo();
+            t.classList.remove('show');
+          };
+          t.append(u);
+        }
+        t.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => t.classList.remove('show'), 4000);
+      }
+      const isLate = (o) => o.status === 'ready' && o.waited >= LATE;
+      const allergies = (o) =>
+        o.batches.flatMap(([, items]) => items.filter((i) => i[4]).map((i) => `${i[1]}: ${i[4]}`));
+
+      function stat(cls, icon, value, label) {
+        const s = el('div', `stat ${cls}`);
+        const i = el('div', 'ico');
+        i.append(svg(icon));
+        const t = el('div');
+        t.append(el('b', '', String(value)), el('span', '', label));
+        s.append(i, t);
+        return s;
+      }
+      function card(o) {
+        const late = isLate(o);
+        const ready = o.status === 'ready';
+        const c = el('article', `card ${o.status}${late ? ' late' : ''}`);
+        const h = el('div', 'c-head');
+        h.append(el('div', 'badge', o.where));
+        const ti = el('div', 'c-title');
+        ti.append(el('div', 'z', o.zone), el('div', 'code', `#${o.code}`));
+        h.append(ti);
+        const tm = el('div', 'timer');
+        tm.append(
+          el('b', '', `${o.waited}'`),
+          el('span', '', ready ? 'đang chờ bưng' : 'đã chờ bếp'),
+        );
+        h.append(tm);
+        const p = Math.min(100, Math.round((o.waited / (ready ? LATE : COOK_SLA)) * 100));
+        const sla = el('div', 'sla');
+        sla.style.setProperty('--p', `${p}%`);
+        sla.setAttribute('role', 'progressbar');
+        sla.setAttribute('aria-valuenow', String(p));
+        sla.setAttribute('aria-label', 'Thời gian chờ');
+        sla.append(el('i'));
+        const pr = el('div', 'pillrow');
+        const pl = el('span', `pill ${ready ? 'ready' : 'cook'}`);
+        pl.append(svg(ready ? I.check : I.clock), ready ? 'Sẵn sàng bưng' : 'Đang chế biến');
+        pr.append(pl);
+        if (late) {
+          const x = el('span', 'pill late');
+          x.append(svg(I.warn), 'Chờ quá lâu');
+          pr.append(x);
+        }
+        c.append(h, sla, pr);
+        const al = allergies(o);
+        if (al.length) {
+          const w = el('div', 'warn');
+          w.append(svg(I.warn), el('span', '', `Dị ứng · ${al.join('; ')}`));
+          c.append(w);
+        }
+        const bs = el('div', 'batches');
+        o.batches.forEach(([n, items]) => {
+          const b = el('div', 'batch');
+          const bh = el('h3');
+          bh.append(
+            el('span', '', `Lô ${n}`),
+            el('span', 'num', `${items.reduce((s, i) => s + i[0], 0)} món`),
+          );
+          b.append(bh);
+          items.forEach(([q, name, mods, img]) => {
+            const r = el('div', 'it');
+            const th = el('div', 'th');
+            th.style.backgroundImage = `url(${IMG}${img})`;
+            const d = el('div');
+            d.append(el('div', 'n', name));
+            if (mods) d.append(el('div', 'm', mods));
+            r.append(th, d, el('span', 'q', `${q}×`));
+            b.append(r);
+          });
+          bs.append(b);
+        });
+        c.append(bs);
+        const f = el('div', 'c-foot');
+        if (ready) {
+          const b = el('button', 'btn primary');
+          b.append(svg(I.check), 'Đã phục vụ');
+          b.onclick = () => {
+            c.classList.add('leaving');
+            setTimeout(() => {
+              o.status = 'served';
+              recent.unshift(o);
+              render();
+              toast(`Đã phục vụ bàn ${o.where}`, () => undo(o));
+            }, 180);
+          };
+          f.append(b);
+        } else {
+          const h2 = el('div', 'hint');
+          h2.append(el('span', 'spin'), 'Bếp đang làm · sẽ báo khi xong');
+          f.append(h2);
+        }
+        c.append(f);
+        return c;
+      }
+      function undo(o) {
+        o.status = 'ready';
+        const i = recent.indexOf(o);
+        if (i >= 0) recent.splice(i, 1);
+        render();
+      }
+      function render() {
+        const open = orders.filter((o) => o.status !== 'served');
+        const ready = open.filter((o) => o.status === 'ready');
+        const cook = open.filter((o) => o.status === 'cook');
+        const lateN = ready.filter(isLate).length;
+        $('hero').replaceChildren(
+          stat('ready', I.check, ready.length, 'bàn chờ bưng'),
+          stat('cook', I.flame, cook.length, 'bàn đang chế biến'),
+          stat('late', I.warn, lateN, `chờ quá ${LATE} phút`),
+        );
+        $('tabs').replaceChildren(
+          ...[
+            ['ready', 'Sẵn sàng bưng', ready.length],
+            ['cook', 'Đang chế biến', cook.length],
+          ].map(([k, name, n]) => {
+            const b = el('button', '', name);
+            b.setAttribute('role', 'tab');
+            b.setAttribute('aria-pressed', String(state.tab === k));
+            b.append(el('span', 'count', String(n)));
+            b.onclick = () => {
+              state.tab = k;
+              render();
+            };
+            return b;
+          }),
+        );
+        const zs = ['all', ...new Set(orders.map((o) => o.zone))];
+        $('zones').replaceChildren(
+          ...zs.map((z) => {
+            const b = el('button', '', z === 'all' ? 'Tất cả khu' : z);
+            b.setAttribute('aria-pressed', String(state.zone === z));
+            b.onclick = () => {
+              state.zone = z;
+              render();
+            };
+            return b;
+          }),
+        );
+        let list = (state.tab === 'ready' ? ready : cook).filter(
+          (o) => state.zone === 'all' || o.zone === state.zone,
+        );
+        list = [...list].sort((a, b) => b.waited - a.waited); // oldest first
+        const nodes = [];
+        if (!list.length) {
+          const e = el('div', 'empty');
+          const big = el('div', 'big');
+          big.append(svg(I.check));
+          e.append(
+            big,
+            el('strong', '', state.tab === 'ready' ? 'Đã bưng hết rồi!' : 'Bếp đang trống việc'),
+            el('span', '', 'Màn hình tự cập nhật khi có món mới'),
+          );
+          nodes.push(e);
+        } else {
+          const g = el('div', 'grid');
+          g.append(...list.map(card));
+          nodes.push(g);
+        }
+        if (recent.length) {
+          const r = el('section', 'recent');
+          r.append(el('h2', '', 'Vừa phục vụ'));
+          recent.slice(0, 3).forEach((o) => {
+            const row = el('div', 'rrow');
+            row.append(el('span', 'num', o.where), el('span', 'muted', `#${o.code}`));
+            const u = el('button', '', 'Hoàn tác');
+            u.onclick = () => undo(o);
+            row.append(u);
+            r.append(row);
+          });
+          nodes.push(r);
+        }
+        $('list').replaceChildren(...nodes);
+      }
+      $('sound').onclick = (e) => {
+        const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        e.currentTarget.style.opacity = on ? 1 : 0.45;
+        toast(on ? 'Bật âm báo' : 'Tắt âm báo');
+      };
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+    </script>
+  </body>
+</html>

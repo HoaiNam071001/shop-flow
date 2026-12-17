@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tách bill · ShopFlow</title>
+<link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css">
+<link rel="stylesheet" href="../../../packages/ui/src/styles/base.css">
+<link rel="stylesheet" href="mockup.css">
+<style>
+body {background:var(--bg-window);display:grid;place-items:center}
+dialog {padding:0;border:0;color:var(--text);background:var(--bg-content);width:min(890px,96vw);max-width:100%;max-height:94dvh;border-radius:var(--radius-lg);box-shadow:var(--shadow-modal)}
+dialog[open] {display:flex;flex-direction:column}
+dialog::backdrop {background:var(--overlay)}
+header,footer,.row {display:flex;align-items:center;gap:10px}
+header,footer {padding:10px 18px;background:var(--bg-chrome)}
+header {border-bottom:1px solid var(--border)}
+footer {border-top:1px solid var(--border);flex-wrap:wrap}
+h1 {font-size:18px;margin:0}
+button,.segmented button {min-height:var(--size-touch);min-width:var(--size-touch);border-radius:var(--radius-sm)}
+button:enabled:hover {background:var(--bg-hover)}
+button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+main {overflow:auto;padding:18px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+section {border:1px solid var(--border);border-radius:var(--radius-md);display:flex;flex-direction:column;overflow:hidden}
+.heading,.sum {padding:12px;background:var(--bg-subtle);font-weight:600;justify-content:space-between}
+.sum {margin-top:auto;font-size:15px}
+.num {white-space:nowrap}
+.note {padding:12px;border-radius:var(--radius-sm);background:var(--accent-subtle);color:var(--accent-subtle-text);margin-top:14px}
+.warn {background:var(--warning-subtle);color:var(--warning-text)}
+#result {text-align:center}
+#launch {margin:16px auto}
+
+.line {width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+.line small {display:block;color:var(--text-secondary)}
+.empty {text-align:center;padding:32px 12px;margin:auto}
+.actions {flex-wrap:wrap}
+#people {margin-top:8px}
+#people button {padding:0 14px}
+#check {flex-wrap:wrap}
+.ok {color:var(--success-text);background:var(--success-subtle)}
+
+@media(max-width:680px){
+ dialog {width:100%;margin:auto 0 0;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+ .grid {grid-template-columns:1fr;gap:10px}
+ header,footer,main {padding:10px}
+ h1 {font-size:16px}
+ .btn {padding:0 12px}
+}
+</style>
+</head>
+<body>
+<div><div id="result" role="status"></div><button id="launch" class="btn primary">Mở lại · Tách bill</button></div>
+<dialog aria-labelledby="title">
+<header><h1 id="title">Tách bill</h1><span class="chip">Bàn T03</span><span class="spacer"></span>
+<button id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+<button id="close" aria-label="Đóng">✕</button></header>
+<main>
+<div class="row actions"><button class="btn secondary" id="even">Chia đều</button>
+<button class="btn secondary" id="person" aria-expanded="false">Theo người ▾</button>
+<span class="spacer"></span><span class="muted">Chạm món để chuyển 1 phần</span></div>
+<div id="people" hidden>Chuyển món của khách nào?</div>
+<div class="grid" id="bills"></div>
+<div class="note row" id="check" role="status"></div>
+</main>
+<footer><button id="reset" class="muted">Đặt lại</button><span class="spacer"></span>
+<button class="btn secondary" id="cancel">Hủy</button>
+<button class="btn primary" id="submit" disabled>Tách bill</button></footer>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const dialog = document.querySelector('dialog');
+const money = new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format;
+function node(tag, style, label) {
+  const element = document.createElement(tag);
+  element.className = style;
+  element.textContent = label;
+  return element;
+}
+$('theme').onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+};
+$('close').onclick = $('cancel').onclick = () => dialog.close();
+function finish(message) {
+  $('result').textContent = message;
+  dialog.close();
+}
+
+ // Each entry in guests represents one unit of the same order line.
+const lines = [
+  {name:'Cà phê sữa',price:40000,guests:[1,2,3]},
+  {name:'Trà đào',price:30000,guests:[1,3]},
+  {name:'Bánh tiramisu',price:60000,guests:[2]}
+];
+const original = lines.reduce((sum,line)=>sum+line.price*line.guests.length,0);
+let quantities;
+function showPeople(visible) {
+  $('people').hidden = !visible;
+  $('person').setAttribute('aria-expanded',String(visible));
+}
+function allocate(counts) {
+  quantities = counts;
+  showPeople(false);
+  render();
+}
+function reset() {
+  allocate(lines.map(()=>0));
+}
+$('person').onclick = ()=>showPeople($('people').hidden);
+for (const guest of new Set(lines.flatMap(line=>line.guests))) {
+  const button = node('button','', 'Khách '+guest);
+  button.onclick = ()=>allocate(lines.map(line=>line.guests.filter(id=>id===guest).length));
+  $('people').append(button);
+}
+// Find an exact half using whole units from the sample bill.
+function half(index,remaining) {
+  if (index === lines.length) { return remaining === 0 ? [] : null; }
+  const line = lines[index];
+  for (let count=0; count<=line.guests.length; count++) {
+    const rest = half(index+1,remaining-count*line.price);
+    if (rest) { return [count,...rest]; }
+  }
+  return null;
+}
+$('even').onclick = ()=>{
+  const counts = half(0,original/2);
+  if (counts) { allocate(counts); return; }
+  $('check').textContent = 'Không thể chia đều theo phần nguyên. Hãy chọn món.';
+};
+function item(index,count,child) {
+  const {name,price} = lines[index];
+  const button = node('button','row line','');
+  const label = node('span','spacer',name);
+  label.append(node('small','num',count+' × '+money(price)));
+  const arrow = node('b','chip',child?'←':'→');
+  button.append(label,node('strong','num',money(count*price)));
+  if (child) { button.prepend(arrow); } else { button.append(arrow); }
+  button.setAttribute('aria-label',(child?'Trả lại':'Chuyển')+' 1 phần '+name);
+  button.onclick = ()=>{
+    quantities[index] += child ? -1 : 1;
+    render();
+  };
+  return button;
+}
+function bill(child) {
+  const panel = node('section','','');
+  const title = node('div','row heading',child?'Bill mới':'Bill gốc');
+  panel.append(title);
+  let total = 0;
+  let units = 0;
+  lines.forEach((line,index)=>{
+    const count = child ? quantities[index] : line.guests.length-quantities[index];
+    if (!count) { return; }
+    units += count;
+    total += count*line.price;
+    panel.append(item(index,count,child));
+  });
+  title.append(node('span','muted',units+' phần'));
+  if (!units) {
+    panel.append(node('div','empty muted',child?'Chọn món từ bill gốc để bắt đầu':'Trả lại ít nhất một món'));
+  }
+  const sum = node('div','row sum','Tổng');
+  sum.append(node('strong','num',money(total)));
+  panel.append(sum);
+  $('bills').append(panel);
+  return total;
+}
+function render() {
+  $('bills').replaceChildren();
+  const left = bill(false);
+  const right = bill(true);
+  const matches = left+right === original;
+  const check = $('check');
+  check.className = 'note row '+(matches && left?'ok':'warn');
+  let status = matches?'✓ Khớp tổng':'Tổng tiền không khớp';
+  if (!left) { status = 'Cần giữ ít nhất một món ở bill gốc'; }
+  check.replaceChildren(node('strong','spacer',status),
+    node('span','num',money(left)+' + '+money(right)+(matches?' = ':' ≠ ')+money(original)));
+  $('submit').disabled = !matches || !left || !right;
+  $('submit').onclick = ()=>finish('Đã tách bill T03 · '+money(left)+' và '+money(right));
+}
+
+$('reset').onclick = reset;
+$('launch').onclick = () => {
+  $('result').textContent = '';
+  reset();
+  dialog.showModal();
+};
+$('launch').click();
+</script>
+</body>
+</html>
