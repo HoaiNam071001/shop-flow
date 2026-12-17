@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>C05 Trang lỗi · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <style>
+      button { min-height: var(--size-touch); }
+      #theme { width: var(--size-touch); }
+      .review {
+        max-width: calc(100% - var(--space-6));
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .review button { flex: none; }
+      .toast {
+        bottom: calc(var(--size-touch-lg) * 2);
+        width: min(var(--size-toast), 90%);
+        text-align: center;
+      }
+      .center {
+        grid-template-columns: minmax(0, 1fr);
+        padding: calc(var(--size-touch) + var(--space-6)) var(--space-4) calc(var(--size-touch-lg) * 2);
+      }
+      p, dl, dd, h1 { margin: 0; }
+      .card { padding: var(--space-6); }
+      .card .alert { display: grid; gap: var(--space-1); }
+      .support {
+        padding: var(--space-3);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        gap: var(--space-3);
+      }
+      dl > div {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-1);
+      }
+      dt { font: var(--type-body); color: var(--text-secondary); }
+      dd { font: var(--type-mono); user-select: all; }
+      #timer { text-align: center; }
+      #pos { padding-bottom: calc(var(--size-touch-lg) * 2); }
+      #banner, .chrome {
+        flex-wrap: wrap;
+        align-items: center;
+        padding: var(--space-3) calc(var(--size-touch) + var(--space-6)) var(--space-3) var(--space-4);
+      }
+      #banner {
+        position: sticky;
+        top: 0;
+        z-index: var(--layer-popover);
+        background: var(--bg-content);
+      }
+      #banner .alert { align-items: center; flex-wrap: wrap; }
+      #banner p { flex: 1 1 var(--size-sidebar); font: var(--type-body-strong); }
+      .chrome h1 { font: var(--type-headline); }
+      .floor { padding: var(--space-6); }
+      .floor h2 { font: var(--type-headline); margin: 0 0 var(--space-4); }
+      .tables {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-product-tile)), 1fr));
+        gap: var(--space-3);
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .tables li {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-4);
+        border: var(--size-border) solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-content);
+        font: var(--type-body);
+        color: var(--text-secondary);
+      }
+      .tables b { font: var(--type-headline); color: var(--text); }
+      .tables .occupied { background: var(--accent-subtle); color: var(--accent-subtle-text); }
+      .tables .waiting { background: var(--warning-subtle); color: var(--warning-text); }
+      .tables .pay { background: var(--success-subtle); color: var(--success-text); }
+    </style>
+  </head>
+  <body>
+    <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+    <main>
+      <div class="center" id="page">
+        <section class="card" aria-labelledby="title">
+          <div class="head">
+            <span class="logo" aria-hidden="true">S</span>
+            <div>
+              <h1 id="title">Không có quyền</h1>
+              <p class="hint" id="code">ShopFlow · Lỗi 403</p>
+            </div>
+          </div>
+          <p id="message">Tài khoản của bạn chưa có quyền mở trang này. Hãy gửi thông tin bên dưới cho quản lý để được hỗ trợ.</p>
+          <div class="alert danger" id="permission">
+            <span>Quyền còn thiếu</span>
+            <strong>Quản lý catalog</strong>
+          </div>
+          <div class="support field" id="support">
+            <dl class="field" id="details">
+              <div><dt>Mã lỗi</dt><dd>FORBIDDEN</dd></div>
+              <div><dt>Mã yêu cầu</dt><dd>REQ-7F3A-19C2</dd></div>
+            </dl>
+            <button class="btn secondary block" id="copy">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 5V3H3v13h2" />
+              </svg>
+              Sao chép thông tin
+            </button>
+          </div>
+          <div class="field" id="actions">
+            <button class="btn primary block" id="home">Về trang chính</button>
+            <button class="btn secondary block" id="login">Đăng nhập tài khoản khác</button>
+          </div>
+          <div class="field" id="offline" hidden>
+            <button class="btn primary block" id="retry">Thử lại</button>
+            <p class="hint" id="timer" role="timer"></p>
+          </div>
+        </section>
+      </div>
+      <section id="pos" aria-labelledby="pos-title" hidden>
+        <div id="banner" hidden>
+          <div class="alert danger" role="alert" aria-live="assertive">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 3 18 18M2 8a15 15 0 0 1 3-2m4-1a15 15 0 0 1 13 3M5 12a10 10 0 0 1 5-2m5 0 4 2M8 16q4-3 8 0M12 20h.1" />
+            </svg>
+            <p>Mất kết nối máy chủ. Thao tác chưa gửi được, đang thử lại…</p>
+            <button class="btn secondary" id="reconnect">Thử lại</button>
+          </div>
+        </div>
+        <header class="chrome">
+          <span class="logo" aria-hidden="true">S</span>
+          <h1 id="pos-title" tabindex="-1">Sơ đồ bàn</h1>
+          <span class="chip">CN Trung tâm</span>
+          <span class="spacer"></span>
+          <span>Nguyễn Thị Lan</span>
+          <span class="avatar" aria-hidden="true">L</span>
+        </header>
+        <div class="floor">
+          <h2>Tầng 1</h2>
+          <ul class="tables">
+            <li><b>T01</b>Trống</li>
+            <li class="occupied"><b>T02</b>Có khách</li>
+            <li class="waiting"><b>T03</b>Chờ món</li>
+            <li class="pay"><b>T04</b>Chờ thanh toán</li>
+            <li class="occupied"><b>T05</b>Có khách</li>
+            <li><b>T06</b>Trống</li>
+            <li><b>T07</b>Trống</li>
+            <li class="waiting"><b>T08</b>Chờ món</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="forbidden">Không có quyền</button>
+      <button aria-pressed="false" data-state="missing">Không tìm thấy</button>
+      <button aria-pressed="false" data-state="offline">Mất kết nối</button>
+      <button aria-pressed="false" data-state="shift">Mất kết nối giữa ca</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const review = document.querySelector('.review');
+      const RETRY_SECONDS = 10;
+      const SECOND_MS = 1000;
+      const TOAST_MS = 2600;
+      const PAGES = {
+        forbidden: { code: $('code').textContent, message: $('message').textContent },
+        missing: {
+          code: 'ShopFlow · Lỗi 404',
+          message: 'Trang bạn tìm không tồn tại hoặc đã được chuyển đi. Hãy kiểm tra lại đường dẫn.',
+        },
+        offline: {
+          code: 'ShopFlow',
+          message: 'Không thể tải ứng dụng vì mất kết nối với máy chủ. Hãy kiểm tra kết nối mạng rồi thử lại.',
+        },
+      };
+      let toastTimer;
+      let retryTimer;
+
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      async function copyDetails() {
+        const rows = Array.from($('details').children, (row) =>
+          Array.from(row.children, (cell) => cell.textContent).join(': '),
+        );
+        try {
+          await navigator.clipboard.writeText(rows.join('\n'));
+          toast('Đã sao chép mã lỗi và mã yêu cầu.');
+        } catch {
+          window.getSelection()?.selectAllChildren($('details'));
+          toast('Hãy dùng lệnh Sao chép để sao chép phần đã chọn.');
+        }
+      }
+      function reconnect() {
+        clearInterval(retryTimer);
+        $('page').hidden = true;
+        $('pos').hidden = false;
+        $('banner').hidden = true;
+        $('pos-title').focus();
+        toast('Đã kết nối lại với máy chủ.');
+      }
+      function countdown() {
+        let seconds = RETRY_SECONDS;
+        const update = () => { $('timer').textContent = `Tự động thử lại sau ${seconds} giây`; };
+        update();
+        retryTimer = setInterval(() => {
+          seconds -= 1;
+          if (seconds === 0) {
+            toast('Vẫn chưa kết nối được với máy chủ.');
+            seconds = RETRY_SECONDS;
+          }
+          update();
+        }, SECOND_MS);
+      }
+      function preview(button) {
+        clearInterval(retryTimer);
+        $('toast').classList.remove('show');
+        for (const item of review.querySelectorAll('button')) {
+          item.setAttribute('aria-pressed', String(item === button));
+        }
+        const state = button.dataset.state;
+        $('page').hidden = state === 'shift';
+        $('pos').hidden = state !== 'shift';
+        $('banner').hidden = state !== 'shift';
+        if (state === 'shift') { return; }
+        $('title').textContent = button.textContent;
+        $('code').textContent = PAGES[state].code;
+        $('message').textContent = PAGES[state].message;
+        for (const id of ['permission', 'support', 'login']) {
+          $(id).hidden = state !== 'forbidden';
+        }
+        $('actions').hidden = state === 'offline';
+        $('offline').hidden = state !== 'offline';
+        if (state === 'offline') { countdown(); }
+      }
+      $('copy').onclick = copyDetails;
+      $('home').onclick = () => toast('Về trang chính của ShopFlow');
+      $('login').onclick = () => toast('Đăng nhập tài khoản khác → C01 Đăng nhập');
+      $('retry').onclick = reconnect;
+      $('reconnect').onclick = reconnect;
+      window.addEventListener('online', () => {
+        if (!$('banner').hidden || (!$('page').hidden && !$('offline').hidden)) { reconnect(); }
+      });
+      review.onclick = (event) => {
+        const button = event.target.closest('button');
+        if (button) { preview(button); }
+      };
+      $('theme').onclick = () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+    </script>
+  </body>
+</html>
