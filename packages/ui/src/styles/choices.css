@@ -32,8 +32,8 @@
   font-weight: 500;
 }
 .sf-stepper-lg button {
-  width: 44px;
-  height: var(--space-10);
+  width: var(--size-touch);
+  height: var(--size-touch);
 }
 .sf-tabs {
   display: flex;
@@ -118,4 +118,48 @@
 .sf-seg-item:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.sf-radiogroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sf-radiogroup legend {
+  padding: 0;
+  margin-bottom: calc(var(--space-3) / 2);
+}
+.sf-radio .sf-box {
+  border-radius: var(--radius-full);
+}
+.sf-radio input:checked + .sf-box::after {
+  content: '';
+  width: calc(var(--space-3) / 2);
+  height: calc(var(--space-3) / 2);
+  border-radius: var(--radius-full);
+  background: var(--on-accent);
+}
+.sf-radio:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.sf-group {
+  display: inline-flex;
+}
+.sf-group > .sf-btn:not(:first-child) {
+  margin-inline-start: calc(-1 * var(--size-border));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.sf-group > .sf-btn:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.sf-group > .sf-btn:focus-visible,
+.sf-group > .sf-btn:hover {
+  position: relative;
 }

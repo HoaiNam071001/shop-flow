@@ -10,6 +10,7 @@ import {
 import { Button, type ButtonProps } from '@/components/Button/Button';
 import { Divider } from '@/components/Divider/Divider';
 import { Icon, type IconProps } from '@/components/Icon/Icon';
+import { Kbd } from '@/components/Kbd/Kbd';
 import { cx } from '@/lib/cx';
 import { moveFocus } from '@/lib/moveFocus';
 
@@ -104,7 +105,7 @@ function renderItem(
       >
         {item.icon ? <Icon name={item.icon} /> : null}
         <span className="sf-menu-label">{item.label}</span>{' '}
-        {item.shortcut ? <kbd className="sf-kbd">{item.shortcut}</kbd> : null}
+        {item.shortcut ? <Kbd>{item.shortcut}</Kbd> : null}
       </button>
     </li>
   );

@@ -2,6 +2,7 @@ import type { ReactNode, InputHTMLAttributes } from 'react';
 import { useEffect, useRef } from 'react';
 
 import { Icon } from '@/components/Icon/Icon';
+import { Kbd } from '@/components/Kbd/Kbd';
 import { cx } from '@/lib/cx';
 const delay = 300;
 export type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onSearch'> &
@@ -59,7 +60,7 @@ export function SearchField({
           }
         }}
       />
-      {shortcut ? <kbd className="sf-kbd">{shortcut}</kbd> : null}
+      {shortcut ? <Kbd>{shortcut}</Kbd> : null}
     </div>
   );
 }

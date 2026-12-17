@@ -34,6 +34,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@shopflow/utils": "workspace:*",
     "zod": "^3.25.76"
   },
   "devDependencies": {
