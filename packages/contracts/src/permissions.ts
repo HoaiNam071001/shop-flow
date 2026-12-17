@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 export const PERMISSIONS = {
   MENU_VIEW: 'menu.view',
+  TABLE_VIEW: 'table.view',
   ORDER_CREATE: 'order.create',
+  ORDER_EDIT: 'order.edit',
+  ORDER_SEND: 'order.send',
   ORDER_VOID: 'order.void',
   ORDER_DISCOUNT: 'order.discount',
   PAYMENT_TAKE: 'payment.take',
@@ -22,6 +25,7 @@ export const PERMISSIONS = {
   USER_MANAGE: 'user.manage',
   ROLE_MANAGE: 'role.manage',
   CONFIG_MANAGE: 'config.manage',
+  BRANCH_MANAGE: 'branch.manage',
   REPORT_BRANCH_VIEW: 'report.branch.view',
   REPORT_PROFIT_VIEW: 'report.profit.view',
   REPORT_ORG_VIEW: 'report.org.view',
