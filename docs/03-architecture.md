@@ -114,8 +114,8 @@ Quy tắc giao tiếp:
 Chi tiết: [ADR-0006](adr/0006-multi-branch-scoping.md).
 
 - Cấu trúc `organization → branch`. Bảng nghiệp vụ có `branch_id` (và `organization_id` để mở rộng).
-- Middleware lấy "ngữ cảnh hiện tại" (user, role, branch được phép) từ token, đưa vào `AsyncLocalStorage`.
-- Repository nhận phạm vi bắt buộc; truy vấn không có phạm vi bị chặn bằng kiểu dữ liệu.
+- Ngữ cảnh hiện tại (user, role, branch được phép) được guard đọc từ DB mỗi request và gắn vào `request.auth` (`@CurrentUser()`); chưa dùng `AsyncLocalStorage`.
+- Repository nhận phạm vi bắt buộc; truy vấn không có phạm vi bị chặn bằng kiểu dữ liệu. **Mục tiêu, chưa làm:** hiện mới có helper `branchScopeFor` / `isBranchInScope` ([14-auth.md](14-auth.md)), việc ép bằng kiểu sẽ làm cùng truy vấn nghiệp vụ đầu tiên.
 - V2: Row Level Security trong PostgreSQL như lớp bảo vệ thứ hai.
 - Realtime theo rooms `branch:{id}:kitchen`, `branch:{id}:pos`, `org:{id}`.
 - Mã đơn có tiền tố chi nhánh, đánh số riêng: `HN01-20261216-0042`.
@@ -146,7 +146,7 @@ Theo [api-design.md](https://github.com/HoaiNam071001/engineering-standards/blob
 
 Theo [core/security.md](https://github.com/HoaiNam071001/engineering-standards/blob/main/core/security.md):
 
-- Hash mật khẩu argon2id, JWT ngắn hạn + refresh token xoay vòng, cookie `httpOnly` cho refresh.
+- Hash mật khẩu argon2id, JWT ngắn hạn + refresh token xoay vòng ([ADR-0008](adr/0008-auth-session-tokens.md)). Mục tiêu: cookie `httpOnly` cho refresh; **hiện web lưu refresh token ở `localStorage`**, cần chuyển trước khi lên production.
 - Validate input ở biên bằng Zod `.strict()`. Truy vấn tham số hóa.
 - Rate limit theo IP và theo tài khoản (đặc biệt endpoint QR công khai, đăng nhập, đổi điểm).
 - Webhook ngân hàng: xác thực chữ ký, kiểm tra idempotency, so khớp số tiền và mã đơn.

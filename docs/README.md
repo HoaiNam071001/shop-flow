@@ -18,8 +18,9 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 | 11  | [Chi tiết chức năng theo role](11-role-features-detail.md)   | Từng role làm được gì, quy tắc, permission, luồng duyệt, quyết định phạm vi MVP |
 | 12  | [Danh sách màn hình](12-screens.md)                          | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe                    |
 | 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn theo ghosthand, design tokens sáng/tối, kế hoạch thiết kế        |
+| 14  | [Đăng nhập, phân quyền, audit](14-auth.md)                   | Luồng token, guard, role mặc định, audit log, seed, phía web, việc chưa làm     |
 |     | [ADR](adr/README.md)                                         | Các quyết định kiến trúc                                                        |
 
 ## Trạng thái
 
-Giai đoạn lập kế hoạch. Chưa có code. Bước kế tiếp: khởi tạo monorepo và làm tuần 1 của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp).
+Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: giới hạn đăng nhập sai, test tích hợp với DB thật trong CI. Bước kế tiếp: tuần 2, catalog động.

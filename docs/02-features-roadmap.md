@@ -37,8 +37,8 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 
 ### MVP: một chi nhánh chạy được, schema sẵn cho nhiều chi nhánh
 
-- [ ] Monorepo, CI, Docker Compose, cấu hình chuẩn ([08-engineering-standards.md](08-engineering-standards.md))
-- [ ] Auth, role, permission, phạm vi chi nhánh, audit log
+- [x] Monorepo, CI, Docker Compose, cấu hình chuẩn ([08-engineering-standards.md](08-engineering-standards.md))
+- [x] Auth, role, permission, phạm vi chi nhánh, audit log ([14-auth.md](14-auth.md)). Còn: giới hạn đăng nhập sai, ép phạm vi chi nhánh trong repository, test tích hợp DB
 - [ ] Catalog động: loại mặt hàng, thuộc tính (JSONB + định nghĩa), danh mục cây, sản phẩm, biến thể, nhóm tùy chọn
 - [ ] Giá theo chi nhánh có hiệu lực thời gian
 - [ ] Bàn, đơn hàng (tại chỗ, mang về), vòng đời đơn (state machine), gộp/tách bill, chuyển bàn, optimistic locking
