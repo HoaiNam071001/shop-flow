@@ -7,6 +7,7 @@ import { RateLimitModule } from '@/common/rate-limit';
 import { REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
 import { getEnv } from '@/config/env';
 import { AuthModule } from '@/modules/auth';
+import { CatalogModule } from '@/modules/catalog';
 import { HealthModule } from '@/modules/health';
 import { PrismaModule } from '@/prisma/prisma.module';
 
@@ -34,6 +35,7 @@ function requestIdFrom(header: string | string[] | undefined): string {
     // Before AuthModule: its guard must run first, so a flood is refused before any DB lookup.
     RateLimitModule,
     AuthModule,
+    CatalogModule,
     HealthModule,
   ],
 })

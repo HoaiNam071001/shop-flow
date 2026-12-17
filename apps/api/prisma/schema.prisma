@@ -17,6 +17,16 @@ enum UserStatus {
   @@map("user_status")
 }
 
+enum AttributeDataType {
+  string
+  number
+  boolean
+  enum
+  date
+
+  @@map("attribute_data_type")
+}
+
 model Organization {
   id        String   @id @default(uuid(7)) @db.Uuid
   name      String
@@ -27,6 +37,9 @@ model Organization {
   users     User[]
   roles     Role[]
   auditLogs AuditLog[]
+
+  productTypes ProductType[]
+  categories   Category[]
 
   @@map("organizations")
 }
@@ -176,4 +189,63 @@ model AuditLog {
   @@index([branchId], map: "idx_audit_logs_branch_id")
   @@index([resourceType, resourceId], map: "idx_audit_logs_resource")
   @@map("audit_logs")
+}
+
+/// A kind of sellable thing (drink, apparel, service...). Defined by data, not by code.
+model ProductType {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  name           String
+  /// Switches other modules read (recipe, batches, serials...). Keys are the catalog key format.
+  behaviors      Json     @default("{}")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  attributes   AttributeDefinition[]
+
+  @@unique([organizationId, key], map: "uq_product_types_organization_id_key")
+  @@map("product_types")
+}
+
+/// One attribute a product type defines. Retired with `deprecated`, never deleted, so old products stay valid.
+model AttributeDefinition {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  productTypeId String            @map("product_type_id") @db.Uuid
+  key           String
+  label         String
+  dataType      AttributeDataType @map("data_type")
+  /// Allowed values for `enum`: [{ "value": "s", "label": "S" }]. Null for every other type.
+  options       Json?
+  required      Boolean           @default(false)
+  filterable    Boolean           @default(false)
+  deprecated    Boolean           @default(false)
+  sort          Int               @default(0)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  productType ProductType @relation(fields: [productTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([productTypeId, key], map: "uq_attribute_definitions_product_type_id_key")
+  @@map("attribute_definitions")
+}
+
+/// Category tree for the whole chain. Adjacency list: the tree is small and is read whole.
+model Category {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  parentId       String?  @map("parent_id") @db.Uuid
+  name           String
+  sort           Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent       Category?    @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]   @relation("CategoryTree")
+
+  @@index([organizationId, parentId], map: "idx_categories_organization_id_parent_id")
+  @@map("categories")
 }
