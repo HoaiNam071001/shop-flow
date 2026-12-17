@@ -19,9 +19,9 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 | 12  | [Danh sách màn hình](12-screens.md)                          | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe                    |
 | 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn theo ghosthand, design tokens sáng/tối, kế hoạch thiết kế        |
 | 14  | [Đăng nhập, phân quyền, audit](14-auth.md)                   | Luồng token, guard, role mặc định, audit log, seed, phía web, việc chưa làm     |
-| 15  | [Catalog động](15-catalog.md)                                | Loại mặt hàng, thuộc tính, danh mục: bảng, API, khác biệt so với kế hoạch       |
+| 15  | [Catalog động](15-catalog.md)                                | Loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể: bảng, API, khác biệt so với kế hoạch       |
 |     | [ADR](adr/README.md)                                         | Các quyết định kiến trúc                                                        |
 
 ## Trạng thái
 
-Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: test tích hợp với DB thật trong CI. Tuần 2 (catalog động) đang làm: loại mặt hàng, thuộc tính, danh mục đã có ([15-catalog.md](15-catalog.md)); còn sản phẩm, biến thể, tùy chọn, giá.
+Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: test tích hợp với DB thật trong CI. Tuần 2 (catalog động) đang làm: loại mặt hàng, thuộc tính, danh mục sản phẩm, biến thể, nhóm tùy chọn và form thuộc tính động trên web đã có ([15-catalog.md](15-catalog.md)); còn giá theo chi nhánh và màn quản trị sản phẩm.

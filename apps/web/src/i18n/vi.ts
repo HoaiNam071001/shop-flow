@@ -1,5 +1,11 @@
 /** Vietnamese UI strings. Every user-visible text goes through `t()`. */
 export const vi = {
+  'catalog.save': 'Lưu thuộc tính',
+  'catalog.choose': 'Chọn giá trị',
+  'catalog.retired': 'đã ngừng dùng',
+  'catalog.required': '{label} *',
+  'catalog.invalid': 'Vui lòng nhập giá trị hợp lệ.',
+  'catalog.empty': 'Không có thuộc tính.',
   'app.name': 'ShopFlow',
   'app.tagline': 'Nền tảng bán hàng và quản lý cho cửa hàng nhiều chi nhánh.',
   'health.label': 'Máy chủ',

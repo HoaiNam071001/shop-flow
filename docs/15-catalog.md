@@ -1,4 +1,4 @@
-# Catalog động (tuần 2, phần 1)
+# Catalog động (tuần 2)
 
 Kế hoạch: [04-data-model.md](04-data-model.md) mục 3.2 và [ADR-0004](adr/0004-hybrid-dynamic-catalog.md). Phần này mới có **loại mặt hàng, thuộc tính, danh mục**. Chưa có sản phẩm, biến thể, tùy chọn, giá.
 
@@ -37,10 +37,20 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - **Catalog ở cấp tổ chức**, chưa có `branch_id`. Món riêng chi nhánh và bật/ẩn theo chi nhánh làm cùng sản phẩm (V2 theo kế hoạch).
 - Hai ràng buộc ở DB mà Prisma không diễn tả được, đặt trong migration: `enum` phải có `options` và ngược lại; danh mục không là cha của chính nó.
 
-## 4. Chưa làm
+## 4. Sản phẩm, biến thể, nhóm tùy chọn
 
-- Sản phẩm, biến thể, nhóm tùy chọn, giá chi nhánh, bật/ẩn theo chi nhánh.
-- Form động trên web sinh từ định nghĩa (dùng `buildAttributesSchema`).
+- **Nhóm tùy chọn** (`option_groups` + `option_values`): dùng chung giữa sản phẩm (size, đường, đá...). Giá trị bị ngừng dùng thì đánh dấu `deprecated`, không xóa. Sản phẩm gắn nhóm qua `product_option_links`.
+- **Sản phẩm** (`products`): thuộc một loại mặt hàng, `attributes` là jsonb được kiểm bằng `buildAttributesSchema` (cùng schema với form web). Thuế lưu `tax_rate_bps` (0..10000).
+- **Biến thể** (`product_variants`): `sku` duy nhất trong tổ chức, `barcode` duy nhất khi có (partial unique index), `base_price` là số nguyên đơn vị nhỏ nhất, `option_values` là `{groupId: valueId}`. Hai biến thể của cùng sản phẩm không được trùng tổ hợp tùy chọn (sản phẩm không có tùy chọn chỉ có một biến thể).
+- **Trạng thái**: `draft → active`, `active → discontinued`, `discontinued → active`; không quay về `draft`. Chuyển sang `active` cần ít nhất một biến thể đang bán.
+- DB có thêm CHECK: `tax_rate_bps` trong khoảng, `base_price >= 0`.
+- Endpoint: `GET/POST /catalog/option-groups`, `PATCH /:id`, `POST /:id/values`, `PATCH /:id/values/:valueId`; `GET/POST /catalog/products` (lọc `categoryId`, `status`, phân trang cursor), `GET/PATCH /catalog/products/:id`, `POST /:id/variants`, `PATCH /:id/variants/:variantId`. Ghi cần `catalog.manage`, đọc cần `menu.view`.
+- **Web**: `apps/web/src/features/catalog` có form thuộc tính động (`AttributesForm`) sinh từ định nghĩa, validate bằng `buildAttributesSchema`; thuộc tính đã ngừng dùng chỉ hiện khi sản phẩm còn giá trị.
+
+## 5. Chưa làm
+
+- Giá theo chi nhánh (price book), nhóm modifier, bật/ẩn theo chi nhánh.
+- Màn quản trị web (danh sách/sửa sản phẩm) nối form với API.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
 - Xóa danh mục (cần biết sản phẩm nào đang dùng).
