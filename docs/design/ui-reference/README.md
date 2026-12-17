@@ -33,7 +33,7 @@ Hai theme `light` (mặc định) và `dark` (Slate), chọn bằng `data-theme`
 | Nhấn | `accent`, `accent-hover`, `accent-text`, `on-accent` | Nút chính, mục chọn; link; chữ trên nền nhấn |
 | Nhấn nhạt | `accent-subtle`, `accent-subtle-text` | Nhãn "Mới", dòng chọn, mục thanh bên đang chọn |
 | Thành công | `success`, `success-subtle`, `success-text` | Đã xong, đã thanh toán, đang kết nối |
-| Cảnh báo | `warning`, `warning-subtle`, `warning-text` | Đã gửi bếp, chờ duyệt, sắp hết |
+| Cảnh báo (cam) | `warning`, `warning-subtle`, `warning-text` | Nhãn Đã gửi bếp, chờ duyệt, sắp hết. Nền đặc `warning` chỉ cho biểu tượng và chấm, không đặt chữ |
 | Nguy hiểm | `danger`, `danger-hover`, `danger-subtle`, `danger-text` | Hủy, lỗi, tạm hết |
 | Lớp phủ | `overlay` | Nền sau hộp thoại |
 | Đảo màu | `bg-inverse`, `text-inverse` | Tooltip |
@@ -70,7 +70,7 @@ Font **Segoe UI Variable** trên Windows, **Plus Jakarta Sans** ở nơi khác (
 
 | Bề mặt | Bố cục |
 |---|---|
-| POS (tablet ngang ≥ 1280×800) | Thanh tiêu đề `bg-chrome` · `Sidebar` danh mục · lưới `ProductTile` · cột đơn với `OrderLine` và hai nút `xl` (Gửi bếp `warning`, Thanh toán `primary`) · thanh trạng thái (ca, kết nối) |
+| POS (tablet ngang ≥ 1280×800) | Thanh tiêu đề `bg-chrome` · `Sidebar` danh mục · lưới `ProductTile` · cột đơn với `OrderLine` và hai nút `xl` (Gửi bếp nút thường, Thanh toán `primary`) · thanh trạng thái (ca, kết nối) |
 | KDS | Chữ `body-lg` trở lên, thẻ đơn theo cột trạng thái |
 | Trang QR (điện thoại) | Một cột, danh mục cuộn ngang, thanh giỏ cố định đáy |
 | Quản trị | `Sidebar` 216px (mục chọn: nền `accent-subtle` + vạch trái accent) · `Toolbar` · `Table` trong `Card` · bộ lọc trong `Sheet` · thanh trạng thái |

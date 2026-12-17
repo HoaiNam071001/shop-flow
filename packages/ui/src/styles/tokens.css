@@ -32,9 +32,9 @@
   --success-subtle: rgba(62, 155, 92, 0.1);
   --success-text: #2e7d48;
   --neutral: #636a76;
-  --warning: #9a5f12;
-  --warning-subtle: rgba(200, 137, 58, 0.12);
-  --warning-text: #8a5410;
+  --warning: #ea580c;
+  --warning-subtle: rgba(249, 115, 22, 0.12);
+  --warning-text: #c2410c;
   --danger: #d6343a;
   --danger-hover: #bc2a30;
   --danger-subtle: rgba(214, 52, 58, 0.08);
@@ -101,9 +101,9 @@
   --success-subtle: rgba(74, 222, 128, 0.14);
   --success-text: #4ade80;
   --neutral: #9aa6b8;
-  --warning: #facc15;
-  --warning-subtle: rgba(250, 204, 21, 0.14);
-  --warning-text: #facc15;
+  --warning: #fb923c;
+  --warning-subtle: rgba(251, 146, 60, 0.18);
+  --warning-text: #fdba74;
   --danger: #f87171;
   --danger-hover: #f98a8a;
   --danger-subtle: rgba(248, 113, 113, 0.16);

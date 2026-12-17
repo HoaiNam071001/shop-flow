@@ -30,7 +30,7 @@
 | Viền       | `border` / `border-strong`                                           | `#E6E8EC` / `#D3D6DC`                                                                              | `#343D4D` / `#4A5568`             |
 | Chữ        | `text` / `text-secondary` / `text-tertiary`                          | `#16181D` / `#636A76` / `#9AA0AA`                                                                  | `#F1F5F9` / `#9AA6B8` / `#6B7689` |
 | Nhấn       | `accent` / `accent-text` / `on-accent`                               | `#4F6BED` / `#3B55CF` / trắng                                                                      | `#60A5FA` / `#93C5FD` / `#0B1B33` |
-| Trạng thái | `success` / `warning` / `danger` (+ `-subtle`, `-text`)              | `#2E7D48` / `#9A5F12` / `#D6343A`                                                                  | `#4ADE80` / `#FACC15` / `#F87171` |
+| Trạng thái | `success` / `warning` / `danger` (+ `-subtle`, `-text`)              | `#2E7D48` / `#EA580C` (cam) / `#D6343A`                                                            | `#4ADE80` / `#FB923C` / `#F87171` |
 | Danh mục   | `cat-<màu>` + `-tint` 16% / `-soft` 8% / `-ink`                      | orange, green, pink, gold, teal, indigo                                                            | tint 24% / soft 12%               |
 | Bo góc     | `radius-xs` / `sm` / `md` / `lg`                                     | 5 / 7 / 9 / 12 px                                                                                  |                                   |
 | Kích thước | `size-control-sm/md/lg`, `size-row`, `size-touch`, `size-touch-lg`   | 24 / 30 / 34, 36, 44, 48 px                                                                        |                                   |
@@ -66,6 +66,6 @@ Bản thiết kế được lưu trên canvas Design của Claude; khi chốt s�
 - Món đã gửi bếp có nhãn "Đã gửi bếp", không giảm được số lượng (phải qua yêu cầu hủy).
 - Món tạm hết hiện mờ kèm nhãn, không chọn được.
 - Nút chính đặt đáy cột đơn: "Gửi bếp (n)" và "Thanh toán"; tổng tiền 22px, chữ số đều độ rộng.
-- Màu: mỗi danh mục một màu (biểu tượng ở thanh bên, ô viết tắt trên thẻ món, chấm màu ở dòng đơn); nút "Gửi bếp" nền cam pha để phân biệt với "Thanh toán". Màu danh mục là dữ liệu cấu hình (lưu theo danh mục), không viết cứng.
+- Màu: mỗi danh mục một màu (biểu tượng ở thanh bên, ô viết tắt trên thẻ món, chấm màu ở dòng đơn); nút "Gửi bếp" là nút thường, chỉ "Thanh toán" dùng màu nhấn; nhãn "Đã gửi bếp" dùng cam tươi (`warning-subtle` + `warning-text`). Màu danh mục là dữ liệu cấu hình (lưu theo danh mục), không viết cứng.
 - Theo phong cách ghosthand, mục danh mục đang chọn chuyển sang nền `accent-subtle` + vạch trái accent (thay vì tô màu nhấn đặc), giá tiền dùng font mono.
 - Dữ liệu món và giá trong demo là mẫu minh họa.

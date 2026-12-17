@@ -28,9 +28,7 @@ export function App(): ReactNode {
             <Button variant="primary" size="lg">
               {t('demo.primary')}
             </Button>
-            <Button variant="warning" size="lg">
-              {t('demo.kitchen')}
-            </Button>
+            <Button size="lg">{t('demo.kitchen')}</Button>
             <Button size="lg">{t('demo.secondary')}</Button>
             <Badge tone="warning">{t('demo.badge')}</Badge>
           </div>
