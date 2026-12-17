@@ -3,6 +3,7 @@ import { type ReactNode } from 'react';
 import { useAuth, UserMenu } from '@/features/auth';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
+import { Kds } from '@/features/kds';
 import { Pos } from '@/features/pos';
 import { ThemeToggle } from '@/features/theme';
 import { t } from '@/i18n';
@@ -32,6 +33,9 @@ function Screen(): ReactNode {
     token: state.session.accessToken,
     route,
   };
+  if (route === ROUTES.kds || route === ROUTES.kdsStations) {
+    return <Kds access={access} admin={route === ROUTES.kdsStations} />;
+  }
   if (route === ROUTES.pos || route === ROUTES.serve || route.startsWith(ROUTES.order(''))) {
     return <Pos route={route} token={access.token} userId={access.userId} />;
   }
@@ -53,6 +57,7 @@ export function App(): ReactNode {
         <span className={styles.spacer} />
         <a href={ROUTES.home}>{t('home')}</a>
         <a href={ROUTES.pos}>{t('pos')}</a>
+        <a href={ROUTES.kds}>{t('kds')}</a>
         <a href={ROUTES.products}>{t('products')}</a>
         <UserMenu />
         <ThemeToggle />

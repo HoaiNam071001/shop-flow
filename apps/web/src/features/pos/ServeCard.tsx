@@ -15,20 +15,29 @@ export function ServeCard({
   order: Order;
   location: string;
   busy: boolean;
-  serve: () => void;
+  serve: (items: Order['items']) => void;
 }): ReactNode {
-  const ready = order.status === 'ready';
+  const ready = order.items.filter((item) => item.status === 'ready');
   return (
-    <section className="pos-cart" data-cooking={!ready}>
+    <section className="pos-cart" data-cooking={!ready.length}>
       <div className="pos-between">
         <strong>{location}</strong>
         {t(order.status)}
       </div>
       <span>{order.code}</span>
-      <Batches items={order.items.filter((item) => item.status !== 'voided')} />
-      {ready && (
-        <Button variant="primary" disabled={busy} onClick={serve}>
-          {t('served')}
+      <Batches
+        service={{ busy, serve }}
+        items={order.items.filter((item) => item.status !== 'voided')}
+      />
+      {ready.length > 0 && (
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={() => {
+            serve(ready);
+          }}
+        >
+          {t('serveAll')}
         </Button>
       )}
     </section>

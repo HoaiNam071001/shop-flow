@@ -5,7 +5,6 @@ import {
   type SplitOrderLine,
   type MergeOrder,
   type TransferOrder,
-  PAGE_SIZE_MAX,
   orderSchema,
   orderPageSchema,
   tablePageSchema,
@@ -22,30 +21,12 @@ import type { z } from 'zod';
 
 import { getJson, postJson, patchJson, deleteJson } from '@/lib/api-client';
 import { API_PREFIX } from '@/lib/api-constants';
-export type Access = { token: string; userId: string };
-type Request = { token: string; signal: AbortSignal };
+import { pages, type Access, type Request } from '@/lib/pages';
+export { pages, branchesPath, type Access } from '@/lib/pages';
 export const orders = API_PREFIX + '/orders';
-export const branchesPath = API_PREFIX + '/branches';
 const catalog = API_PREFIX + '/catalog';
 export const tables = (branch: string): string => API_PREFIX + '/branches/' + branch + '/tables';
 export const orderPath = (id: string): string => orders + '/' + id;
-export async function pages<T>(
-  path: string,
-  schema: z.ZodType<{ items: T[]; nextCursor: string | null }, z.ZodTypeDef, unknown>,
-  request: Request,
-  filters: Record<string, string> = {},
-): Promise<T[]> {
-  const params = new URLSearchParams({ ...filters, limit: String(PAGE_SIZE_MAX) });
-  const results: T[] = [];
-  for (;;) {
-    const page = await getJson(path + '?' + params.toString(), schema, request);
-    results.push(...page.items);
-    if (!page.nextCursor) {
-      return results;
-    }
-    params.set('cursor', page.nextCursor);
-  }
-}
 export async function floor(
   branchId: string,
   request: Request,
