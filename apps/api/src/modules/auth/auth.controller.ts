@@ -10,9 +10,11 @@ import {
 } from '@shopflow/contracts';
 
 import { RequestId } from '@/common/http/request-id.decorator';
+import { RateLimit } from '@/common/rate-limit';
 import { ZodValidationPipe } from '@/common/validation/zod-validation.pipe';
 
 import { CurrentUser, Public } from './auth.decorators';
+import { LOGIN_RATE_LIMITS, REFRESH_RATE_LIMITS } from './auth.rate-limits';
 import { AuthService } from './auth.service';
 import { type AuthContext } from './auth.types';
 
@@ -21,6 +23,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
+  @RateLimit(...LOGIN_RATE_LIMITS)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(
@@ -31,6 +34,7 @@ export class AuthController {
   }
 
   @Public()
+  @RateLimit(...REFRESH_RATE_LIMITS)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   refresh(

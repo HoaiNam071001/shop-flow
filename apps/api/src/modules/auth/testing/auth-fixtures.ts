@@ -9,6 +9,7 @@ import request from 'supertest';
 import { assert, afterEach, beforeAll, expect, vi } from 'vitest';
 
 import { HttpExceptionFilter } from '@/common/errors/http-exception.filter';
+import { InMemoryRateLimiter, RATE_LIMITER, RateLimitGuard } from '@/common/rate-limit';
 import { AuditRepository, AuditService, type AuditRow, type AuditStore } from '@/modules/audit';
 import { AUTH_CONFIG, type AuthConfig } from '@/modules/auth/auth.config';
 import { MS_PER_SECOND } from '@/modules/auth/auth.constants';
@@ -215,6 +216,8 @@ export async function start(): Promise<Fixture> {
       TokenService,
       SessionService,
       AuthService,
+      { provide: RATE_LIMITER, useValue: new InMemoryRateLimiter() },
+      { provide: APP_GUARD, useClass: RateLimitGuard },
       { provide: APP_GUARD, useClass: JwtAuthGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
     ],

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 
+import { RateLimitModule } from '@/common/rate-limit';
 import { REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
 import { getEnv } from '@/config/env';
 import { AuthModule } from '@/modules/auth';
@@ -30,6 +31,8 @@ function requestIdFrom(header: string | string[] | undefined): string {
       }),
     }),
     PrismaModule,
+    // Before AuthModule: its guard must run first, so a flood is refused before any DB lookup.
+    RateLimitModule,
     AuthModule,
     HealthModule,
   ],
