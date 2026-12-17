@@ -65,6 +65,14 @@ const resources: Record<string, unknown> = {
 };
 function writeMock(conflict: boolean) {
   return vi.fn((url: string, init: RequestInit) => {
+    if (!conflict && url.startsWith('kitchen/')) {
+      return Response.json({
+        orderId: id,
+        orderVersion: 2,
+        orderStatus: 'served',
+        item: { ...item, status: 'served', sentAt: new Date().toISOString() },
+      });
+    }
     if (conflict) {
       return Response.json(
         {
@@ -91,7 +99,17 @@ function queuePage(url: string, status: string, writes: number) {
   const params = new URLSearchParams(url.split('?')[1]);
   const matches = params.get('branchId') === branchId && params.get('status') === status && !writes;
   return Response.json(
-    page(matches ? [{ ...order, status, items: [{ ...item, status: 'sent', batch: 1 }] }] : []),
+    page(
+      matches
+        ? [
+            {
+              ...order,
+              status,
+              items: [{ ...item, status: status === 'ready' ? 'ready' : 'sent', batch: 1 }],
+            },
+          ]
+        : [],
+    ),
   );
 }
 function mount(route = ROUTES.order(id), conflict = false, status = '') {
@@ -225,18 +243,18 @@ it('uses the returned version when removing an edited item', async () => {
   });
 });
 
-it('serves a ready order by version and refreshes the queue', async () => {
+it('serves a ready line and refreshes the queue', async () => {
   const { user, writes } = mount(ROUTES.serve, false, 'ready');
   expect(await screen.findByText(table.code)).toBeInTheDocument();
   expect(screen.getByText(/Kem/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: t('serve') })).toHaveAttribute('aria-current', 'page');
   await user.click(screen.getByRole('button', { name: t('served') }));
   expect(await screen.findByText(t('noWaiting'))).toBeInTheDocument();
-  expect(writes.mock.calls[0]?.[0]).toBe(path + '/status');
+  expect(writes.mock.calls[0]?.[0]).toBe('kitchen/items/' + item.id + '/status');
   expect(writes.mock.calls[0]?.[1].method).toBe('POST');
   expect(JSON.parse(z.string().parse(writes.mock.calls[0]?.[1].body))).toEqual({
-    version: order.version,
-    status: 'served',
+    from: 'ready',
+    to: 'served',
   });
 });
 it.each(['confirmed', 'in_progress'])('keeps %s read-only', async (status) => {

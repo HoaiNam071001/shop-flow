@@ -28,7 +28,7 @@ async function toRequestError(response: Response): Promise<ApiRequestError> {
   return new ApiRequestError(response.status, parsed.success ? parsed.data.error.code : undefined);
 }
 
-async function send(path: string, options: RequestOptions): Promise<Response> {
+export async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers = new Headers();
   if (options.body !== undefined) {
     headers.set('content-type', 'application/json');

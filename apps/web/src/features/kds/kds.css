@@ -1,0 +1,81 @@
+.kds nav,
+.kds form,
+.kds article,
+.kds label,
+.kds aside {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.kds form,
+.kds article,
+.kds aside {
+  flex-direction: column;
+  align-items: stretch;
+}
+.kds :is(button, input, select, a, label) {
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+}
+.kds a,
+.kds aside button {
+  display: flex;
+  align-items: center;
+}
+.kds-board,
+.kds-admin {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.kds-admin {
+  grid-template-columns: 1fr 2fr;
+}
+.kds article,
+.kds-item,
+.kds select,
+.kds input,
+.kds form {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  background: var(--bg-content);
+  color: inherit;
+}
+.kds article {
+  margin-bottom: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.kds-item {
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  white-space: normal;
+}
+.kds-item strong {
+  display: block;
+}
+.kds article > strong,
+.kds-item strong + strong {
+  text-decoration: underline;
+}
+.kds [data-wait='warning'] {
+  background: var(--warning-subtle);
+  color: var(--warning-text);
+}
+.kds [data-wait='danger'] {
+  background: var(--danger-subtle);
+  color: var(--danger-text);
+}
+.kds select[multiple] {
+  min-height: calc(3 * var(--size-touch));
+}
+.kds-board {
+  font-size: larger;
+  line-height: normal;
+}
+.kds option {
+  padding: var(--space-3);
+  min-height: var(--size-touch);
+}

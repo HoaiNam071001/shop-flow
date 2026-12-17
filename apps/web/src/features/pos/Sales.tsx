@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 import { ApiRequestError, getJson } from '@/lib/api-client';
+import { useBranchEvents } from '@/lib/realtime';
 
 import { SalesPanels } from './SalesPanels';
 import { tables, change, orderPath, type Access, type Change } from './data';
@@ -70,6 +71,11 @@ function useSales({ id, access: { token, userId } }: Props) {
 }
 export function Sales(props: Props): ReactNode {
   const { query, notice, mutation, busy, error } = useSales(props);
+  useBranchEvents(query.data?.branchId, props.access.token, (event) => {
+    if (event.orderId === props.id) {
+      void query.refetch();
+    }
+  });
   if (query.isPending) {
     return t('loading');
   }

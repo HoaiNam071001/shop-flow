@@ -8,8 +8,12 @@ import { t } from '@/i18n';
 import type { Controls } from './Sales';
 import { Stepper } from './Stepper';
 import { TextDialog } from './TextDialog';
-type Props = { item: OrderItem; controls: Controls | undefined };
-export function Line({ item, controls }: Props): ReactNode {
+type Props = {
+  service?: { busy: boolean; serve: (items: OrderItem[]) => void } | undefined;
+  item: OrderItem;
+  controls: Controls | undefined;
+};
+export function Line({ item, controls, service }: Props): ReactNode {
   const [edit, setEdit] = useState(false);
 
   return (
@@ -24,7 +28,8 @@ export function Line({ item, controls }: Props): ReactNode {
         <div key={m.modifierId}>{m.name}</div>
       ))}
       {item.note && <p>{item.note}</p>}
-      {item.status === 'voided' && t('voided')}
+      {t(item.status)}
+      {serveAction(item, service)}
       {controls && item.status === 'pending' && (
         <div className="pos-row">
           <Stepper item={item} controls={controls} />
@@ -56,5 +61,20 @@ export function Line({ item, controls }: Props): ReactNode {
         />
       )}
     </article>
+  );
+}
+function serveAction(item: OrderItem, service: Props['service']) {
+  if (!service || item.status !== 'ready') {
+    return null;
+  }
+  return (
+    <Button
+      disabled={service.busy}
+      onClick={() => {
+        service.serve([item]);
+      }}
+    >
+      {t('served')}
+    </Button>
   );
 }

@@ -15,9 +15,11 @@ function batches(items: OrderItem[]) {
 export function Batches({
   items,
   controls,
+  service,
 }: {
   items: OrderItem[];
   controls?: Controls;
+  service?: { busy: boolean; serve: (items: OrderItem[]) => void };
 }): ReactNode {
   return (
     <div className="pos-lines">
@@ -28,7 +30,7 @@ export function Batches({
             {batch === null ? t('pending') : t('batch')} {batch}
           </h3>
           {items.map((item) => (
-            <Line key={item.id} item={item} controls={controls} />
+            <Line key={item.id} item={item} controls={controls} service={service} />
           ))}
         </section>
       ))}

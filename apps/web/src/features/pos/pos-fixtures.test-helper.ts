@@ -25,6 +25,9 @@ export const item = {
   taxAmount: 0,
   note: null,
   status: 'pending',
+  stationId: null,
+  sentAt: null,
+  readyAt: null,
   batch: null,
 };
 export const order = {
