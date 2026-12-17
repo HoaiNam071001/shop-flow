@@ -25,7 +25,7 @@ export function ServeCard({
         {t(order.status)}
       </div>
       <span>{order.code}</span>
-      <Batches items={order.items.filter((item) => item.status === 'sent')} />
+      <Batches items={order.items.filter((item) => item.status !== 'voided')} />
       {ready && (
         <Button variant="primary" disabled={busy} onClick={serve}>
           {t('served')}

@@ -34,6 +34,12 @@ Kế hoạch: [02-features-roadmap.md](02-features-roadmap.md) tuần 3, [03-arc
 - Gộp đơn chính vào một bill tách của nó: bill đó thành đơn chính, các bill tách còn lại trỏ về nó. Trong transaction, đơn nguồn được đóng trước vì index được kiểm tra theo từng câu lệnh.
 - Ghi audit `order.transfer`, `order.merge`, `order.split`. Cả ba cần `order.edit`.
 
+### Màn phục vụ
+
+- `#/pos/serve` (P16 "Chờ bưng"): đơn `ready` của chi nhánh lên đầu, có nút "Đã phục vụ" (đổi trạng thái sang `served`, cần `order.send`). Đơn `in_progress` và `confirmed` hiện mờ, chỉ để xem. Tự làm mới 15 giây một lần cho tới khi có realtime ở tuần 4.
+- Trạng thái "xong" hiện là theo **đơn**, chưa theo từng món: trạng thái từng món đến cùng màn bếp (tuần 4).
+- Giao diện điện thoại (dưới 48rem): màn bán hàng chuyển giữa hai tab "Thực đơn" và "Đơn (N món)". Thanh điều hướng con của POS: "Sơ đồ bàn", "Chờ bưng". Đã kiểm tra ở 360×740: không tràn ngang.
+
 ### Khóa lạc quan
 
 Mỗi lệnh sửa đơn gửi `version` client đang thấy. Lệch → 409 `ORDER_VERSION_CONFLICT`, `details.currentVersion`. Web tải lại đơn và báo "đơn vừa được người khác sửa". Ghi đơn và dòng món nằm trong một transaction có điều kiện `version`.
@@ -68,7 +74,6 @@ Quyền mới: `table.view`, `order.edit`, `order.send` (Phục vụ trở lên)
 
 ## 4. Chưa làm
 
-- Giao diện phục vụ trên điện thoại.
 - Web chưa hiện nút hủy đơn đã gửi bếp: session web chỉ có vai trò, chưa có danh sách quyền theo chi nhánh để biết người dùng có `order.void`.
 - Màn quản lý bàn và cấu hình VAT chi nhánh trên web (API bàn đã có; đổi `prices_include_tax` chưa có API).
 - Test tích hợp với DB thật trong CI (chung với các module khác).

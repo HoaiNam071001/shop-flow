@@ -94,6 +94,9 @@
   overflow-x: auto;
   white-space: nowrap;
 }
+.pos nav.pos-row > * {
+  flex-shrink: 0;
+}
 .pos .sf-modal label:has(input[type='checkbox']) {
   justify-content: flex-start;
 }
