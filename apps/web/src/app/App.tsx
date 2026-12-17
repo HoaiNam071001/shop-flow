@@ -5,6 +5,7 @@ import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
 import { Pos } from '@/features/pos';
 import { ThemeToggle } from '@/features/theme';
+import { UiGallery } from '@/features/ui-gallery';
 import { t } from '@/i18n';
 
 import styles from './App.module.css';
@@ -14,6 +15,9 @@ import { ROUTES, useRoute } from './routes';
 function Screen(): ReactNode {
   const route = useRoute();
   const { state } = useAuth();
+  if (import.meta.env.DEV && route === ROUTES.ui) {
+    return <UiGallery />;
+  }
   const adminRoutes = [
     ROUTES.categories,
     ROUTES.optionGroups,
