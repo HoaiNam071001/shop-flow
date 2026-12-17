@@ -40,8 +40,10 @@ export const tableSchema = z.object({
   seats: z.number().int().nullable(),
   sort: z.number().int(),
   isActive: z.boolean(),
-  /** The table's open order (draft..served), if any: a table has at most one. */
+  /** The table's main open order (draft..served), if any: a table has at most one. */
   openOrderId: id.nullable(),
+  /** Every open order at the table: the main one first, then bills split off it. */
+  openOrderIds: z.array(id),
 });
 
 export const tableListQuerySchema = cursorQuerySchema.extend({ cursor: id.optional() });

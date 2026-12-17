@@ -12,7 +12,10 @@ export const ORDER_ITEM_MODIFIERS_MAX = 50;
 export const ORDER_CHANNELS = ['dine_in', 'takeaway'] as const;
 export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 
-/** docs/04-data-model.md §4. `paid` and `refunded` arrive with payments (week 5). */
+/**
+ * docs/04-data-model.md §4. `paid` and `refunded` arrive with payments (week 5).
+ * `merged`: the order's lines moved into another order (`mergedIntoId`); it is closed.
+ */
 export const ORDER_STATUSES = [
   'draft',
   'confirmed',
@@ -22,6 +25,7 @@ export const ORDER_STATUSES = [
   'paid',
   'cancelled',
   'refunded',
+  'merged',
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
@@ -35,9 +39,10 @@ export const ORDER_STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly Ord
   paid: ['refunded'],
   cancelled: [],
   refunded: [],
+  merged: [],
 };
 
-/** An order still being worked on. A table has at most one open order. */
+/** An order still being worked on. A table has at most one open order besides split bills. */
 export const OPEN_ORDER_STATUSES = [
   'draft',
   'confirmed',
@@ -163,6 +168,10 @@ export const orderSchema = z.object({
   taxTotal: moneySchema,
   total: moneySchema,
   version: z.number().int(),
+  /** Set once the order was merged into another one (status `merged`). */
+  mergedIntoId: id.nullable(),
+  /** A bill split off `splitFromId`, sitting at the same table. */
+  splitFromId: id.nullable(),
   createdAt: z.string().datetime(),
   items: z.array(orderItemSchema),
 });
