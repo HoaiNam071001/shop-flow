@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { Alert } from '@shopflow/ui';
+import { Fragment, type ReactNode } from 'react';
 import { z } from 'zod';
 
 import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
+import { AdminShell } from './AdminShell';
 import { CategoriesPage } from './CategoriesPage';
 import { ModifierGroupsPage } from './ModifierGroupsPage';
 import { OptionGroupsPage } from './OptionGroupsPage';
@@ -18,30 +20,39 @@ export function Catalog({ route, ...access }: Access & { route: string }): React
     .uuid()
     .safeParse(route.slice(ROUTES.edit('').length));
   const editing = route === ROUTES.create || (route.startsWith(ROUTES.edit('')) && id.success);
-  if (
+  const denied =
     !access.manage &&
     (editing ||
       [ROUTES.categories, ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks].includes(
         route,
-      ))
-  ) {
-    return <p>{t('denied')}</p>;
-  }
+      ));
   return (
-    <section className={styles.panel}>
-      {access.manage ? (
-        <nav className={styles.row}>
-          <a href={ROUTES.categories}>{t('category')}</a>
-          <a href={ROUTES.optionGroups}>{t('groups')}</a>
-          <a href={ROUTES.modifierGroups}>{t('modifierGroups')}</a>
-          <a href={ROUTES.priceBooks}>{t('books')}</a>
-        </nav>
-      ) : null}
-      {content(route, access, editing, id.data)}
-    </section>
+    <AdminShell route={route} manage={access.manage}>
+      {/* Keyed by route so each page starts fresh, while the shell (and its focus) stays. */}
+      <Fragment key={route}>
+        {denied ? (
+          <Alert tone="danger">{t('denied')}</Alert>
+        ) : (
+          page(route, access, editing, id.data)
+        )}
+      </Fragment>
+    </AdminShell>
   );
 }
-function content(route: string, access: Access, editing: boolean, id: string | undefined) {
+/** Pages already built on @shopflow/ui render bare; the rest keep the legacy panel styles. */
+function page(route: string, access: Access, editing: boolean, id: string | undefined): ReactNode {
+  if (!editing && !LEGACY_ROUTES.has(route)) {
+    return <ProductListPage {...access} />;
+  }
+  return <section className={styles.panel}>{content(route, access, id)}</section>;
+}
+const LEGACY_ROUTES = new Set([
+  ROUTES.categories,
+  ROUTES.modifierGroups,
+  ROUTES.optionGroups,
+  ROUTES.priceBooks,
+]);
+function content(route: string, access: Access, id: string | undefined): ReactNode {
   switch (route) {
     case ROUTES.categories:
       return <CategoriesPage {...access} />;
@@ -52,6 +63,6 @@ function content(route: string, access: Access, editing: boolean, id: string | u
     case ROUTES.priceBooks:
       return <PriceBooksPage {...access} />;
     default:
-      return editing ? <ProductEditPage {...access} id={id} /> : <ProductListPage {...access} />;
+      return <ProductEditPage {...access} id={id} />;
   }
 }

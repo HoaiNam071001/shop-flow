@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, it, expect, vi } from 'vitest';
 
@@ -29,16 +29,19 @@ const product = {
   variants: [{ ...variant, id, isActive: true, sort: 0 }],
 };
 const page = (items: unknown[]) => ({ items, nextCursor: null });
+const requested: string[] = [];
+type Stubs = { modifiers?: unknown[]; categories?: () => Response };
 function mount(
   route: string,
   manage = true,
   response: () => Response = () => Response.json(product),
-  modifiers: unknown[] = [],
+  { modifiers = [], categories = () => Response.json([]) }: Stubs = {},
 ) {
   const bodies: unknown[] = [];
   vi.stubGlobal(
     'fetch',
     catalogApi((url: string, init: RequestInit) => {
+      requested.push(url);
       if (typeof init.body === 'string') {
         bodies.push(JSON.parse(init.body));
       }
@@ -46,7 +49,7 @@ function mount(
         return Response.json(page(modifiers));
       }
       if (url.endsWith('/categories')) {
-        return Response.json([]);
+        return categories();
       }
       if (url.endsWith('/product-types')) {
         return Response.json(page([type]));
@@ -66,12 +69,13 @@ function mount(
   return bodies;
 }
 afterEach(() => {
+  requested.length = 0;
   vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
 });
 it('loads an empty list', async () => {
   mount(ROUTES.products, true, () => Response.json(page([])));
-  expect(screen.getByText(t('loading'))).toBeVisible();
+  expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
   expect(await screen.findByText(t('empty'))).toBeVisible();
 });
 it('shows a list failure', async () => {
@@ -80,12 +84,73 @@ it('shows a list failure', async () => {
 });
 it('hides write links without permission', async () => {
   mount(ROUTES.products, false, () => Response.json(page([product])));
+  const main = screen.getByRole('heading', { level: 1, name: t('products') });
   expect(await screen.findByText(product.name)).toBeVisible();
-  expect(screen.queryByRole('link')).toBeNull();
+  expect(main).toBeVisible();
+  expect(screen.queryByRole('link', { name: t('create') })).toBeNull();
+  expect(screen.queryByRole('link', { name: product.name })).toBeNull();
+});
+it('when only categories fail then the product list still shows with a warning', async () => {
+  mount(ROUTES.products, true, () => Response.json(page([product])), {
+    categories: () => new Response(null, { status: 500 }),
+  });
+  expect(await screen.findByText(product.name)).toBeVisible();
+  expect(await screen.findByText(t('catalog.categoriesFailed'))).toBeVisible();
+  expect(screen.queryByText(t('failed'))).toBeNull();
+});
+it('when the user can manage then the sidebar lists every catalog section', async () => {
+  mount(ROUTES.products, true, () => Response.json(page([product])));
+  const nav = screen.getByRole('navigation', { name: t('catalog.nav') });
+  expect(await screen.findByText(product.name)).toBeVisible();
+  for (const key of ['products', 'category', 'groups', 'modifierGroups', 'books'] as const) {
+    expect(within(nav).getByRole('link', { name: t(key) })).toBeVisible();
+  }
+});
+it('when the user cannot manage then the sidebar shows only products', async () => {
+  mount(ROUTES.products, false, () => Response.json(page([product])));
+  const nav = screen.getByRole('navigation', { name: t('catalog.nav') });
+  expect(await screen.findByText(product.name)).toBeVisible();
+  expect(within(nav).getAllByRole('link')).toHaveLength(1);
+});
+it('when a status filter is chosen in the sheet then the list is requested with it', async () => {
+  const user = userEvent.setup();
+  mount(ROUTES.products, true, () => Response.json(page([product])));
+  await user.click(await screen.findByRole('button', { name: t('catalog.filters') }));
+  const sheet = screen.getByRole('dialog', { name: t('catalog.filters') });
+  await user.selectOptions(within(sheet).getByLabelText(t('status')), 'active');
+  await waitFor(() => {
+    expect(requested.some((url) => url.includes('status=active'))).toBe(true);
+  });
+  expect(
+    screen.getByRole('button', { name: t('catalog.filtersCount').replace('{count}', '1') }),
+  ).toBeInTheDocument();
+});
+it.each([ROUTES.create, ROUTES.edit(id), ROUTES.products])(
+  'when on %s then Products is the current section',
+  (route) => {
+    mount(route, true, () => Response.json(page([])));
+    const nav = screen.getByRole('navigation', { name: t('catalog.nav') });
+    expect(within(nav).getByRole('link', { name: t('products') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  },
+);
+it('when on categories then Categories is the current section', () => {
+  mount(ROUTES.categories, true);
+  const nav = screen.getByRole('navigation', { name: t('catalog.nav') });
+  expect(within(nav).getByRole('link', { name: t('category') })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(within(nav).getByRole('link', { name: t('products') })).not.toHaveAttribute(
+    'aria-current',
+  );
 });
 it('blocks direct edit links', () => {
   mount(ROUTES.edit(id), false);
-  expect(screen.getByText(t('denied'))).toBeVisible();
+  expect(screen.getByRole('alert')).toHaveTextContent(t('denied'));
+  expect(screen.getByRole('navigation', { name: t('catalog.nav') })).toBeVisible();
 });
 async function create() {
   const user = userEvent.setup();
@@ -156,10 +221,9 @@ it('saves modifier groups in selection order', async () => {
     sort: 0,
     modifiers: [],
   };
-  const bodies = mount(ROUTES.edit(id), true, () => Response.json(product), [
-    group,
-    { ...group, id: second, name: 'Extras' },
-  ]);
+  const bodies = mount(ROUTES.edit(id), true, () => Response.json(product), {
+    modifiers: [group, { ...group, id: second, name: 'Extras' }],
+  });
   await user.click(await screen.findByLabelText('Extras'));
   await user.click(screen.getByLabelText(group.name));
   await user.click(screen.getByText(t('saveChanges')));

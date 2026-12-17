@@ -1,0 +1,26 @@
+.layout {
+  display: grid;
+  grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.content {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.sidebar {
+  position: sticky;
+  top: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.thumb {
+  display: block;
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.more {
+  justify-self: center;
+}

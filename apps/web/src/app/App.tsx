@@ -40,9 +40,7 @@ function Screen(): ReactNode {
     return <Pos route={route} token={access.token} userId={access.userId} />;
   }
   if (route.startsWith(ROUTES.products) || adminRoutes.includes(route)) {
-    return (
-      <Catalog key={route} {...access} manage={state.session.user.canManageCatalog === true} />
-    );
+    return <Catalog {...access} manage={state.session.user.canManageCatalog === true} />;
   }
   return <Welcome />;
 }
