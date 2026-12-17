@@ -4,6 +4,7 @@
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [ui-reference/](ui-reference/README.md)          | Bản tham chiếu nền UI **ShopFlow UI**: `tokens.json` (nguồn sự thật của token sáng/tối), stylesheet và bundle component React, hướng dẫn và bản xem trước của 39 component |
 | [ui-reference/pos-demo/](ui-reference/pos-demo/) | Mã nguồn bản demo màn P03 Bán hàng                                                                                                                                         |
+| [wireframes/](wireframes/README.md)              | 5 ảnh phác thảo do AI tạo (P02, P03, P08, K02, C07) để thảo luận bố cục. **Không phải đặc tả**                                                                             |
 
 Bản có xem trước trực tiếp (riêng tư, chỉ chủ tài khoản mở được):
 
