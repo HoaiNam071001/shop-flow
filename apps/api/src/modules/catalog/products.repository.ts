@@ -9,13 +9,13 @@ import {
   type VariantInput,
 } from '@shopflow/contracts';
 
+import { orConflict } from '@/common/errors/unique-conflict';
 import { toInputJsonObject } from '@/common/json';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { type AttributeMatch } from './attribute-filter';
 import { productInclude, toProduct, toVariant } from './products.mapper';
 import { type ProductFilter, type ProductStore } from './products.types';
-import { orConflict } from './unique-conflict';
 
 const DUPLICATE_VARIANT = 'This SKU or barcode is already used by another variant';
 

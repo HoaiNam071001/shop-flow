@@ -94,6 +94,7 @@ model Product {
 
 /// One purchasable combination of a product (Size L + Hot). Price is integer minor units.
 model ProductVariant {
+  orderItems     OrderItem[]
   priceBookItems PriceBookItem[]
   id             String          @id @default(uuid(7)) @db.Uuid
   organizationId String          @map("organization_id") @db.Uuid
@@ -216,13 +217,14 @@ model ModifierGroup {
 }
 
 model Modifier {
-  id             String   @id @default(uuid(7)) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
-  name           String
-  isActive       Boolean  @default(true) @map("is_active")
-  sort           Int      @default(0)
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  orderItemModifiers OrderItemModifier[]
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  organizationId     String              @map("organization_id") @db.Uuid
+  name               String
+  isActive           Boolean             @default(true) @map("is_active")
+  sort               Int                 @default(0)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   modifierGroupId String        @map("modifier_group_id") @db.Uuid

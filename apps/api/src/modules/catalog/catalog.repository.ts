@@ -11,11 +11,11 @@ import {
   type UpdateProductType,
 } from '@shopflow/contracts';
 
+import { orConflict } from '@/common/errors/unique-conflict';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { PRODUCT_TYPE_INCLUDE, toAttribute, toCategory, toProductType } from './catalog.mapper';
 import { type CatalogStore } from './catalog.types';
-import { orConflict } from './unique-conflict';
 
 @Injectable()
 export class CatalogRepository implements CatalogStore {

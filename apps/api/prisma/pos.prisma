@@ -1,0 +1,148 @@
+/// POS: tables, orders and their lines (docs/04-data-model.md §3.5, docs/16-pos.md).
+
+enum OrderChannel {
+  dine_in
+  takeaway
+
+  @@map("order_channel")
+}
+
+enum OrderStatus {
+  draft
+  confirmed
+  in_progress
+  ready
+  served
+  paid
+  cancelled
+  refunded
+
+  @@map("order_status")
+}
+
+enum OrderItemStatus {
+  pending
+  sent
+  voided
+
+  @@map("order_item_status")
+}
+
+/// A table of one branch. Its state (free / occupied) comes from its open order, not a column.
+model PosTable {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  code           String
+  zone           String?
+  seats          Int?
+  sort           Int      @default(0)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  orders       Order[]
+
+  @@unique([branchId, code], map: "uq_tables_branch_id_code")
+  @@index([organizationId], map: "idx_tables_organization_id")
+  @@map("tables")
+}
+
+/// Daily order numbers per branch: `HN01-20261216-0042`. The day is the branch's local date.
+model OrderSequence {
+  branchId  String @map("branch_id") @db.Uuid
+  day       String
+  lastValue Int    @map("last_value")
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@id([branchId, day])
+  @@map("order_sequences")
+}
+
+/// An order. Totals are recomputed and stored on every change; `version` is the optimistic lock.
+model Order {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  branchId         String       @map("branch_id") @db.Uuid
+  code             String
+  channel          OrderChannel
+  status           OrderStatus  @default(draft)
+  tableId          String?      @map("table_id") @db.Uuid
+  guestCount       Int?         @map("guest_count")
+  note             String?
+  /// Snapshot of `branches.prices_include_tax` when the order was created.
+  pricesIncludeTax Boolean      @map("prices_include_tax")
+  subtotal         Int          @default(0)
+  taxTotal         Int          @default(0) @map("tax_total")
+  total            Int          @default(0)
+  version          Int          @default(0)
+  /// Highest send batch so far; the next send is `lastBatch + 1`.
+  lastBatch        Int          @default(0) @map("last_batch")
+  clientId         String?      @map("client_id") @db.Uuid
+  cancelReason     String?      @map("cancel_reason")
+  createdById      String       @map("created_by_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  table        PosTable?    @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  createdBy    User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items        OrderItem[]
+
+  @@unique([branchId, code], map: "uq_orders_branch_id_code")
+  @@unique([branchId, clientId], map: "uq_orders_branch_id_client_id")
+  @@index([branchId, createdAt(sort: Desc)], map: "idx_orders_branch_id_created_at")
+  @@index([branchId, status], map: "idx_orders_branch_id_status")
+  @@index([tableId], map: "idx_orders_table_id")
+  @@index([organizationId], map: "idx_orders_organization_id")
+  @@index([createdById], map: "idx_orders_created_by_id")
+  @@map("orders")
+}
+
+/// A line as sold. Name, prices and tax rate are snapshots: editing the catalog never changes it.
+model OrderItem {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  orderId    String          @map("order_id") @db.Uuid
+  variantId  String          @map("variant_id") @db.Uuid
+  sku        String
+  name       String
+  quantity   Int
+  unitPrice  Int             @map("unit_price")
+  lineTotal  Int             @map("line_total")
+  taxRateBps Int             @map("tax_rate_bps")
+  taxAmount  Int             @map("tax_amount")
+  note       String?
+  status     OrderItemStatus @default(pending)
+  batch      Int?
+  sort       Int             @default(0)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order     Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant   ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  modifiers OrderItemModifier[]
+
+  @@index([orderId], map: "idx_order_items_order_id")
+  @@index([variantId], map: "idx_order_items_variant_id")
+  @@map("order_items")
+}
+
+model OrderItemModifier {
+  id          String @id @default(uuid(7)) @db.Uuid
+  orderItemId String @map("order_item_id") @db.Uuid
+  modifierId  String @map("modifier_id") @db.Uuid
+  name        String
+  priceDelta  Int    @map("price_delta")
+  sort        Int    @default(0)
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  modifier  Modifier  @relation(fields: [modifierId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId], map: "idx_order_item_modifiers_order_item_id")
+  @@index([modifierId], map: "idx_order_item_modifiers_modifier_id")
+  @@map("order_item_modifiers")
+}

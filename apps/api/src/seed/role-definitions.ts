@@ -23,7 +23,13 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
     key: 'waiter',
     name: 'Phục vụ',
     inherits: [],
-    permissions: [PERMISSIONS.MENU_VIEW, PERMISSIONS.ORDER_CREATE],
+    permissions: [
+      PERMISSIONS.MENU_VIEW,
+      PERMISSIONS.TABLE_VIEW,
+      PERMISSIONS.ORDER_CREATE,
+      PERMISSIONS.ORDER_EDIT,
+      PERMISSIONS.ORDER_SEND,
+    ],
   },
   {
     key: 'cashier',
@@ -66,6 +72,7 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
     inherits: ['cashier', 'stock_keeper'],
     permissions: [
       PERMISSIONS.ORDER_VOID,
+      PERMISSIONS.BRANCH_MANAGE,
       PERMISSIONS.PAYMENT_REFUND,
       PERMISSIONS.KITCHEN_VIEW,
       PERMISSIONS.KITCHEN_UPDATE,

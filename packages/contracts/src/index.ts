@@ -35,5 +35,6 @@ export { buildAttributesSchema, type AttributeRule } from './catalog-attributes'
 export * from './catalog-products';
 export * from './catalog-prices';
 export * from './catalog-modifiers';
+export * from './branches';
 export * from './pos-tables';
 export * from './pos-orders';

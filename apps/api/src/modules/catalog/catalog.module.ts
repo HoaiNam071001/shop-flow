@@ -25,6 +25,8 @@ import { ProductTypesService } from './product-types.service';
 import { ProductsController } from './products.controller';
 import { ProductRepository } from './products.repository';
 import { ProductsService } from './products.service';
+import { SellableRepository } from './sellable.repository';
+import { SellableLookup } from './sellable.types';
 
 @Module({
   imports: [PrismaModule],
@@ -51,6 +53,8 @@ import { ProductsService } from './products.service';
     ModifierGroupsService,
     OptionGroupsService,
     ProductsService,
+    { provide: SellableLookup, useClass: SellableRepository },
   ],
+  exports: [SellableLookup],
 })
 export class CatalogModule {}

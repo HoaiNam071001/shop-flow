@@ -8,11 +8,11 @@ import {
   type UpdateOptionValue,
 } from '@shopflow/contracts';
 
+import { orConflict } from '@/common/errors/unique-conflict';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { type OptionGroupStore } from './option-groups.types';
 import { OPTION_GROUP_INCLUDE, toOptionGroup, toOptionValue } from './products.mapper';
-import { orConflict } from './unique-conflict';
 
 @Injectable()
 export class OptionGroupRepository implements OptionGroupStore {

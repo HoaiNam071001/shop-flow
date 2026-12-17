@@ -167,6 +167,9 @@ Ký hiệu: ✅ có, 🔒 có điều kiện/giới hạn, ❌ không.
 | ------------------------------------------------- | ------------- | -------------- | ------------------- | ------- | ---------------------- | ----------------------------- |
 | `menu.view`                                       | ✅            | ✅             | ✅                  | ✅      | ✅                     | ✅                            |
 | `order.create`                                    | 🔒 phiên mình | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `table.view`                                      | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `order.edit` (món chưa gửi, số khách, ghi chú)    | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
+| `order.send` (gửi bếp, đánh dấu đã phục vụ)       | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
 | `order.void` (món đã gửi)                         | ❌            | ❌             | ❌                  | ❌      | ✅                     | ✅                            |
 | `order.discount`                                  | ❌            | 🔒 trong mức   | ❌                  | ❌      | ✅                     | ✅                            |
 | `payment.take`                                    | ❌            | ✅             | ❌                  | ❌      | ✅                     | ✅                            |
@@ -182,6 +185,7 @@ Ký hiệu: ✅ có, 🔒 có điều kiện/giới hạn, ❌ không.
 | `promotion.manage`                                | ❌            | ❌             | ❌                  | ❌      | 🔒 trong chi nhánh     | ✅                            |
 | `loyalty.manage`                                  | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
 | `customer.view`                                   | ❌            | 🔒 tra cứu     | ❌                  | ❌      | ✅                     | ✅                            |
+| `branch.manage` (bàn, cấu hình VAT chi nhánh)     | ❌            | ❌             | ❌                  | ❌      | 🔒 chi nhánh mình      | ✅                            |
 | `user.manage` / `role.manage`                     | ❌            | ❌             | ❌                  | ❌      | ❌                     | ✅                            |
 | `config.manage`                                   | ❌            | ❌             | ❌                  | ❌      | 🔒 cấu hình chi nhánh  | ✅                            |
 | `report.branch.view`                              | ❌            | 🔒 ca của mình | ❌                  | 🔒 kho  | ✅                     | ✅                            |

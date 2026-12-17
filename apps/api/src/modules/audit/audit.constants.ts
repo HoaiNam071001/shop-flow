@@ -5,6 +5,9 @@ export const AUDIT_ACTIONS = {
   AUTH_REFRESH_REUSE: 'auth.refresh_reuse',
   /** A just-spent refresh token was replayed inside the grace window and got a new token. */
   AUTH_REFRESH_GRACE: 'auth.refresh_grace',
+  ORDER_SENT: 'order.send',
+  ORDER_STATUS_CHANGED: 'order.status_change',
+  ORDER_CANCELLED: 'order.cancel',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

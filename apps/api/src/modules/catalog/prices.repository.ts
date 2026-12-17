@@ -7,11 +7,11 @@ import type {
   CursorQuery,
 } from '@shopflow/contracts';
 
+import { orConflict } from '@/common/errors/unique-conflict';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { toPriceBook } from './prices.mapper';
 import type { PriceStore } from './prices.types';
-import { orConflict } from './unique-conflict';
 
 @Injectable()
 export class PriceRepository implements PriceStore {
