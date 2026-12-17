@@ -9,6 +9,7 @@ import { t } from '@/i18n';
 import { Catalog } from './Catalog';
 import { categories, groups } from './data';
 import { books } from './prices';
+import { catalogApi } from './testing/api-fetch';
 
 const id = '0198a000-0000-7000-8000-0000000000c1';
 const other = '0198a000-0000-7000-8000-0000000000c2';
@@ -29,7 +30,7 @@ function mount(
   respond: (url: string, init: RequestInit) => Response,
   manage = true,
 ) {
-  const request = vi.fn(respond);
+  const request = vi.fn(catalogApi(respond));
   vi.stubGlobal('fetch', request);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

@@ -1,6 +1,8 @@
 import { createPriceBookSchema, updatePriceBookSchema, type PriceBook } from '@shopflow/contracts';
 import { z } from 'zod';
-export const books = '/catalog/price-books';
+
+import { CATALOG_API } from './catalog-api';
+export const books = `${CATALOG_API}/price-books`;
 export const bookPath = (id: string): string => `${books}/${id}`;
 const offset = '+07:00';
 const local = z.string().transform((value) => {

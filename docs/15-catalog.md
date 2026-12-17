@@ -61,12 +61,20 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - Trong trang sửa sản phẩm, chọn tối đa 20 nhóm theo thứ tự hiển thị rồi lưu. `PUT /catalog/products/:id/modifier-groups` cần `catalog.manage` và thay toàn bộ liên kết bằng `modifierGroupIds`. Mảng rỗng gỡ mọi liên kết.
 - `validateModifierSelection` nhận các nhóm đã gắn với sản phẩm. Nhóm tắt không bắt buộc chọn. Hàm từ chối món lạ, ngoài nhóm, đã tắt, thuộc nhóm tắt hoặc được chọn lặp, đồng thời kiểm tra giới hạn của từng nhóm đang bật.
 
-## 6. Chưa làm
+## 6. Lọc theo thuộc tính, ảnh sản phẩm, dữ liệu demo
+
+- **Lọc theo thuộc tính**: `GET /catalog/products?productTypeId=…&attributeKey=…&attributeValue=…`. Chỉ thuộc tính có `filterable: true` mới lọc được; giá trị được đọc theo kiểu của thuộc tính (`true`/`false`, số, giá trị `enum` hợp lệ), sai kiểu trả 400. Truy vấn dùng `attributes @> {...}` trên GIN index `idx_products_attributes_gin` (`jsonb_path_ops`). Prisma không có toán tử `@>` nên trang id được chọn bằng SQL có tham số rồi nạp bằng Prisma.
+- **Ảnh sản phẩm**: cột `products.image_url` (URL https hoặc đường dẫn trong web app, ví dụ `/demo/products/banh-mi.webp`). Danh sách sản phẩm hiện ảnh thu nhỏ; danh sách trống hiện hình minh họa. Chưa có upload: cột này chỉ lưu ảnh nằm ở đâu.
+- **Dữ liệu demo**: `pnpm db:seed:demo` (sau `pnpm db:seed`) tạo 4 loại mặt hàng, 4 danh mục, nhóm size và 12 sản phẩm có ảnh. Chạy lại an toàn: sản phẩm có SKU đã tồn tại được bỏ qua; loại có sẵn được bổ sung thuộc tính còn thiếu, và nếu dữ liệu demo không khớp định nghĩa đang lưu thì dừng, không ghi gì. Chỉ dùng cho máy dev và ảnh chụp màn hình.
+- **Schema Prisma tách file**: `prisma/schema.prisma` (nền tảng, auth, audit) và `prisma/catalog.prisma`; `prisma.config.mts` trỏ Prisma vào cả thư mục `prisma/`.
+
+## 7. Chưa làm
 
 - Bật/ẩn theo chi nhánh.
-- Màn quản trị: đã có danh sách và sửa sản phẩm/biến thể (`apps/web/src/features/catalog`, điều hướng bằng hash route trong `ROUTES`); đã có thêm màn danh mục, nhóm tùy chọn và bảng giá. Ảnh demo (AI sinh) ở `apps/web/public/demo/`; ảnh thật của sản phẩm (upload, nơi lưu) chưa làm.
+- Upload ảnh thật (chọn nơi lưu: S3/R2...).
+- Danh sách chi nhánh cho web: màn bảng giá đang hiện id chi nhánh vì chưa có endpoint liệt kê chi nhánh.
+- Giao diện quản trị còn thô: badge trạng thái chung một màu, form dài một cột.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
 - Xóa danh mục (cần biết sản phẩm nào đang dùng).
-- GIN index cho `products.attributes` (khi có sản phẩm và nhu cầu lọc).
 - Test tích hợp với DB thật trong CI: các test hiện tại dùng store trong bộ nhớ; luồng DB đã được kiểm tay trên PostgreSQL 16.

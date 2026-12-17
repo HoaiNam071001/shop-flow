@@ -2,26 +2,26 @@
 
 Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ nhiều chi nhánh. Tài liệu này là nguồn sự thật cho kế hoạch, cập nhật cùng PR khi hành vi thay đổi.
 
-| #   | Tài liệu                                                     | Nội dung                                                                        |
-| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| 00  | [Tầm nhìn và phạm vi](00-vision-scope.md)                    | Mục tiêu, nguyên tắc, phạm vi, rủi ro                                           |
-| 01  | [Role, quyền và use case](01-roles-permissions.md)           | Role, chức năng từng role, ma trận permission, sơ đồ use case                   |
-| 02  | [Tính năng và lộ trình](02-features-roadmap.md)              | Module, MVP/V2/V3, kế hoạch 8 tuần                                              |
-| 03  | [Kiến trúc](03-architecture.md)                              | Stack, monorepo, module backend, đa chi nhánh, realtime, bảo mật                |
-| 04  | [Mô hình dữ liệu](04-data-model.md)                          | Catalog động, giá, kho, đơn, sơ đồ ER, state machine                            |
-| 05  | [Khuyến mãi và loyalty](05-promotions-loyalty.md)            | Rule engine, hạng, điểm, ví                                                     |
-| 06  | [Cấu hình, theme, feature flag](06-config-theme.md)          | Cấu hình động, kế thừa phạm vi, theme tokens                                    |
-| 07  | [Module theo ngành](07-industry-modules.md)                  | Preset ngành, bật tắt module                                                    |
-| 08  | [Áp dụng engineering-standards](08-engineering-standards.md) | Chuẩn code, git, CI/CD, test, DoD, AI                                           |
-| 09  | [Bản đồ học tập](09-learning-map.md)                         | Kỹ thuật FE/BE sẽ học, tham khảo hệ thống khác                                  |
-| 10  | [App cho chủ](10-owner-app.md)                               | App mobile native: chức năng, backend cần thêm, kỹ thuật, bảo mật               |
-| 11  | [Chi tiết chức năng theo role](11-role-features-detail.md)   | Từng role làm được gì, quy tắc, permission, luồng duyệt, quyết định phạm vi MVP |
-| 12  | [Danh sách màn hình](12-screens.md)                          | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe                    |
-| 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn theo ghosthand, design tokens sáng/tối, kế hoạch thiết kế        |
-| 14  | [Đăng nhập, phân quyền, audit](14-auth.md)                   | Luồng token, guard, role mặc định, audit log, seed, phía web, việc chưa làm     |
-| 15  | [Catalog động](15-catalog.md)                                | Loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể: bảng, API, khác biệt so với kế hoạch       |
-|     | [ADR](adr/README.md)                                         | Các quyết định kiến trúc                                                        |
+| #   | Tài liệu                                                     | Nội dung                                                                                      |
+| --- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| 00  | [Tầm nhìn và phạm vi](00-vision-scope.md)                    | Mục tiêu, nguyên tắc, phạm vi, rủi ro                                                         |
+| 01  | [Role, quyền và use case](01-roles-permissions.md)           | Role, chức năng từng role, ma trận permission, sơ đồ use case                                 |
+| 02  | [Tính năng và lộ trình](02-features-roadmap.md)              | Module, MVP/V2/V3, kế hoạch 8 tuần                                                            |
+| 03  | [Kiến trúc](03-architecture.md)                              | Stack, monorepo, module backend, đa chi nhánh, realtime, bảo mật                              |
+| 04  | [Mô hình dữ liệu](04-data-model.md)                          | Catalog động, giá, kho, đơn, sơ đồ ER, state machine                                          |
+| 05  | [Khuyến mãi và loyalty](05-promotions-loyalty.md)            | Rule engine, hạng, điểm, ví                                                                   |
+| 06  | [Cấu hình, theme, feature flag](06-config-theme.md)          | Cấu hình động, kế thừa phạm vi, theme tokens                                                  |
+| 07  | [Module theo ngành](07-industry-modules.md)                  | Preset ngành, bật tắt module                                                                  |
+| 08  | [Áp dụng engineering-standards](08-engineering-standards.md) | Chuẩn code, git, CI/CD, test, DoD, AI                                                         |
+| 09  | [Bản đồ học tập](09-learning-map.md)                         | Kỹ thuật FE/BE sẽ học, tham khảo hệ thống khác                                                |
+| 10  | [App cho chủ](10-owner-app.md)                               | App mobile native: chức năng, backend cần thêm, kỹ thuật, bảo mật                             |
+| 11  | [Chi tiết chức năng theo role](11-role-features-detail.md)   | Từng role làm được gì, quy tắc, permission, luồng duyệt, quyết định phạm vi MVP               |
+| 12  | [Danh sách màn hình](12-screens.md)                          | Màn hình theo ứng dụng và role, giai đoạn, ưu tiên wireframe                                  |
+| 13  | [Hướng thiết kế](13-design-direction.md)                     | Phong cách gọn theo ghosthand, design tokens sáng/tối, kế hoạch thiết kế                      |
+| 14  | [Đăng nhập, phân quyền, audit](14-auth.md)                   | Luồng token, guard, role mặc định, audit log, seed, phía web, việc chưa làm                   |
+| 15  | [Catalog động](15-catalog.md)                                | Loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể: bảng, API, khác biệt so với kế hoạch |
+|     | [ADR](adr/README.md)                                         | Các quyết định kiến trúc                                                                      |
 
 ## Trạng thái
 
-Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: test tích hợp với DB thật trong CI. Tuần 2 (catalog động) đang làm: loại mặt hàng, thuộc tính, danh mục sản phẩm, biến thể, nhóm tùy chọn và form thuộc tính động trên web đã có ([15-catalog.md](15-catalog.md)); còn giá theo chi nhánh và màn quản trị sản phẩm.
+Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: test tích hợp với DB thật trong CI. Tuần 2 (catalog động) gần xong: loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể, nhóm tùy chọn, nhóm món thêm, bảng giá theo chi nhánh, lọc theo thuộc tính (GIN), các màn quản trị web và dữ liệu demo có ảnh (`pnpm db:seed:demo`) ([15-catalog.md](15-catalog.md)); còn upload ảnh thật và bật/ẩn theo chi nhánh.

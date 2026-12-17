@@ -10,13 +10,15 @@ import { useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { getJson } from '@/lib/api-client';
+
+import { CATALOG_API } from './catalog-api';
 export type Access = { token: string; userId: string; manage: boolean; branchIds?: string[] };
-export const products = '/catalog/products';
+export const products = `${CATALOG_API}/products`;
 export const productPath = (id: string): string => `${products}/${id}`;
 export const variantsPath = (id: string): string => `${productPath(id)}/variants`;
-export const categories = '/catalog/categories';
-const types = '/catalog/product-types';
-export const groups = '/catalog/option-groups';
+export const categories = `${CATALOG_API}/categories`;
+const types = `${CATALOG_API}/product-types`;
+export const groups = `${CATALOG_API}/option-groups`;
 type Request = { token: string; signal: AbortSignal };
 export async function all<T>(
   path: string,
@@ -61,7 +63,7 @@ type EditorData = {
   definitions: z.infer<typeof productTypePageSchema>['items'];
   optionsList: z.infer<typeof optionGroupPageSchema>['items'];
 };
-export const modifierGroups = '/catalog/modifier-groups';
+export const modifierGroups = `${CATALOG_API}/modifier-groups`;
 export function useModifierGroups({
   token,
   userId,

@@ -7,6 +7,7 @@ import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
 import { Catalog } from './Catalog';
+import { catalogApi } from './testing/api-fetch';
 const id = '0198a000-0000-7000-8000-0000000000c1';
 const type = { id, key: 'item', name: 'Item', behaviors: {}, isActive: true, attributes: [] };
 const variant = { sku: 'A1', barcode: null, optionValues: {}, basePrice: 12000 };
@@ -35,24 +36,27 @@ function mount(
   modifiers: unknown[] = [],
 ) {
   const bodies: unknown[] = [];
-  vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
-    if (typeof init.body === 'string') {
-      bodies.push(JSON.parse(init.body));
-    }
-    if (url.endsWith('/catalog/modifier-groups')) {
-      return Response.json(page(modifiers));
-    }
-    if (url.endsWith('/categories')) {
-      return Response.json([]);
-    }
-    if (url.endsWith('/product-types')) {
-      return Response.json(page([type]));
-    }
-    if (url.endsWith('/option-groups')) {
-      return Response.json(page([]));
-    }
-    return response();
-  });
+  vi.stubGlobal(
+    'fetch',
+    catalogApi((url: string, init: RequestInit) => {
+      if (typeof init.body === 'string') {
+        bodies.push(JSON.parse(init.body));
+      }
+      if (url.endsWith('/catalog/modifier-groups')) {
+        return Response.json(page(modifiers));
+      }
+      if (url.endsWith('/categories')) {
+        return Response.json([]);
+      }
+      if (url.endsWith('/product-types')) {
+        return Response.json(page([type]));
+      }
+      if (url.endsWith('/option-groups')) {
+        return Response.json(page([]));
+      }
+      return response();
+    }),
+  );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
