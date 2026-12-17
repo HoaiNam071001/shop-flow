@@ -6,11 +6,11 @@ Cập nhật: 2026-12-17.
 
 ## Chú thích
 
-| Cột  | Giá trị                                                                                       |
-| ---- | --------------------------------------------------------------------------------------------- |
-| Mock | **Đã duyệt** (tên file) · **Một phần** (mock chỉ phủ một phần màn) · **Chưa có**              |
-| Code | **Có** (đã chạy, giao diện cũ chưa theo `@shopflow/ui`) · **Một phần** · **PR mở** · **Chưa** |
-| Bước | **Dựng lại theo mock** · **Làm mock** · **Chờ** (thuộc V2 trở đi, chưa làm)                   |
+| Cột  | Giá trị                                                                                                                          |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Mock | **Đã duyệt** (tên file) · **Chờ duyệt** (đã có mock, bạn chưa xác nhận) · **Một phần** (mock chỉ phủ một phần màn) · **Chưa có** |
+| Code | **Có** (đã chạy, giao diện cũ chưa theo `@shopflow/ui`) · **Một phần** · **PR mở** · **Chưa**                                    |
+| Bước | **Dựng lại theo mock** · **Làm mock** · **Chờ** (thuộc V2 trở đi, chưa làm)                                                      |
 
 ## Tóm tắt
 
@@ -23,20 +23,20 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 ### Giai đoạn 1: Thiết lập cửa hàng (trước khi bán được)
 
-| Bước | Màn                                                                                        | Vì sao đứng ở đây                                                   | Mock                                     | Việc                                                        |
-| ---- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------- |
-| 1    | C01 Đăng nhập · C02 Chọn chi nhánh · C05 Trang lỗi · **khung quản trị** (sidebar, toolbar) | Cửa vào của mọi người dùng; mọi màn quản trị nằm trong khung        | Chưa có                                  | Làm mock → code                                             |
-| 2    | A50 Chi nhánh                                                                              | Mọi dữ liệu nghiệp vụ gắn `branch_id`                               | Chưa có                                  | Làm mock → code                                             |
-| 3    | A41 Role và permission · A40 Nhân viên                                                     | Cần có người và quyền trước khi giao việc                           | Chưa có                                  | Làm mock → code                                             |
-| 4    | A10 Loại mặt hàng và thuộc tính                                                            | Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm   | Chưa có                                  | Làm mock → code màn web (API đã có)                         |
-| 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                    | Chưa có                                  | Làm mock → dựng lại                                         |
-| 6    | A14 Nhóm tùy chọn và topping                                                               | Sản phẩm gắn nhóm tùy chọn (size, đường, đá, topping)               | Chưa có                                  | Làm mock → dựng lại                                         |
-| 7    | A12 Danh sách sản phẩm · A13 Chi tiết sản phẩm                                             | Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6        | A12 chưa có; A13 một phần (`a13-*.html`) | Làm mock A12, các tab A13 → dựng lại (PR #10 sửa theo mock) |
-| 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                | Chưa có                                  | Làm mock → dựng lại                                         |
-| 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR | Một phần (`p02b-floor-editor.html`)      | Code phần thiết kế; làm mock in QR                          |
-| 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                          | Chưa có                                  | Làm mock → code                                             |
-| 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                  | Chưa có                                  | Làm mock → code                                             |
-| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động        | Chưa có                                  | Làm mock → code                                             |
+| Bước | Màn                                                                                        | Vì sao đứng ở đây                                                   | Mock                                                                                          | Việc                                                        |
+| ---- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1    | C01 Đăng nhập · C02 Chọn chi nhánh · C05 Trang lỗi · **khung quản trị** (sidebar, toolbar) | Cửa vào của mọi người dùng; mọi màn quản trị nằm trong khung        | Chờ duyệt (`c01-login.html`, `c02-workspace.html`, `c05-errors.html`, `a00-admin-shell.html`) | Duyệt mock → code                                           |
+| 2    | A50 Chi nhánh                                                                              | Mọi dữ liệu nghiệp vụ gắn `branch_id`                               | Chưa có                                                                                       | Làm mock → code                                             |
+| 3    | A41 Role và permission · A40 Nhân viên                                                     | Cần có người và quyền trước khi giao việc                           | Chưa có                                                                                       | Làm mock → code                                             |
+| 4    | A10 Loại mặt hàng và thuộc tính                                                            | Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm   | Chưa có                                                                                       | Làm mock → code màn web (API đã có)                         |
+| 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                    | Chưa có                                                                                       | Làm mock → dựng lại                                         |
+| 6    | A14 Nhóm tùy chọn và topping                                                               | Sản phẩm gắn nhóm tùy chọn (size, đường, đá, topping)               | Chưa có                                                                                       | Làm mock → dựng lại                                         |
+| 7    | A12 Danh sách sản phẩm · A13 Chi tiết sản phẩm                                             | Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6        | A12 chưa có; A13 một phần (`a13-*.html`)                                                      | Làm mock A12, các tab A13 → dựng lại (PR #10 sửa theo mock) |
+| 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                | Chưa có                                                                                       | Làm mock → dựng lại                                         |
+| 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR | Một phần (`p02b-floor-editor.html`)                                                           | Code phần thiết kế; làm mock in QR                          |
+| 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                          | Chưa có                                                                                       | Làm mock → code                                             |
+| 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                  | Chưa có                                                                                       | Làm mock → code                                             |
+| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động        | Chưa có                                                                                       | Làm mock → code                                             |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
 

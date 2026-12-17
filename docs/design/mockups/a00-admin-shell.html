@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Khung quản trị · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <style>
+      .admin {
+        height: 100vh;
+        display: grid;
+        grid-template-rows: 48px 1fr 28px;
+        grid-template-columns: var(--size-sidebar) 1fr;
+        grid-template-areas: 'chrome chrome' 'side main' 'status status';
+      }
+      .admin.rail {
+        grid-template-columns: 56px 1fr;
+      }
+      .chrome {
+        grid-area: chrome;
+      }
+      .branch {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--size-control-lg);
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-content);
+        font-weight: 600;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 280px;
+        height: var(--size-control-lg);
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+      }
+      .badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: var(--radius-full);
+        background: var(--danger);
+        color: var(--on-accent);
+        font-size: 10px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+      }
+      .me {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .me .avatar {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+      }
+      aside {
+        grid-area: side;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 8px;
+        overflow-y: auto;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+      }
+      .group {
+        padding: 12px 10px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+      }
+      aside a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: var(--size-row);
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        text-decoration: none;
+      }
+      aside a:hover {
+        background: var(--bg-hover);
+      }
+      aside a[aria-current='page'] {
+        background: var(--accent-subtle);
+        color: var(--accent-subtle-text);
+        box-shadow: inset 3px 0 var(--accent);
+        font-weight: 600;
+      }
+      aside a .count {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        padding: 0 6px;
+        border-radius: var(--radius-full);
+        background: var(--danger-subtle);
+        color: var(--danger-text);
+      }
+      .rail aside .group,
+      .rail aside .label,
+      .rail aside .count {
+        display: none;
+      }
+      .rail aside a {
+        justify-content: center;
+        padding: 0;
+      }
+      .foot {
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      main {
+        grid-area: main;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: auto;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 0 20px;
+        background: var(--bg-chrome);
+        border-bottom: 1px solid var(--border);
+      }
+      .crumbs {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .toolbar h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 26px;
+      }
+      .slot {
+        margin: 20px;
+        flex: 1;
+        min-height: 320px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        border: 2px dashed var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-group, var(--bg-subtle));
+        color: var(--text-secondary);
+      }
+      .slot b {
+        display: block;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .status {
+        grid-area: status;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 14px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        background: var(--bg-chrome);
+        border-top: 1px solid var(--border);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-full);
+        background: var(--success);
+        display: inline-block;
+        margin-right: 6px;
+      }
+      .menu {
+        position: absolute;
+        top: 44px;
+        z-index: 40;
+        min-width: 220px;
+        padding: 6px;
+        background: var(--bg-content);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-popover);
+      }
+      .menu button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 8px;
+        height: var(--size-control-lg);
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        text-align: left;
+      }
+      .menu button:hover {
+        background: var(--bg-hover);
+      }
+      .menu button[aria-checked='true'] {
+        font-weight: 600;
+        color: var(--accent-text);
+      }
+      #theme {
+        position: static;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" id="collapse" aria-label="Thu gọn thanh bên" aria-expanded="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <span class="logo">S</span><b>ShopFlow</b>
+        <div style="position: relative">
+          <button class="branch" id="branch" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>
+            <span id="branch-name">CN Trung tâm</span> ▾
+          </button>
+          <div class="menu" id="branch-menu" role="menu" hidden></div>
+        </div>
+        <span class="spacer"></span>
+        <div class="search" role="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <span>Tìm màn, sản phẩm, đơn…</span><span class="spacer"></span><span class="kbd">Ctrl K</span>
+        </div>
+        <button class="icon-btn" aria-label="Thông báo, 3 mục mới" title="C06 Trung tâm thông báo">
+          <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
+          <span class="badge">3</span>
+        </button>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me">
+          <span class="avatar">L</span>
+          <div>
+            <b style="font-size: 13px">Nguyễn Thị Lan</b>
+            <div class="hint" id="role-name">Chủ cửa hàng</div>
+          </div>
+        </div>
+      </header>
+
+      <aside id="nav" aria-label="Điều hướng quản trị"></aside>
+
+      <main>
+        <div class="toolbar">
+          <div>
+            <div class="crumbs" id="crumbs"></div>
+            <h1 id="page-title"></h1>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm secondary">Thao tác phụ</button>
+          <button class="btn sm primary">Thao tác chính</button>
+        </div>
+        <div class="slot">
+          <div>
+            <b id="slot-title"></b>
+            Vùng nội dung của từng màn. Khung chỉ quy định vị trí: tiêu đề và thao tác ở thanh trên,
+            nội dung ở đây.<br />Nội dung mỗi màn có mock riêng ở bước của nó.
+          </div>
+        </div>
+      </main>
+
+      <footer class="status">
+        <span><span class="dot"></span>Đã kết nối</span>
+        <span id="status-branch">CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span>Giờ Việt Nam (UTC+7)</span>
+      </footer>
+    </div>
+
+    <div class="review" role="group" aria-label="Xem thử theo vai trò">
+      <b>Vai trò</b>
+      <button aria-pressed="true" data-role="owner">Chủ</button>
+      <button aria-pressed="false" data-role="manager">Quản lý chi nhánh</button>
+      <button aria-pressed="false" data-role="stock">Thủ kho</button>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const I = {
+        home: 'M4 11l8-7 8 7v9H4z',
+        inbox: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5',
+        receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
+        clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+        box: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10',
+        tag: 'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',
+        layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+        sliders: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+        price: 'M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H7',
+        stock: 'M3 21V8l9-5 9 5v13M7 21v-8h10v8',
+        in: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+        out: 'M12 15V3M7 8l5-5 5 5M5 21h14',
+        check: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',
+        leaf: 'M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21l7-7',
+        users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-5-6.7',
+        key: 'M15 7a4 4 0 1 1-3.9 5H3v3h3v3h3v-3h2.1',
+        store: 'M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6',
+        grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        fire: 'M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z',
+        card: 'M3 6h18v12H3zM3 10h18',
+        print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+        chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+        list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+        cart: 'M3 4h2l2 11h11l2-8H6.5M9 20h.01M17 20h.01',
+      };
+      // [group, [[code, label, icon, roles, count?]]]; roles: o = owner, m = branch manager, s = stock keeper.
+      // Roles follow docs/01-roles-permissions.md: manager inherits stock keeper; user/role/catalog structure are owner-only;
+      // manager sees products and price books for branch-level hide/price (catalog.manage 🔒).
+      const NAV = [
+        ['Tổng quan', [
+          ['A01', 'Tổng quan', 'home', 'om'],
+          ['A02', 'Hàng chờ duyệt', 'inbox', 'om', 3],
+          ['A03', 'Đơn hàng', 'receipt', 'om'],
+          ['A05', 'Ca và đối soát', 'clock', 'om'],
+        ]],
+        ['Catalog', [
+          ['A12', 'Sản phẩm', 'box', 'om'],
+          ['A11', 'Danh mục', 'layers', 'o'],
+          ['A10', 'Loại mặt hàng', 'tag', 'o'],
+          ['A14', 'Nhóm tùy chọn', 'sliders', 'o'],
+          ['A15', 'Bảng giá', 'price', 'om'],
+        ]],
+        ['Kho', [
+          ['A20', 'Tồn kho', 'stock', 'oms'],
+          ['A23', 'Phiếu nhập', 'in', 'oms'],
+          ['A24', 'Phiếu xuất / hủy', 'out', 'oms'],
+          ['A25', 'Kiểm kê', 'check', 'oms'],
+          ['A22', 'Nguyên liệu', 'leaf', 'oms'],
+        ]],
+        ['Nhân sự', [
+          ['A40', 'Nhân viên', 'users', 'o'],
+          ['A41', 'Vai trò và quyền', 'key', 'o'],
+        ]],
+        ['Cấu hình', [
+          ['A50', 'Chi nhánh', 'store', 'o'],
+          ['A51', 'Sơ đồ bàn và QR', 'grid', 'om'],
+          ['A52', 'Trạm chế biến, máy in', 'fire', 'om'],
+          ['A53', 'Thanh toán', 'card', 'o'],
+          ['A54', 'Mẫu hóa đơn', 'print', 'o'],
+        ]],
+        ['Báo cáo', [
+          ['A60', 'Doanh thu', 'chart', 'om'],
+          ['A61', 'Món bán', 'chart', 'om'],
+          ['A62', 'Kho', 'chart', 'oms'],
+          ['A63', 'Kiểm soát', 'chart', 'om'],
+          ['A65', 'Nhật ký thao tác', 'list', 'om'],
+        ]],
+      ];
+      const ROLES = {
+        owner: ['o', 'Chủ cửa hàng', ['CN Trung tâm', 'CN Quận 7', 'CN Thủ Đức'], 'A12'],
+        manager: ['m', 'Quản lý · CN Quận 7', ['CN Quận 7'], 'A12'],
+        stock: ['s', 'Thủ kho · CN Trung tâm', ['CN Trung tâm'], 'A20'],
+      };
+      const svg = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+      let role = 'owner';
+      let current = 'A12';
+      let branch = 'CN Trung tâm';
+
+      function find(code) {
+        for (const [group, items] of NAV) {
+          const item = items.find((i) => i[0] === code);
+          if (item) return [group, item];
+        }
+      }
+      function render() {
+        const key = ROLES[role][0];
+        const nav = $('nav');
+        nav.replaceChildren();
+        NAV.forEach(([group, items]) => {
+          const visible = items.filter((i) => i[3].includes(key));
+          if (!visible.length) return;
+          const g = document.createElement('div');
+          g.className = 'group';
+          g.textContent = group;
+          nav.append(g);
+          visible.forEach(([code, label, icon, , count]) => {
+            const a = document.createElement('a');
+            a.href = '#' + code;
+            a.title = `${code} ${label}`;
+            if (code === current) a.setAttribute('aria-current', 'page');
+            a.innerHTML = `${svg(I[icon])}<span class="label">${label}</span>${count ? `<span class="count">${count}</span>` : ''}`;
+            a.onclick = (e) => {
+              e.preventDefault();
+              current = code;
+              render();
+            };
+            nav.append(a);
+          });
+        });
+        const foot = document.createElement('div');
+        foot.className = 'foot';
+        foot.innerHTML = `<a href="#" title="Mở POS">${svg(I.cart)}<span class="label">Mở màn bán hàng (POS)</span></a>`;
+        nav.append(foot);
+
+        const [group, item] = find(current);
+        $('crumbs').textContent = `${group} / ${item[1]}`;
+        $('page-title').textContent = item[1];
+        $('slot-title').textContent = `${item[0]} ${item[1]}`;
+        $('role-name').textContent = ROLES[role][1];
+        $('branch-name').textContent = branch;
+        $('status-branch').textContent = branch;
+        const branches = ROLES[role][2];
+        $('branch').disabled = branches.length < 2;
+        $('branch-menu').innerHTML = branches
+          .map((b) => `<button role="menuitemradio" aria-checked="${b === branch}">${b}</button>`)
+          .join('');
+      }
+
+      $('branch').onclick = () => {
+        const open = $('branch-menu').hidden;
+        $('branch-menu').hidden = !open;
+        $('branch').setAttribute('aria-expanded', String(open));
+      };
+      $('branch-menu').onclick = (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        branch = b.textContent;
+        $('branch-menu').hidden = true;
+        $('branch').setAttribute('aria-expanded', 'false');
+        render();
+      };
+      $('collapse').onclick = () => {
+        const rail = $('app').classList.toggle('rail');
+        $('collapse').setAttribute('aria-expanded', String(!rail));
+      };
+      document.querySelector('.review').onclick = (e) => {
+        const r = e.target.closest('button')?.dataset.role;
+        if (!r) return;
+        role = r;
+        branch = ROLES[r][2][0];
+        current = ROLES[r][3];
+        document
+          .querySelectorAll('.review button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === r)));
+        render();
+      };
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+    </script>
+  </body>
+</html>

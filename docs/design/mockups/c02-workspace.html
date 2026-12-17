@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>C02 Chọn chi nhánh và khu vực làm việc · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <style>
+      button, .choice, .remember { min-height: var(--size-touch); }
+      #theme { width: var(--size-touch); }
+      .review {
+        max-width: calc(100% - var(--space-6));
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .review button { flex: none; }
+      .toast {
+        bottom: calc(var(--size-touch-lg) * 2);
+        width: min(var(--size-toast), 90%);
+        text-align: center;
+      }
+      .center {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-6) var(--space-4) calc(var(--size-touch-lg) * 2);
+      }
+      .account {
+        padding-bottom: var(--space-3);
+        border-bottom: var(--size-border) solid var(--border);
+      }
+      .account button { flex: none; }
+      form { display: grid; gap: var(--space-4); }
+      fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+      legend { font: var(--type-body-strong); margin-bottom: var(--space-2); }
+      .input { gap: var(--space-2); color: var(--text-secondary); margin-bottom: var(--space-2); }
+      .input input { color: var(--text); }
+      .choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-product-tile)), 1fr));
+        gap: var(--space-2);
+      }
+      .choice, .remember {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        cursor: pointer;
+      }
+      input { accent-color: var(--accent); margin: 0; }
+      input:not([type="search"]) { width: var(--space-4); height: var(--space-4); flex: none; }
+      .choice {
+        position: relative;
+        padding: var(--space-3);
+        font: var(--type-body-strong);
+        border: var(--size-border) solid var(--border-strong);
+        border-radius: var(--radius-md);
+      }
+      .choice:hover { background: var(--bg-hover); }
+      .choice:has(:checked) {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+        color: var(--accent-subtle-text);
+      }
+      .choice:has(:focus-visible) {
+        outline: calc(var(--size-border) * 2) solid var(--focus);
+        outline-offset: var(--size-border);
+      }
+      #spaces .choice { flex-direction: column; justify-content: center; }
+      #spaces svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+      #spaces input { position: absolute; top: var(--space-3); right: var(--space-3); }
+      footer { text-align: center; }
+      @media (max-width: 46rem) {
+        .center { padding-top: calc(var(--size-touch) + var(--space-6)); }
+        .card { padding: var(--space-4); }
+        .choices { grid-template-columns: 1fr; }
+        #spaces .choice { flex-direction: row; justify-content: start; padding-right: var(--space-10); }
+        #spaces input { top: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+    <main class="center">
+      <section class="card wide" aria-labelledby="title">
+        <div class="head">
+          <span class="logo" aria-hidden="true">S</span>
+          <h1 id="title">Chọn chi nhánh và khu vực làm việc</h1>
+        </div>
+        <div class="head account">
+          <span class="avatar" aria-hidden="true">L</span>
+          <div class="spacer">Xin chào, <b>Nguyễn Thị Lan</b></div>
+          <button class="link" id="logout">Đăng xuất</button>
+        </div>
+        <form id="picker">
+          <fieldset id="branches">
+            <legend>Chi nhánh</legend>
+            <label class="input" id="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
+              <input type="search" id="search" aria-label="Tìm chi nhánh" placeholder="Tìm chi nhánh" />
+            </label>
+            <div class="choices" id="results"></div>
+            <div class="hint" id="no-match" role="status" hidden>Không tìm thấy chi nhánh phù hợp. Hãy thử tên khác.</div>
+          </fieldset>
+          <fieldset id="workspaces">
+            <legend>Khu vực làm việc</legend>
+            <div class="choices" id="spaces">
+              <label class="choice">
+                <input type="radio" name="space" value="pos" />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M12 17v4m-5 0h10" />
+                </svg>
+                Bán hàng (POS)
+              </label>
+              <label class="choice">
+                <input type="radio" name="space" value="kds" />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 14a5 5 0 0 1 1-10 6 6 0 0 1 10 0 5 5 0 0 1 1 10v7H6zM6 17h12" />
+                </svg>
+                Bếp (KDS)
+              </label>
+              <label class="choice">
+                <input type="radio" name="space" value="admin" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
+                Quản trị
+              </label>
+            </div>
+          </fieldset>
+          <label class="remember"><input type="checkbox" id="remember" />Ghi nhớ lựa chọn trên thiết bị này</label>
+          <button class="btn primary block" id="enter">Vào làm việc</button>
+        </form>
+        <div class="field" id="empty" hidden>
+          <div class="alert warning" role="status">
+            Bạn chưa được phân chi nhánh. Hãy nhờ quản lý phân chi nhánh cho tài khoản của bạn.
+          </div>
+          <button class="btn primary block" id="exit">Đăng xuất</button>
+        </div>
+        <footer class="hint">ShopFlow bỏ qua màn hình này khi bạn chỉ có một chi nhánh và một khu vực làm việc.</footer>
+      </section>
+    </main>
+
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="many">Nhiều chi nhánh, nhiều khu vực</button>
+      <button aria-pressed="false" data-state="one">Một chi nhánh, nhiều khu vực</button>
+      <button aria-pressed="false" data-state="none">Chưa được phân chi nhánh</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const BRANCHES = [
+        { name: 'CN Trung tâm', spaces: ['pos', 'kds', 'admin'] },
+        { name: 'CN Quận 7', spaces: ['pos', 'kds'] },
+        { name: 'CN Thủ Đức', spaces: ['admin'] },
+      ];
+      const SCOPES = { many: BRANCHES, one: BRANCHES.slice(0, 1), none: [] };
+      const TITLES = {
+        many: $('title').textContent,
+        one: `Chọn khu vực làm việc · ${SCOPES.one[0].name}`,
+        none: 'Chưa được phân chi nhánh',
+      };
+      const DESTINATIONS = { pos: 'POS → P02 Sơ đồ bàn', kds: 'KDS → K01 Chọn trạm', admin: 'Quản trị → Khung quản trị' };
+      const SEARCH_THRESHOLD = 3;
+      const TOAST_MS = 2600;
+      const review = document.querySelector('.review');
+      let scope = SCOPES.many;
+      let toastTimer;
+
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      function showSpaces() {
+        const name = $('picker').elements.branch?.value;
+        const allowed = scope.find((branch) => branch.name === name)?.spaces ?? [];
+        for (const radio of $('spaces').querySelectorAll('input')) {
+          radio.disabled = !allowed.includes(radio.value);
+          radio.closest('label').hidden = radio.disabled;
+          if (radio.disabled) { radio.checked = false; }
+        }
+        const first = $('spaces').querySelector('input:enabled');
+        if (first && !$('spaces').querySelector(':checked')) { first.checked = true; }
+        $('workspaces').hidden = !first;
+        $('enter').disabled = !first;
+      }
+      function normalize(text) {
+        return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      }
+      function filterBranches() {
+        const query = normalize($('search').value);
+        const selected = $('results').querySelector(':checked')?.value;
+        const matches = scope.filter(({ name }) => normalize(name).includes(query));
+        const current = matches.find(({ name }) => name === selected) ?? matches[0];
+        $('results').replaceChildren();
+        for (const branch of matches) {
+          const card = document.createElement('label');
+          card.className = 'choice';
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'branch';
+          radio.value = branch.name;
+          radio.checked = branch === current;
+          card.append(radio, branch.name);
+          $('results').append(card);
+        }
+        $('no-match').hidden = matches.length > 0;
+        showSpaces();
+      }
+      function preview(state) {
+        scope = SCOPES[state];
+        for (const button of review.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button.dataset.state === state));
+        }
+        $('toast').classList.remove('show');
+        $('picker').reset();
+        $('picker').hidden = scope.length === 0;
+        $('logout').hidden = scope.length === 0;
+        $('empty').hidden = scope.length > 0;
+        $('title').textContent = TITLES[state];
+        $('branches').hidden = scope.length < 2;
+        $('search-box').hidden = scope.length < SEARCH_THRESHOLD;
+        filterBranches();
+      }
+      $('search').oninput = filterBranches;
+      $('results').onchange = showSpaces;
+      $('picker').onsubmit = (event) => {
+        event.preventDefault();
+        if ($('enter').disabled) { return; }
+        const { branch, space } = $('picker').elements;
+        toast(`${branch.value} · ${DESTINATIONS[space.value]}`);
+      };
+      for (const id of ['logout', 'exit']) {
+        $(id).onclick = () => toast('Đăng xuất → C01 Đăng nhập');
+      }
+      review.onclick = (event) => {
+        const state = event.target.closest('button')?.dataset.state;
+        if (state) { preview(state); }
+      };
+      $('theme').onclick = () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      preview('many');
+    </script>
+  </body>
+</html>

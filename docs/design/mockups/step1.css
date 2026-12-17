@@ -1,0 +1,155 @@
+/* Shared styles for the step 1 mockups (C01, C02, C05, admin shell). Tokens come from packages/ui. */
+body {
+  margin: 0;
+  background: var(--bg-window);
+  color: var(--text);
+  font: var(--type-body-lg, 14px/20px var(--font-sans));
+}
+
+/* Review bar: lets the reviewer switch between the states of one screen. Not part of the design. */
+.review {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-popover);
+  font-size: 12px;
+}
+.review b {
+  padding: 0 4px;
+}
+.review button {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  opacity: 0.7;
+}
+.review button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--text-inverse) 18%, transparent);
+  opacity: 1;
+  font-weight: 600;
+}
+#theme {
+  position: fixed;
+  right: 12px;
+  top: 12px;
+  z-index: 60;
+}
+
+/* Centered card used by login, workspace and error pages. */
+.center {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.card {
+  width: min(400px, 100%);
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+  background: var(--bg-content);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raise);
+  box-sizing: border-box;
+}
+.card.wide {
+  width: min(640px, 100%);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.head h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 26px;
+}
+.head p {
+  margin: 0;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-weight: 600;
+  font-size: 13px;
+}
+.input {
+  display: flex;
+  align-items: center;
+  height: var(--size-touch);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-field);
+}
+.input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+.link {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.alert {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+.alert.danger {
+  background: var(--danger-subtle);
+  color: var(--danger-text);
+}
+.alert.warning {
+  background: var(--warning-subtle);
+  color: var(--warning-text);
+}
+.alert.info {
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-text);
+}
+.btn.block {
+  width: 100%;
+}
+.hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-text);
+  font-weight: 600;
+  flex: none;
+}
+[hidden] {
+  display: none !important;
+}
