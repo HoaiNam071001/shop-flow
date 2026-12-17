@@ -1,5 +1,7 @@
 import {
   categorySchema,
+  modifierGroupPageSchema,
+  type ModifierGroup,
   optionGroupPageSchema,
   productTypePageSchema,
   productSchema,
@@ -59,6 +61,16 @@ type EditorData = {
   definitions: z.infer<typeof productTypePageSchema>['items'];
   optionsList: z.infer<typeof optionGroupPageSchema>['items'];
 };
+export const modifierGroups = '/catalog/modifier-groups';
+export function useModifierGroups({
+  token,
+  userId,
+}: Access): ReturnType<typeof useQuery<ModifierGroup[]>> {
+  return useQuery({
+    queryKey: [modifierGroups, userId],
+    queryFn: ({ signal }) => all(modifierGroups, modifierGroupPageSchema, { token, signal }),
+  });
+}
 
 /** Shipped with the web app under `public/demo/`. */
 export const EMPTY_PRODUCTS_ART = '/demo/empty/empty-product-list.svg';

@@ -18,8 +18,14 @@ import {
 import { AppError } from '@/common/errors/app-error';
 
 import { attributeFilter, type AttributeMatch } from './attribute-filter';
-import { CATALOG_STORE, OPTION_GROUP_STORE, PRODUCT_STORE } from './catalog.constants';
+import {
+  CATALOG_STORE,
+  MODIFIER_GROUP_STORE,
+  OPTION_GROUP_STORE,
+  PRODUCT_STORE,
+} from './catalog.constants';
 import { type CatalogStore } from './catalog.types';
+import type { ModifierGroupStore } from './modifier-groups.types';
 import { type OptionGroupStore } from './option-groups.types';
 import { type ProductStore } from './products.types';
 import { variantProblem } from './variant-rules';
@@ -39,6 +45,7 @@ export class ProductsService {
     @Inject(PRODUCT_STORE) private readonly products: ProductStore,
     @Inject(CATALOG_STORE) private readonly catalog: CatalogStore,
     @Inject(OPTION_GROUP_STORE) private readonly groups: OptionGroupStore,
+    @Inject(MODIFIER_GROUP_STORE) private readonly modifiers: ModifierGroupStore,
   ) {}
 
   async list(organizationId: string, query: ProductListQuery): Promise<ProductList> {
@@ -99,6 +106,18 @@ export class ProductsService {
       throw notFound('Product');
     }
     return updated;
+  }
+
+  async setModifierGroups(organizationId: string, id: string, ids: string[]): Promise<Product> {
+    const groups = await this.modifiers.findMany(organizationId, ids);
+    if (groups.length !== ids.length) {
+      throw notFound('Modifier group');
+    }
+    const product = await this.products.setModifierGroups(organizationId, id, ids);
+    if (!product) {
+      throw notFound('Product');
+    }
+    return product;
   }
 
   async addVariant(

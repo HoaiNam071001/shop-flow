@@ -95,3 +95,10 @@ export async function writeEmpty(
 ): Promise<void> {
   await send(path, options);
 }
+export async function putJson<Output>(
+  path: string,
+  schema: JsonSchema<Output>,
+  options: Pick<RequestOptions, 'body' | 'token' | 'signal'>,
+): Promise<Output> {
+  return parseWith(await send(path, { ...options, method: 'PUT' }), schema);
+}

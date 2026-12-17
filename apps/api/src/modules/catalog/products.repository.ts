@@ -13,7 +13,7 @@ import { toInputJsonObject } from '@/common/json';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { type AttributeMatch } from './attribute-filter';
-import { PRODUCT_INCLUDE, toProduct, toVariant } from './products.mapper';
+import { productInclude, toProduct, toVariant } from './products.mapper';
 import { type ProductFilter, type ProductStore } from './products.types';
 import { orConflict } from './unique-conflict';
 
@@ -44,7 +44,7 @@ export class ProductRepository implements ProductStore {
       },
       orderBy: { id: 'asc' },
       take: page.take,
-      include: PRODUCT_INCLUDE,
+      include: productInclude(organizationId),
     });
     return rows.map(toProduct);
   }
@@ -74,7 +74,7 @@ export class ProductRepository implements ProductStore {
     const rows = await this.prisma.product.findMany({
       where: { organizationId, id: { in: ids.map((row) => row.id) } },
       orderBy: { id: 'asc' },
-      include: PRODUCT_INCLUDE,
+      include: productInclude(organizationId),
     });
     return rows.map(toProduct);
   }
@@ -82,7 +82,7 @@ export class ProductRepository implements ProductStore {
   async find(organizationId: string, id: string): Promise<Product | null> {
     const row = await this.prisma.product.findFirst({
       where: { id, organizationId },
-      include: PRODUCT_INCLUDE,
+      include: productInclude(organizationId),
     });
     return row ? toProduct(row) : null;
   }
@@ -125,7 +125,7 @@ export class ProductRepository implements ProductStore {
             })),
           },
         },
-        include: PRODUCT_INCLUDE,
+        include: productInclude(organizationId),
       }),
       DUPLICATE_VARIANT,
     );
@@ -142,6 +142,34 @@ export class ProductRepository implements ProductStore {
       },
     });
     return changed.count === 0 ? null : this.find(organizationId, id);
+  }
+
+  async setModifierGroups(
+    organizationId: string,
+    id: string,
+    ids: string[],
+  ): Promise<Product | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const where = { organizationId, id };
+      const changed = await tx.product.updateMany({ where, data: { updatedAt: new Date() } });
+      if (!changed.count) {
+        return null;
+      }
+      await tx.productModifierGroup.deleteMany({ where: { organizationId, productId: id } });
+      if (ids.length) {
+        await tx.productModifierGroup.createMany({
+          data: ids.map((modifierGroupId, sort) => ({
+            organizationId,
+            productId: id,
+            modifierGroupId,
+            sort,
+          })),
+        });
+      }
+      return toProduct(
+        await tx.product.findUniqueOrThrow({ where, include: productInclude(organizationId) }),
+      );
+    });
   }
 
   async addVariant(

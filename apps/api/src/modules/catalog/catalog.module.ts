@@ -2,10 +2,18 @@ import { Module } from '@nestjs/common';
 
 import { PrismaModule } from '@/prisma/prisma.module';
 
-import { CATALOG_STORE, OPTION_GROUP_STORE, PRODUCT_STORE } from './catalog.constants';
+import {
+  CATALOG_STORE,
+  MODIFIER_GROUP_STORE,
+  OPTION_GROUP_STORE,
+  PRODUCT_STORE,
+} from './catalog.constants';
 import { CatalogController } from './catalog.controller';
 import { CatalogRepository } from './catalog.repository';
 import { CategoriesService } from './categories.service';
+import { ModifierGroupsController } from './modifier-groups.controller';
+import { ModifierGroupRepository } from './modifier-groups.repository';
+import { ModifierGroupsService } from './modifier-groups.service';
 import { OptionGroupsController } from './option-groups.controller';
 import { OptionGroupRepository } from './option-groups.repository';
 import { OptionGroupsService } from './option-groups.service';
@@ -20,18 +28,27 @@ import { ProductsService } from './products.service';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [CatalogController, OptionGroupsController, ProductsController, PricesController],
+  controllers: [
+    CatalogController,
+    ModifierGroupsController,
+    OptionGroupsController,
+    ProductsController,
+    PricesController,
+  ],
   providers: [
     PricesService,
     { provide: PriceStore, useClass: PriceRepository },
     CatalogRepository,
+    ModifierGroupRepository,
     OptionGroupRepository,
     ProductRepository,
     { provide: CATALOG_STORE, useExisting: CatalogRepository },
+    { provide: MODIFIER_GROUP_STORE, useExisting: ModifierGroupRepository },
     { provide: OPTION_GROUP_STORE, useExisting: OptionGroupRepository },
     { provide: PRODUCT_STORE, useExisting: ProductRepository },
     ProductTypesService,
     CategoriesService,
+    ModifierGroupsService,
     OptionGroupsService,
     ProductsService,
   ],

@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -15,6 +16,8 @@ import {
   createProductSchema,
   productListQuerySchema,
   updateProductSchema,
+  updateProductModifierGroupsSchema,
+  type UpdateProductModifierGroups,
   updateVariantSchema,
   variantInputSchema,
   type CreateProduct,
@@ -70,6 +73,17 @@ export class ProductsController {
     @Body(new ZodValidationPipe(updateProductSchema)) body: UpdateProduct,
   ): Promise<Product> {
     return this.products.update(auth.organizationId, id, body);
+  }
+
+  @Put(':id/modifier-groups')
+  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
+  setModifierGroups(
+    @CurrentUser() auth: AuthContext,
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(updateProductModifierGroupsSchema))
+    body: UpdateProductModifierGroups,
+  ): Promise<Product> {
+    return this.products.setModifierGroups(auth.organizationId, id, body.modifierGroupIds);
   }
 
   @Post(':id/variants')

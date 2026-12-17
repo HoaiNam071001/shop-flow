@@ -42,7 +42,7 @@ function mount(
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const routes = [ROUTES.categories, ROUTES.optionGroups, ROUTES.priceBooks];
+const routes = [ROUTES.categories, ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks];
 it.each(routes)('blocks direct access to %s without permission', (route) => {
   const request = mount(route, () => Response.error(), false);
   expect(screen.getByText(t('denied'))).toBeVisible();
@@ -165,5 +165,61 @@ it('pages items, puts integer prices in an array and deletes by variant', async 
       expect.stringContaining(path + '/' + other),
       expect.objectContaining({ method: 'DELETE' }),
     );
+  });
+});
+const extras = {
+  id,
+  name: 'Extras',
+  minSelect: 0,
+  maxSelect: 2,
+  sort: 0,
+  isActive: true,
+  modifiers: [],
+};
+it('adds a priced modifier', async () => {
+  const user = userEvent.setup();
+  const item = { name: 'Cream', priceDelta: 5000, isActive: true };
+  const request = mount(ROUTES.modifierGroups, (_, init) =>
+    Response.json(init.method === 'POST' ? { ...item, id: other, sort: 0 } : page([extras])),
+  );
+  await user.type(await screen.findByLabelText(t('modifierName')), item.name);
+  const price = screen.getByLabelText(t('priceDelta'));
+  await user.clear(price);
+  await user.type(price, String(item.priceDelta));
+  await user.click(screen.getByText(t('newModifier')));
+  expect(await screen.findByText(t('saved'))).toBeVisible();
+  expect(request).toHaveBeenCalledWith(
+    expect.stringContaining('/modifier-groups/' + id + '/modifiers'),
+    expect.objectContaining({ method: 'POST' }),
+  );
+  const body = request.mock.calls.find(([, init]) => init.method === 'POST')?.[1].body;
+  expect(typeof body === 'string' ? JSON.parse(body) : null).toEqual(item);
+});
+it('reports a failed modifier group save', async () => {
+  const user = userEvent.setup();
+  mount(ROUTES.modifierGroups, (_, init) =>
+    init.method === 'POST' ? new Response(null, { status: 500 }) : Response.json(page([])),
+  );
+  await user.type(await screen.findByLabelText(t('recordName')), extras.name);
+  await user.click(screen.getByText(t('newModifierGroup')));
+  expect(await screen.findByRole('alert')).toHaveTextContent(t('saveFailed'));
+});
+it('creates a modifier group with selection limits', async () => {
+  const user = userEvent.setup();
+  const request = mount(ROUTES.modifierGroups, (_, init) =>
+    Response.json(init.method === 'POST' ? extras : page([])),
+  );
+  await user.type(await screen.findByLabelText(t('recordName')), extras.name);
+  const max = screen.getByLabelText(t('maxSelect'));
+  await user.clear(max);
+  await user.type(max, String(extras.maxSelect));
+  await user.click(screen.getByText(t('newModifierGroup')));
+  expect(await screen.findByText(t('saved'))).toBeVisible();
+  const body = request.mock.calls.find(([, init]) => init.method === 'POST')?.[1].body;
+  expect(typeof body === 'string' ? JSON.parse(body) : null).toMatchObject({
+    name: extras.name,
+    maxSelect: extras.maxSelect,
+    minSelect: 0,
+    modifiers: [],
   });
 });
