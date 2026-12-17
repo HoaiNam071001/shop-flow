@@ -10,10 +10,23 @@ import {
   type Variant,
 } from '@shopflow/contracts';
 
-export const PRODUCT_INCLUDE = {
+const PRODUCT_INCLUDE = {
   variants: { orderBy: [{ sort: 'asc' }, { sku: 'asc' }] },
   optionLinks: { orderBy: { sort: 'asc' } },
+  modifierLinks: { orderBy: { sort: 'asc' } },
 } satisfies Prisma.ProductInclude;
+
+export function productInclude(
+  organizationId: string,
+): typeof PRODUCT_INCLUDE & { modifierLinks: { where: Prisma.ProductModifierGroupWhereInput } } {
+  return {
+    ...PRODUCT_INCLUDE,
+    modifierLinks: {
+      ...PRODUCT_INCLUDE.modifierLinks,
+      where: { organizationId, modifierGroup: { organizationId } },
+    },
+  };
+}
 
 export const OPTION_GROUP_INCLUDE = {
   values: { orderBy: [{ sort: 'asc' }, { key: 'asc' }] },
@@ -45,6 +58,7 @@ export function toProduct(row: ProductRow): Product {
     taxRateBps: row.taxRateBps,
     attributes: row.attributes,
     optionGroupIds: row.optionLinks.map((link) => link.optionGroupId),
+    modifierGroupIds: row.modifierLinks.map((link) => link.modifierGroupId),
     variants: row.variants.map(toVariant),
   });
 }

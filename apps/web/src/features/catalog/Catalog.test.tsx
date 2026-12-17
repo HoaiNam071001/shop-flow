@@ -20,6 +20,7 @@ const input = {
   variants: [variant],
 };
 const product = {
+  modifierGroupIds: [],
   ...input,
   id,
   status: 'draft',
@@ -30,11 +31,15 @@ function mount(
   route: string,
   manage = true,
   response: () => Response = () => Response.json(product),
+  modifiers: unknown[] = [],
 ) {
   const bodies: unknown[] = [];
   vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
     if (typeof init.body === 'string') {
       bodies.push(JSON.parse(init.body));
+    }
+    if (url.endsWith('/catalog/modifier-groups')) {
+      return Response.json(page(modifiers));
     }
     if (url.endsWith('/categories')) {
       return Response.json([]);
@@ -133,4 +138,26 @@ it('edits variant price and availability without sending the immutable SKU', asy
   await waitFor(() => {
     expect(bodies).toEqual([{ barcode: null, basePrice: 9000, isActive: false }]);
   });
+});
+it('saves modifier groups in selection order', async () => {
+  const user = userEvent.setup();
+  const second = '0198a000-0000-7000-8000-0000000000c2';
+  const group = {
+    id,
+    name: 'Sauces',
+    isActive: true,
+    minSelect: 0,
+    maxSelect: 1,
+    sort: 0,
+    modifiers: [],
+  };
+  const bodies = mount(ROUTES.edit(id), true, () => Response.json(product), [
+    group,
+    { ...group, id: second, name: 'Extras' },
+  ]);
+  await user.click(await screen.findByLabelText('Extras'));
+  await user.click(screen.getByLabelText(group.name));
+  await user.click(screen.getByText(t('saveChanges')));
+  expect(await screen.findByText(t('saved'))).toBeVisible();
+  expect(bodies).toEqual([{ modifierGroupIds: [second, id] }]);
 });

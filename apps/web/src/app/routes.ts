@@ -3,6 +3,7 @@ export const ROUTES = {
   home: '#/',
   categories: '#/categories',
   optionGroups: '#/option-groups',
+  modifierGroups: '#/modifier-groups',
   priceBooks: '#/price-books',
   products: '#/products',
   create: '#/products/new',

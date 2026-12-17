@@ -89,6 +89,7 @@ export class MemoryProductStore implements ProductStore {
       taxRateBps: input.taxRateBps,
       attributes: input.attributes,
       optionGroupIds: input.optionGroupIds,
+      modifierGroupIds: [],
       variants: input.variants.map((variant, sort) => ({
         id: nextTestId(),
         sku: variant.sku,
@@ -109,6 +110,15 @@ export class MemoryProductStore implements ProductStore {
       return Promise.resolve(null);
     }
     Object.assign(found, input);
+    return Promise.resolve(withoutOwner(found));
+  }
+
+  setModifierGroups(organizationId: string, id: string, ids: string[]): Promise<Product | null> {
+    const found = this.products.find((p) => p.organizationId === organizationId && p.id === id);
+    if (!found) {
+      return Promise.resolve(null);
+    }
+    found.modifierGroupIds = [...ids];
     return Promise.resolve(withoutOwner(found));
   }
 

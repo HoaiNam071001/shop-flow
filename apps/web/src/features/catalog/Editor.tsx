@@ -112,7 +112,9 @@ function useSave<U>({
     mutationFn: submit,
     onSuccess: async () => {
       await Promise.all(
-        [resource, products].map(async (key) => client.invalidateQueries({ queryKey: [key] })),
+        Array.from(new Set([resource, products])).map(async (key) =>
+          client.invalidateQueries({ queryKey: [key] }),
+        ),
       );
       reset();
     },

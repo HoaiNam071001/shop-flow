@@ -25,6 +25,7 @@ export type ProductStore = {
   /** Creates the product, its variants and its option links together or not at all. */
   create(organizationId: string, createdById: string, input: CreateProduct): Promise<Product>;
   update(organizationId: string, id: string, input: UpdateProduct): Promise<Product | null>;
+  setModifierGroups(organizationId: string, id: string, ids: string[]): Promise<Product | null>;
   addVariant(
     organizationId: string,
     productId: string,

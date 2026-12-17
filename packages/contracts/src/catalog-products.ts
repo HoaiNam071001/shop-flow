@@ -142,6 +142,7 @@ export const productSchema = z.object({
   taxRateBps: z.number().int(),
   attributes: z.record(z.string(), z.unknown()),
   optionGroupIds: z.array(idSchema),
+  modifierGroupIds: z.array(idSchema),
   variants: z.array(variantSchema),
 });
 

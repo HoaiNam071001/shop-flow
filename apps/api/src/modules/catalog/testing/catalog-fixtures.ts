@@ -17,11 +17,14 @@ import { HttpExceptionFilter } from '@/common/errors/http-exception.filter';
 import { PermissionsGuard } from '@/modules/auth/permissions.guard';
 import {
   CATALOG_STORE,
+  MODIFIER_GROUP_STORE,
   OPTION_GROUP_STORE,
   PRODUCT_STORE,
 } from '@/modules/catalog/catalog.constants';
 import { CatalogController } from '@/modules/catalog/catalog.controller';
 import { CategoriesService } from '@/modules/catalog/categories.service';
+import { ModifierGroupsController } from '@/modules/catalog/modifier-groups.controller';
+import { ModifierGroupsService } from '@/modules/catalog/modifier-groups.service';
 import { OptionGroupsController } from '@/modules/catalog/option-groups.controller';
 import { OptionGroupsService } from '@/modules/catalog/option-groups.service';
 import { PricesController } from '@/modules/catalog/prices.controller';
@@ -32,6 +35,7 @@ import { ProductsController } from '@/modules/catalog/products.controller';
 import { ProductsService } from '@/modules/catalog/products.service';
 
 import { MemoryCatalogStore } from './memory-catalog-store';
+import { MemoryModifierGroupStore } from './memory-modifier-group-store';
 import { MemoryOptionGroupStore } from './memory-option-group-store';
 import { MemoryPriceStore, TEST_BRANCH } from './memory-price-store';
 import { MemoryProductStore } from './memory-product-store';
@@ -76,15 +80,23 @@ export async function startCatalog(): Promise<{ server: Server }> {
   const catalog = new MemoryCatalogStore();
   const products = new MemoryProductStore(catalog);
   const moduleRef = await Test.createTestingModule({
-    controllers: [CatalogController, OptionGroupsController, ProductsController, PricesController],
+    controllers: [
+      CatalogController,
+      ModifierGroupsController,
+      OptionGroupsController,
+      ProductsController,
+      PricesController,
+    ],
     providers: [
       PricesService,
       { provide: PriceStore, useValue: new MemoryPriceStore(products, ORG_A, TEST_BRANCH) },
       { provide: CATALOG_STORE, useValue: catalog },
+      { provide: MODIFIER_GROUP_STORE, useValue: new MemoryModifierGroupStore() },
       { provide: OPTION_GROUP_STORE, useValue: new MemoryOptionGroupStore() },
       { provide: PRODUCT_STORE, useValue: products },
       ProductTypesService,
       CategoriesService,
+      ModifierGroupsService,
       OptionGroupsService,
       ProductsService,
       { provide: APP_GUARD, useClass: HeaderAuthGuard },

@@ -5,6 +5,7 @@ import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
 import { CategoriesPage } from './CategoriesPage';
+import { ModifierGroupsPage } from './ModifierGroupsPage';
 import { OptionGroupsPage } from './OptionGroupsPage';
 import { PriceBooksPage } from './PriceBooksPage';
 import { ProductEditPage } from './ProductEditPage';
@@ -19,7 +20,10 @@ export function Catalog({ route, ...access }: Access & { route: string }): React
   const editing = route === ROUTES.create || (route.startsWith(ROUTES.edit('')) && id.success);
   if (
     !access.manage &&
-    (editing || [ROUTES.categories, ROUTES.optionGroups, ROUTES.priceBooks].includes(route))
+    (editing ||
+      [ROUTES.categories, ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks].includes(
+        route,
+      ))
   ) {
     return <p>{t('denied')}</p>;
   }
@@ -29,6 +33,7 @@ export function Catalog({ route, ...access }: Access & { route: string }): React
         <nav className={styles.row}>
           <a href={ROUTES.categories}>{t('category')}</a>
           <a href={ROUTES.optionGroups}>{t('groups')}</a>
+          <a href={ROUTES.modifierGroups}>{t('modifierGroups')}</a>
           <a href={ROUTES.priceBooks}>{t('books')}</a>
         </nav>
       ) : null}
@@ -40,6 +45,8 @@ function content(route: string, access: Access, editing: boolean, id: string | u
   switch (route) {
     case ROUTES.categories:
       return <CategoriesPage {...access} />;
+    case ROUTES.modifierGroups:
+      return <ModifierGroupsPage {...access} />;
     case ROUTES.optionGroups:
       return <OptionGroupsPage {...access} />;
     case ROUTES.priceBooks:

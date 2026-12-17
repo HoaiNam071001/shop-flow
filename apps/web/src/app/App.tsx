@@ -13,7 +13,12 @@ import { ROUTES, useRoute } from './routes';
 export function App(): ReactNode {
   const route = useRoute();
   const { state } = useAuth();
-  const adminRoutes = [ROUTES.categories, ROUTES.optionGroups, ROUTES.priceBooks];
+  const adminRoutes = [
+    ROUTES.categories,
+    ROUTES.optionGroups,
+    ROUTES.modifierGroups,
+    ROUTES.priceBooks,
+  ];
   return (
     <div className={styles.shell}>
       <header className={styles.titlebar}>

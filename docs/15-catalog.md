@@ -54,9 +54,16 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - `GET /catalog/variants/:variantId/price?branchId=…` trả về `price` và `priceBookId`. Chỉ xét bảng đang bật, có biến thể và còn hiệu lực (từ `validFrom` đến trước `validTo`, mốc trống là không giới hạn). Ưu tiên `priority` cao hơn, sau đó bảng chi nhánh trước bảng chung (`branchId: null`), cuối cùng ID nhỏ hơn. Nếu không có giá phù hợp, dùng giá gốc và trả `priceBookId: null`.
 - Đọc cần `menu.view`, ghi cần `catalog.manage` trong phạm vi chi nhánh. Sửa bảng chung cần quyền trên toàn tổ chức.
 
-## 5. Chưa làm
+## 5. Nhóm món thêm
 
-- Nhóm modifier, bật/ẩn theo chi nhánh.
+- Trên web, mở **Nhóm món thêm** để tạo nhóm, đặt số lượng chọn tối thiểu và tối đa, thêm món và sửa giá cộng thêm (số nguyên không âm, đơn vị đồng). Mỗi nhóm có tối đa 50 món, kể cả món đã tắt. Tắt món thay vì xóa.
+- Đọc bằng `GET /catalog/modifier-groups?cursor&limit` với quyền `menu.view`. Quyền `catalog.manage` cho phép tạo nhóm bằng `POST /catalog/modifier-groups`, sửa nhóm bằng `PATCH /:id`, thêm món bằng `POST /:id/modifiers` và sửa món bằng `PATCH /:id/modifiers/:modifierId` trên cùng đường dẫn gốc.
+- Trong trang sửa sản phẩm, chọn tối đa 20 nhóm theo thứ tự hiển thị rồi lưu. `PUT /catalog/products/:id/modifier-groups` cần `catalog.manage` và thay toàn bộ liên kết bằng `modifierGroupIds`. Mảng rỗng gỡ mọi liên kết.
+- `validateModifierSelection` nhận các nhóm đã gắn với sản phẩm. Nhóm tắt không bắt buộc chọn. Hàm từ chối món lạ, ngoài nhóm, đã tắt, thuộc nhóm tắt hoặc được chọn lặp, đồng thời kiểm tra giới hạn của từng nhóm đang bật.
+
+## 6. Chưa làm
+
+- Bật/ẩn theo chi nhánh.
 - Màn quản trị: đã có danh sách và sửa sản phẩm/biến thể (`apps/web/src/features/catalog`, điều hướng bằng hash route trong `ROUTES`); đã có thêm màn danh mục, nhóm tùy chọn và bảng giá. Ảnh demo (AI sinh) ở `apps/web/public/demo/`; ảnh thật của sản phẩm (upload, nơi lưu) chưa làm.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
