@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  attributeDefinitionInputSchema,
+  buildAttributesSchema,
+  createCategorySchema,
+  createProductTypeSchema,
+  type AttributeRule,
+} from './index';
+
+const ID = '01912345-6789-7000-8000-000000000001';
+
+const SIZE: AttributeRule = {
+  key: 'size',
+  dataType: 'enum',
+  options: [
+    { value: 's', label: 'S' },
+    { value: 'm', label: 'M' },
+  ],
+  required: true,
+  deprecated: false,
+};
+const ORIGIN: AttributeRule = {
+  key: 'origin',
+  dataType: 'string',
+  required: false,
+  deprecated: false,
+};
+
+describe('attribute definitions', () => {
+  it('when a type is enum then options are required', () => {
+    const input = { key: 'size', label: 'Size', dataType: 'enum' };
+    expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+    expect(
+      attributeDefinitionInputSchema.safeParse({ ...input, options: [{ value: 's', label: 'S' }] })
+        .success,
+    ).toBe(true);
+  });
+
+  it('when a type is not enum then options are refused', () => {
+    const input = {
+      key: 'weight',
+      label: 'Weight',
+      dataType: 'number',
+      options: [{ value: 'a', label: 'A' }],
+    };
+    expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+  });
+
+  it('when option values repeat then the definition is refused', () => {
+    const options = [
+      { value: 's', label: 'S' },
+      { value: 's', label: 'Small' },
+    ];
+    const input = { key: 'size', label: 'Size', dataType: 'enum', options };
+    expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+  });
+
+  it.each(['Size', '1size', 'size-x', '', 'a'.repeat(41)])(
+    'when the key is %j then it is refused',
+    (key) => {
+      expect(
+        attributeDefinitionInputSchema.safeParse({ key, label: 'x', dataType: 'string' }).success,
+      ).toBe(false);
+    },
+  );
+
+  it('when attribute keys repeat inside a type then the type is refused', () => {
+    const attribute = { key: 'size', label: 'Size', dataType: 'string' };
+    const input = { key: 'drink', name: 'Drink', attributes: [attribute, attribute] };
+    expect(createProductTypeSchema.safeParse(input).success).toBe(false);
+  });
+
+  it('when a type is created without extras then behaviors and attributes default to empty', () => {
+    expect(createProductTypeSchema.parse({ key: 'drink', name: 'Drink' })).toEqual({
+      key: 'drink',
+      name: 'Drink',
+      behaviors: {},
+      attributes: [],
+    });
+  });
+});
+
+describe('buildAttributesSchema', () => {
+  const schema = buildAttributesSchema([SIZE, ORIGIN]);
+
+  it('when values match the definitions then they pass unchanged', () => {
+    expect(schema.parse({ size: 'm', origin: 'Da Lat' })).toEqual({ size: 'm', origin: 'Da Lat' });
+  });
+
+  it('when a required attribute is missing then it is refused', () => {
+    expect(schema.safeParse({ origin: 'Da Lat' }).success).toBe(false);
+  });
+
+  it('when a value is not an allowed option then it is refused', () => {
+    expect(schema.safeParse({ size: 'xl' }).success).toBe(false);
+  });
+
+  it('when an attribute is not defined then it is refused', () => {
+    expect(schema.safeParse({ size: 's', colour: 'red' }).success).toBe(false);
+  });
+
+  it('when a value has the wrong kind then it is refused', () => {
+    const typed = buildAttributesSchema([
+      { key: 'weight', dataType: 'number', required: false, deprecated: false },
+      { key: 'organic', dataType: 'boolean', required: false, deprecated: false },
+      { key: 'expires', dataType: 'date', required: false, deprecated: false },
+    ]);
+    expect(typed.safeParse({ weight: '5' }).success).toBe(false);
+    expect(typed.safeParse({ organic: 'yes' }).success).toBe(false);
+    expect(typed.safeParse({ expires: '2026-02-30x' }).success).toBe(false);
+    expect(typed.safeParse({ weight: 5, organic: true, expires: '2026-12-17' }).success).toBe(true);
+  });
+
+  it('when an attribute is deprecated then it is not required but old values still pass', () => {
+    const retired = buildAttributesSchema([{ ...SIZE, deprecated: true }]);
+    expect(retired.safeParse({}).success).toBe(true);
+    expect(retired.safeParse({ size: 'm' }).success).toBe(true);
+  });
+});
+
+describe('createCategorySchema', () => {
+  it('when no parent is given then the category is a root', () => {
+    expect(createCategorySchema.parse({ name: 'Coffee' })).toEqual({
+      name: 'Coffee',
+      parentId: null,
+      sort: 0,
+    });
+  });
+
+  it('when the parent is not a uuid then it is refused', () => {
+    expect(createCategorySchema.safeParse({ name: 'x', parentId: 'nope' }).success).toBe(false);
+    expect(createCategorySchema.safeParse({ name: 'x', parentId: ID }).success).toBe(true);
+  });
+});

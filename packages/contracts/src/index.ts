@@ -30,3 +30,5 @@ export {
   type RefreshResponse,
 } from './auth';
 export { PERMISSIONS, permissionKeySchema, type PermissionKey } from './permissions';
+export * from './catalog';
+export { buildAttributesSchema, type AttributeRule } from './catalog-attributes';
