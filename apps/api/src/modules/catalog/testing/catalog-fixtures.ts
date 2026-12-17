@@ -15,12 +15,22 @@ import { assert, afterEach } from 'vitest';
 
 import { HttpExceptionFilter } from '@/common/errors/http-exception.filter';
 import { PermissionsGuard } from '@/modules/auth/permissions.guard';
-import { CATALOG_STORE } from '@/modules/catalog/catalog.constants';
+import {
+  CATALOG_STORE,
+  OPTION_GROUP_STORE,
+  PRODUCT_STORE,
+} from '@/modules/catalog/catalog.constants';
 import { CatalogController } from '@/modules/catalog/catalog.controller';
 import { CategoriesService } from '@/modules/catalog/categories.service';
+import { OptionGroupsController } from '@/modules/catalog/option-groups.controller';
+import { OptionGroupsService } from '@/modules/catalog/option-groups.service';
 import { ProductTypesService } from '@/modules/catalog/product-types.service';
+import { ProductsController } from '@/modules/catalog/products.controller';
+import { ProductsService } from '@/modules/catalog/products.service';
 
 import { MemoryCatalogStore } from './memory-catalog-store';
+import { MemoryOptionGroupStore } from './memory-option-group-store';
+import { MemoryProductStore } from './memory-product-store';
 
 export const ORG_A = '0198a000-0000-7000-8000-000000000001';
 export const ORG_B = '0198a000-0000-7000-8000-000000000002';
@@ -59,12 +69,17 @@ function isHttpServer(value: unknown): value is Server {
 let app: INestApplication | undefined;
 
 export async function startCatalog(): Promise<{ server: Server }> {
+  const catalog = new MemoryCatalogStore();
   const moduleRef = await Test.createTestingModule({
-    controllers: [CatalogController],
+    controllers: [CatalogController, OptionGroupsController, ProductsController],
     providers: [
-      { provide: CATALOG_STORE, useValue: new MemoryCatalogStore() },
+      { provide: CATALOG_STORE, useValue: catalog },
+      { provide: OPTION_GROUP_STORE, useValue: new MemoryOptionGroupStore() },
+      { provide: PRODUCT_STORE, useValue: new MemoryProductStore(catalog) },
       ProductTypesService,
       CategoriesService,
+      OptionGroupsService,
+      ProductsService,
       { provide: APP_GUARD, useClass: HeaderAuthGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
     ],

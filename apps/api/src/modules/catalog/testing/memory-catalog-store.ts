@@ -14,7 +14,7 @@ import {
 import { AppError } from '@/common/errors/app-error';
 import { type CatalogStore } from '@/modules/catalog/catalog.types';
 
-const ID_DIGITS = 12;
+import { nextTestId } from './test-ids';
 
 type Owned<T> = T & { organizationId: string };
 
@@ -25,11 +25,8 @@ const conflict = (message: string): AppError =>
 export class MemoryCatalogStore implements CatalogStore {
   private readonly types: Owned<ProductType>[] = [];
   private readonly categories: Owned<Category>[] = [];
-  private sequence = 0;
-
   private nextId(): string {
-    this.sequence += 1;
-    return `01912345-6789-7000-8000-${String(this.sequence).padStart(ID_DIGITS, '0')}`;
+    return nextTestId();
   }
 
   private attributeOf(input: AttributeDefinitionInput, sort: number): AttributeDefinition {

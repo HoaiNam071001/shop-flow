@@ -1,8 +1,6 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import {
   CATEGORY_MAX_COUNT,
-  ERROR_CODES,
   type AttributeDefinition,
   type AttributeDefinitionInput,
   type Category,
@@ -13,28 +11,11 @@ import {
   type UpdateProductType,
 } from '@shopflow/contracts';
 
-import { AppError } from '@/common/errors/app-error';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { PRODUCT_TYPE_INCLUDE, toAttribute, toCategory, toProductType } from './catalog.mapper';
 import { type CatalogStore } from './catalog.types';
-
-const UNIQUE_VIOLATION = 'P2002';
-
-/** Turns a unique-key violation into the typed CONFLICT error; everything else is rethrown. */
-async function orConflict<T>(work: Promise<T>, message: string): Promise<T> {
-  try {
-    return await work;
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION) {
-      throw new AppError(ERROR_CODES.CONFLICT, message, {
-        status: HttpStatus.CONFLICT,
-        cause: error,
-      });
-    }
-    throw error;
-  }
-}
+import { orConflict } from './unique-conflict';
 
 @Injectable()
 export class CatalogRepository implements CatalogStore {

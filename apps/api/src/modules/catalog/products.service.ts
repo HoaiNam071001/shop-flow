@@ -1,0 +1,174 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import {
+  ERROR_CODES,
+  PRODUCT_STATUS_TRANSITIONS,
+  VARIANTS_PER_PRODUCT_MAX,
+  buildAttributesSchema,
+  type CreateProduct,
+  type OptionGroup,
+  type Product,
+  type ProductListQuery,
+  type ProductType,
+  type UpdateProduct,
+  type UpdateVariant,
+  type Variant,
+  type VariantInput,
+} from '@shopflow/contracts';
+
+import { AppError } from '@/common/errors/app-error';
+
+import { CATALOG_STORE, OPTION_GROUP_STORE, PRODUCT_STORE } from './catalog.constants';
+import { type CatalogStore } from './catalog.types';
+import { type OptionGroupStore } from './option-groups.types';
+import { type ProductStore } from './products.types';
+import { variantProblem } from './variant-rules';
+
+export type ProductList = { items: Product[]; nextCursor: string | null };
+
+const notFound = (what: string): AppError =>
+  new AppError(ERROR_CODES.NOT_FOUND, `${what} not found`, { status: HttpStatus.NOT_FOUND });
+const conflict = (message: string): AppError =>
+  new AppError(ERROR_CODES.CONFLICT, message, { status: HttpStatus.CONFLICT });
+const invalid = (message: string, details?: unknown): AppError =>
+  new AppError(ERROR_CODES.VALIDATION_FAILED, message, { status: HttpStatus.BAD_REQUEST, details });
+
+@Injectable()
+export class ProductsService {
+  constructor(
+    @Inject(PRODUCT_STORE) private readonly products: ProductStore,
+    @Inject(CATALOG_STORE) private readonly catalog: CatalogStore,
+    @Inject(OPTION_GROUP_STORE) private readonly groups: OptionGroupStore,
+  ) {}
+
+  async list(organizationId: string, query: ProductListQuery): Promise<ProductList> {
+    const { cursor, limit, ...filter } = query;
+    const rows = await this.products.list(
+      organizationId,
+      { after: cursor, take: limit + 1 },
+      filter,
+    );
+    const items = rows.slice(0, limit);
+    const last = items.at(-1);
+    return { items, nextCursor: rows.length > limit && last ? last.id : null };
+  }
+
+  async get(organizationId: string, id: string): Promise<Product> {
+    const product = await this.products.find(organizationId, id);
+    if (!product) {
+      throw notFound('Product');
+    }
+    return product;
+  }
+
+  async create(organizationId: string, userId: string, input: CreateProduct): Promise<Product> {
+    const type = await this.activeType(organizationId, input.productTypeId);
+    await this.assertCategory(organizationId, input.categoryId);
+    this.assertAttributes(type, input.attributes);
+    const groups = await this.groupsFor(organizationId, input.optionGroupIds);
+    const problem = variantProblem(groups, input.variants);
+    if (problem) {
+      throw invalid(problem);
+    }
+    return this.products.create(organizationId, userId, input);
+  }
+
+  async update(organizationId: string, id: string, input: UpdateProduct): Promise<Product> {
+    const product = await this.get(organizationId, id);
+    if (input.attributes !== undefined) {
+      const type = await this.catalog.findProductType(organizationId, product.productTypeId);
+      this.assertAttributes(type, input.attributes);
+    }
+    if (input.categoryId !== undefined) {
+      await this.assertCategory(organizationId, input.categoryId);
+    }
+    if (input.status !== undefined && input.status !== product.status) {
+      this.assertCanChangeStatus(product, input.status);
+    }
+    const updated = await this.products.update(organizationId, id, input);
+    if (!updated) {
+      throw notFound('Product');
+    }
+    return updated;
+  }
+
+  async addVariant(
+    organizationId: string,
+    productId: string,
+    input: VariantInput,
+  ): Promise<Variant> {
+    const product = await this.get(organizationId, productId);
+    if (product.variants.length >= VARIANTS_PER_PRODUCT_MAX) {
+      throw conflict('Too many variants on this product');
+    }
+    const groups = await this.groupsFor(organizationId, product.optionGroupIds);
+    const problem = variantProblem(groups, [input], product.variants);
+    if (problem) {
+      throw invalid(problem);
+    }
+    const added = await this.products.addVariant(organizationId, productId, input);
+    if (!added) {
+      throw notFound('Product');
+    }
+    return added;
+  }
+
+  async updateVariant(
+    organizationId: string,
+    productId: string,
+    variantId: string,
+    input: UpdateVariant,
+  ): Promise<Variant> {
+    const updated = await this.products.updateVariant(organizationId, productId, variantId, input);
+    if (!updated) {
+      throw notFound('Variant');
+    }
+    return updated;
+  }
+
+  private async activeType(organizationId: string, id: string): Promise<ProductType> {
+    const type = await this.catalog.findProductType(organizationId, id);
+    if (!type) {
+      throw notFound('Product type');
+    }
+    if (!type.isActive) {
+      throw conflict('This product type is no longer in use');
+    }
+    return type;
+  }
+
+  private async assertCategory(organizationId: string, id: string | null): Promise<void> {
+    if (id !== null && !(await this.products.categoryExists(organizationId, id))) {
+      throw notFound('Category');
+    }
+  }
+
+  private assertAttributes(type: ProductType | null, attributes: Record<string, unknown>): void {
+    if (!type) {
+      throw notFound('Product type');
+    }
+    const result = buildAttributesSchema(type.attributes).safeParse(attributes);
+    if (!result.success) {
+      throw invalid('Attributes do not match the product type', result.error.issues);
+    }
+  }
+
+  private async groupsFor(organizationId: string, ids: readonly string[]): Promise<OptionGroup[]> {
+    if (new Set(ids).size !== ids.length) {
+      throw invalid('An option group is listed twice');
+    }
+    const found = await this.groups.findMany(organizationId, ids);
+    if (found.length !== ids.length) {
+      throw notFound('Option group');
+    }
+    return found;
+  }
+
+  private assertCanChangeStatus(product: Product, next: Product['status']): void {
+    if (!PRODUCT_STATUS_TRANSITIONS[product.status].includes(next)) {
+      throw conflict(`A ${product.status} product cannot become ${next}`);
+    }
+    if (next === 'active' && !product.variants.some((variant) => variant.isActive)) {
+      throw conflict('A product needs at least one active variant to go on sale');
+    }
+  }
+}
