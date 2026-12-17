@@ -1,0 +1,40 @@
+/// Kitchen: stations and how lines route to them (docs/17-kitchen.md).
+
+/// A preparation station of a branch (kitchen, bar, packing).
+model KitchenStation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  name           String
+  sort           Int      @default(0)
+  /// Lines whose category routes nowhere go here. At most one per branch.
+  isDefault      Boolean  @default(false) @map("is_default")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  categories   StationCategory[]
+  orderItems   OrderItem[]
+
+  @@index([branchId], map: "idx_kitchen_stations_branch_id")
+  @@index([organizationId], map: "idx_kitchen_stations_organization_id")
+  @@map("kitchen_stations")
+}
+
+/// Routing as data: a category sends its lines to one station of a branch.
+model StationCategory {
+  stationId  String @map("station_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  /// Copy of the station's branch, so a category routes to one station per branch.
+  branchId   String @map("branch_id") @db.Uuid
+
+  station  KitchenStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([stationId, categoryId])
+  @@unique([branchId, categoryId], map: "uq_station_categories_branch_id_category_id")
+  @@index([categoryId], map: "idx_station_categories_category_id")
+  @@map("station_categories")
+}

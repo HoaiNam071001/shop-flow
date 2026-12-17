@@ -132,6 +132,9 @@ function newItem(
     note: input.note,
     status: 'pending' as const,
     batch: null,
+    stationId: null,
+    sentAt: null,
+    readyAt: null,
   };
   return { ...line, ...priceLine(line, order.pricesIncludeTax), sort };
 }

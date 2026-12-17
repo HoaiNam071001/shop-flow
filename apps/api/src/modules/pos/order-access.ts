@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { type PermissionKey } from '@shopflow/contracts';
 
 import { branchScopeFor, isBranchInScope, type AuthContext } from '@/modules/auth';
+import { EventBus } from '@/modules/realtime';
 
 import { notFound, staleVersion } from './order-errors';
 import { type OrderChange, type OrderRecord, type OrderWrite, OrderStore } from './orders.types';
@@ -9,7 +10,17 @@ import { type OrderChange, type OrderRecord, type OrderWrite, OrderStore } from 
 /** Branch-scoped access to orders: an order outside the caller's branches is "not found". */
 @Injectable()
 export class OrderAccess {
-  constructor(private readonly store: OrderStore) {}
+  constructor(
+    private readonly store: OrderStore,
+    private readonly bus: EventBus,
+  ) {}
+
+  /** Tells the branch's screens that these orders changed. */
+  publish(...orders: OrderRecord[]): void {
+    for (const order of orders) {
+      this.bus.publish({ type: 'order.changed', branchId: order.branchId, orderId: order.id });
+    }
+  }
 
   assertBranch(auth: AuthContext, branchId: string, permission: PermissionKey): void {
     if (!isBranchInScope(branchScopeFor(auth, permission), branchId)) {
@@ -46,6 +57,7 @@ export class OrderAccess {
       const current = await this.store.find(auth.organizationId, order.id);
       throw staleVersion(current?.version ?? order.version);
     }
+    this.publish(saved);
     return saved;
   }
 
@@ -55,6 +67,7 @@ export class OrderAccess {
     if (!saved) {
       throw staleVersion();
     }
+    this.publish(...saved);
     return saved;
   }
 }

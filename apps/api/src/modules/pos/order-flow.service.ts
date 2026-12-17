@@ -12,10 +12,12 @@ import {
 
 import { AUDIT_ACTIONS, AuditService, type AuditAction } from '@/modules/audit';
 import { type AuthContext } from '@/modules/auth';
+import { StationRouter } from '@/modules/kitchen';
 
+import { kitchenChange, linesForOrderStatus, sendChange } from './kitchen-status';
 import { OrderAccess } from './order-access';
 import { conflict } from './order-errors';
-import { orderTotals, sendChange } from './order-lines';
+import { orderTotals } from './order-lines';
 import { toOrder } from './orders.mapper';
 import { type OrderRecord } from './orders.types';
 
@@ -40,6 +42,7 @@ export class OrderFlowService {
   constructor(
     private readonly access: OrderAccess,
     private readonly audit: AuditService,
+    private readonly router: StationRouter,
   ) {}
 
   /** Sends every pending line as the next batch. A draft becomes confirmed. */
@@ -48,7 +51,13 @@ export class OrderFlowService {
     if (!isOrderOpen(order.status)) {
       throw conflict('The order is closed');
     }
-    const change = sendChange(order);
+    const pending = order.items.filter((item) => item.status === 'pending');
+    const stations = await this.router.route(
+      auth.organizationId,
+      order.branchId,
+      pending.map((item) => item.variantId),
+    );
+    const change = sendChange(order, stations, new Date().toISOString());
     if (!change) {
       throw conflict('There is nothing to send');
     }
@@ -68,12 +77,11 @@ export class OrderFlowService {
     }
     const order = await this.access.loadAt(auth, id, input.version, permission);
     this.assertTransition(order, input.status);
+    const lines = linesForOrderStatus(order, input.status, new Date().toISOString());
+    const change = kitchenChange(order, lines);
     const saved = await this.access.commit(auth, order, {
-      expectedVersion: order.version,
-      order: { ...orderTotals(order.items, order.pricesIncludeTax), status: input.status },
-      createItems: [],
-      updateItems: [],
-      deleteItemIds: [],
+      ...change,
+      order: { ...change.order, status: input.status },
     });
     await this.record(auth, AUDIT_ACTIONS.ORDER_STATUS_CHANGED, { before: order, after: saved });
     return toOrder(saved);

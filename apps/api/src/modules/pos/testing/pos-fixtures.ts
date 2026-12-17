@@ -17,6 +17,9 @@ import { AuditService } from '@/modules/audit';
 import { type Grant } from '@/modules/auth';
 import { PermissionsGuard } from '@/modules/auth/permissions.guard';
 import { SellableLookup } from '@/modules/catalog';
+import { StationRouter } from '@/modules/kitchen';
+import { KitchenController } from '@/modules/pos/kitchen.controller';
+import { KitchenService } from '@/modules/pos/kitchen.service';
 import { OrderAccess } from '@/modules/pos/order-access';
 import { OrderActionsController } from '@/modules/pos/order-actions.controller';
 import { OrderBillsController } from '@/modules/pos/order-bills.controller';
@@ -29,6 +32,7 @@ import { OrderStore } from '@/modules/pos/orders.types';
 import { TablesController } from '@/modules/pos/tables.controller';
 import { TablesService } from '@/modules/pos/tables.service';
 import { TableStore } from '@/modules/pos/tables.types';
+import { EventBus, LocalEventBus } from '@/modules/realtime';
 
 import { FakeSellable } from './fake-sellable';
 import { MemoryOrderStore } from './memory-order-store';
@@ -92,27 +96,55 @@ function isHttpServer(value: unknown): value is Server {
 
 let app: INestApplication | undefined;
 
-export async function startPos(): Promise<{
+/** Routes each variant to the station a test set, else to none. */
+export class FakeStationRouter extends StationRouter {
+  readonly stations = new Map<string, string>();
+
+  route(
+    _org: string,
+    _branchId: string,
+    variantIds: readonly string[],
+  ): Promise<Map<string, string | null>> {
+    return Promise.resolve(new Map(variantIds.map((id) => [id, this.stations.get(id) ?? null])));
+  }
+}
+
+export type PosApp = {
   server: Server;
   world: PosWorld;
   audit: ReturnType<typeof vi.fn>;
-}> {
+  router: FakeStationRouter;
+  bus: LocalEventBus;
+};
+
+export async function startPos(): Promise<PosApp> {
   const world = new PosWorld();
+  const router = new FakeStationRouter();
+  const bus = new LocalEventBus();
   const orders = new MemoryOrderStore(world);
   const audit = vi.fn(() => Promise.resolve());
   const moduleRef = await Test.createTestingModule({
-    controllers: [TablesController, OrdersController, OrderActionsController, OrderBillsController],
+    controllers: [
+      TablesController,
+      OrdersController,
+      OrderActionsController,
+      OrderBillsController,
+      KitchenController,
+    ],
     providers: [
       { provide: OrderStore, useValue: orders },
       { provide: TableStore, useValue: new MemoryTableStore(world, orders) },
       { provide: SellableLookup, useValue: new FakeSellable(world) },
       { provide: AuditService, useValue: { record: audit } },
+      { provide: StationRouter, useValue: router },
+      { provide: EventBus, useValue: bus },
       OrderAccess,
       OrdersService,
       OrderItemsService,
       OrderFlowService,
       OrderBillsService,
       TablesService,
+      KitchenService,
       { provide: APP_GUARD, useClass: HeaderAuthGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
     ],
@@ -122,7 +154,7 @@ export async function startPos(): Promise<{
   await app.init();
   const server: unknown = app.getHttpServer();
   assert(isHttpServer(server));
-  return { server, world, audit };
+  return { server, world, audit, router, bus };
 }
 
 afterEach(async () => {

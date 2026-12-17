@@ -1,4 +1,5 @@
 import {
+  type KitchenTicket,
   type Order,
   type OrderChannel,
   type OrderItem,
@@ -28,7 +29,16 @@ export type NewOrderItem = Omit<OrderItem, 'id'> & { modifiers: OrderItemModifie
 
 export type ItemPatch = Pick<
   OrderItem,
-  'id' | 'quantity' | 'note' | 'lineTotal' | 'taxAmount' | 'status' | 'batch'
+  | 'id'
+  | 'quantity'
+  | 'note'
+  | 'lineTotal'
+  | 'taxAmount'
+  | 'status'
+  | 'batch'
+  | 'stationId'
+  | 'sentAt'
+  | 'readyAt'
 >;
 
 /** Everything one command changes, written together with the version check. */
@@ -120,4 +130,19 @@ export abstract class OrderStore {
   abstract split(input: SplitBill): Promise<{ order: OrderRecord; split: OrderRecord } | null>;
   /** Open bills split off `orderId` (same table). */
   abstract splitsOf(organizationId: string, orderId: string): Promise<OrderRecord[]>;
+  /** The order holding a line. */
+  abstract findByItem(organizationId: string, itemId: string): Promise<OrderRecord | null>;
+  /** Kitchen tickets of a branch, oldest first (see `KitchenQueueRequest`). */
+  abstract kitchenQueue(
+    organizationId: string,
+    request: KitchenQueueRequest,
+  ): Promise<KitchenTicket[]>;
 }
+
+/** Lines sent or preparing, plus lines ready since `readySince`, of one station or all. */
+export type KitchenQueueRequest = {
+  branchId: string;
+  stationId?: string;
+  readySince: Date;
+  maxTickets: number;
+};

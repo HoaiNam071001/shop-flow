@@ -1,10 +1,11 @@
-import { isOrderOpen, type OrderItem } from '@shopflow/contracts';
+import { isOrderOpen, type KitchenTicket, type OrderItem } from '@shopflow/contracts';
 
 import { orderCode } from '@/modules/pos/order-code';
 import {
   OrderStore,
   TableBusyError,
   type BranchInfo,
+  type KitchenQueueRequest,
   type NewOrder,
   type OrderChange,
   type OrderPageRequest,
@@ -13,6 +14,7 @@ import {
   type SplitBill,
 } from '@/modules/pos/orders.types';
 
+import { memoryKitchenQueue } from './memory-kitchen-queue';
 import { type PosWorld } from './pos-world';
 
 const CREATED_AT = '2026-12-16T03:00:00.000Z';
@@ -48,6 +50,18 @@ export class MemoryOrderStore extends OrderStore {
   find(organizationId: string, id: string): Promise<OrderRecord | null> {
     const found = this.orders.find((o) => o.id === id && o.organizationId === organizationId);
     return Promise.resolve(found ? structuredClone(found) : null);
+  }
+
+  findByItem(organizationId: string, itemId: string): Promise<OrderRecord | null> {
+    const found = this.orders.find(
+      (o) => o.organizationId === organizationId && o.items.some((i) => i.id === itemId),
+    );
+    return Promise.resolve(found ? structuredClone(found) : null);
+  }
+
+  kitchenQueue(organizationId: string, request: KitchenQueueRequest): Promise<KitchenTicket[]> {
+    const orders = this.orders.filter((o) => o.organizationId === organizationId);
+    return Promise.resolve(structuredClone(memoryKitchenQueue(this.world, orders, request)));
   }
 
   findByClientId(branchId: string, clientId: string): Promise<OrderRecord | null> {

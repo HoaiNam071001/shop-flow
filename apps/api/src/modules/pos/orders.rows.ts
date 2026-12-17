@@ -49,6 +49,9 @@ export function toRecord(row: OrderRow): OrderRecord {
       note: item.note,
       status: item.status,
       batch: item.batch,
+      stationId: item.stationId,
+      sentAt: item.sentAt?.toISOString() ?? null,
+      readyAt: item.readyAt?.toISOString() ?? null,
     })),
   };
 }

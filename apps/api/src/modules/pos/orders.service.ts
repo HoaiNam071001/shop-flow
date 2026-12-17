@@ -56,6 +56,7 @@ export class OrdersService {
         clientId: input.clientId ?? null,
         createdById: auth.userId,
       });
+      this.access.publish(order);
       return toOrder(order);
     } catch (error) {
       if (error instanceof TableBusyError) {

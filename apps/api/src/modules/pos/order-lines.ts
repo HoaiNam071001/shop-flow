@@ -1,7 +1,7 @@
 import { type OrderItem, type OrderItemModifier } from '@shopflow/contracts';
 import { lineTax, multiplyMoney, sumMoney, taxTotals } from '@shopflow/utils';
 
-import { type ItemPatch, type OrderChange, type OrderRecord } from './orders.types';
+import { type ItemPatch, type OrderChange } from './orders.types';
 
 type Priced = Pick<OrderItem, 'unitPrice' | 'quantity' | 'taxRateBps'> & {
   modifiers: readonly OrderItemModifier[];
@@ -33,29 +33,7 @@ export function orderTotals(
 }
 
 export function patchOf(item: OrderItem): ItemPatch {
-  const { id, quantity, note, lineTotal, taxAmount, status, batch } = item;
-  return { id, quantity, note, lineTotal, taxAmount, status, batch };
-}
-
-/** Sends every pending line as the next batch; a draft order becomes confirmed. */
-export function sendChange(order: OrderRecord): OrderChange | null {
-  const pending = order.items.filter((item) => item.status === 'pending');
-  if (!pending.length) {
-    return null;
-  }
-  const batch = order.lastBatch + 1;
-  const sent = order.items.map((item) =>
-    item.status === 'pending' ? { ...item, status: 'sent' as const, batch } : item,
-  );
-  return {
-    expectedVersion: order.version,
-    order: {
-      ...orderTotals(sent, order.pricesIncludeTax),
-      lastBatch: batch,
-      ...(order.status === 'draft' ? { status: 'confirmed' as const } : {}),
-    },
-    createItems: [],
-    updateItems: pending.map((item) => patchOf({ ...item, status: 'sent', batch })),
-    deleteItemIds: [],
-  };
+  const { id, quantity, note, lineTotal, taxAmount, status, batch, stationId, sentAt, readyAt } =
+    item;
+  return { id, quantity, note, lineTotal, taxAmount, status, batch, stationId, sentAt, readyAt };
 }

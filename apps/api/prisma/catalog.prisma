@@ -51,10 +51,11 @@ model Category {
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  parent       Category?    @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children     Category[]   @relation("CategoryTree")
-  products     Product[]
+  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent        Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children      Category[]        @relation("CategoryTree")
+  products      Product[]
+  stationRoutes StationCategory[]
 
   @@index([organizationId, parentId], map: "idx_categories_organization_id_parent_id")
   @@map("categories")

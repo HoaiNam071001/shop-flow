@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { type Prisma } from '@prisma/client';
-import { OPEN_ORDER_STATUSES } from '@shopflow/contracts';
+import { OPEN_ORDER_STATUSES, type KitchenTicket } from '@shopflow/contracts';
 
 import { PrismaService } from '@/prisma/prisma.service';
 
+import { loadKitchenQueue } from './kitchen-queue.query';
 import { orderCode } from './order-code';
 import {
   StaleWrite,
@@ -17,6 +18,7 @@ import { ORDER_INCLUDE, toRecord } from './orders.rows';
 import {
   OrderStore,
   type BranchInfo,
+  type KitchenQueueRequest,
   type NewOrder,
   type OrderChange,
   type OrderPageRequest,
@@ -175,6 +177,18 @@ export class OrdersRepository extends OrderStore {
       }
       throw error;
     }
+  }
+
+  async findByItem(organizationId: string, itemId: string): Promise<OrderRecord | null> {
+    const row = await this.prisma.order.findFirst({
+      where: { organizationId, items: { some: { id: itemId } } },
+      include: ORDER_INCLUDE,
+    });
+    return row ? toRecord(row) : null;
+  }
+
+  kitchenQueue(organizationId: string, request: KitchenQueueRequest): Promise<KitchenTicket[]> {
+    return loadKitchenQueue(this.prisma, organizationId, request);
   }
 
   async splitsOf(organizationId: string, orderId: string): Promise<OrderRecord[]> {

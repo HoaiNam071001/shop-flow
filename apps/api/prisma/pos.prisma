@@ -24,6 +24,9 @@ enum OrderStatus {
 enum OrderItemStatus {
   pending
   sent
+  preparing
+  ready
+  served
   voided
 
   @@map("order_item_status")
@@ -130,15 +133,21 @@ model OrderItem {
   status     OrderItemStatus @default(pending)
   batch      Int?
   sort       Int             @default(0)
+  /// Station chosen when the line was sent (routing snapshot); null if nothing routes.
+  stationId  String?         @map("station_id") @db.Uuid
+  sentAt     DateTime?       @map("sent_at") @db.Timestamptz(6)
+  readyAt    DateTime?       @map("ready_at") @db.Timestamptz(6)
   createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   order     Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   variant   ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  station   KitchenStation?     @relation(fields: [stationId], references: [id], onDelete: Restrict)
   modifiers OrderItemModifier[]
 
   @@index([orderId], map: "idx_order_items_order_id")
   @@index([variantId], map: "idx_order_items_variant_id")
+  @@index([stationId, status], map: "idx_order_items_station_id_status")
   @@map("order_items")
 }
 

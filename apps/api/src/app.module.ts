@@ -10,6 +10,7 @@ import { AuthModule } from '@/modules/auth';
 import { BranchesModule } from '@/modules/branches';
 import { CatalogModule } from '@/modules/catalog';
 import { HealthModule } from '@/modules/health';
+import { KitchenModule } from '@/modules/kitchen';
 import { PosModule } from '@/modules/pos';
 import { PrismaModule } from '@/prisma/prisma.module';
 
@@ -39,6 +40,7 @@ function requestIdFrom(header: string | string[] | undefined): string {
     AuthModule,
     BranchesModule,
     CatalogModule,
+    KitchenModule,
     PosModule,
     HealthModule,
   ],

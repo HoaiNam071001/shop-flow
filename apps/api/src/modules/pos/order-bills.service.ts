@@ -154,6 +154,7 @@ export class OrderBillsService {
     if (!result) {
       throw staleVersion();
     }
+    this.access.publish(result.order, result.split);
     await this.recorded(auth, AUDIT_ACTIONS.ORDER_SPLIT, result.order, {
       splitOrderId: result.split.id,
     });

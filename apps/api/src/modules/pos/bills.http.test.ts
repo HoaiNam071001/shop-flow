@@ -1,54 +1,16 @@
-import type { Server } from 'node:http';
-
 import {
   ERROR_CODES,
   errorResponseSchema,
   orderSchema,
   splitResultSchema,
   tablePageSchema,
-  tableSchema,
-  type Order,
 } from '@shopflow/contracts';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { startPos } from './testing/pos-fixtures';
-import { BRANCH_HN, BRANCH_SG, ICE_LEVEL_LESS, LATTE, ORG_B, TEA } from './testing/pos-world';
-
-const ORDERS = '/orders';
-const TABLES = `/branches/${BRANCH_HN}/tables`;
-
-async function table(server: Server, code: string): Promise<string> {
-  const result = await request(server).post(TABLES).send({ code }).expect(201);
-  return tableSchema.parse(result.body).id;
-}
-
-async function open(server: Server, tableId: string | null): Promise<Order> {
-  const body = tableId
-    ? { branchId: BRANCH_HN, channel: 'dine_in', tableId, guestCount: 2 }
-    : { branchId: BRANCH_HN, channel: 'takeaway' };
-  return orderSchema.parse((await request(server).post(ORDERS).send(body).expect(201)).body);
-}
-
-async function add(
-  server: Server,
-  order: Order,
-  variantId: string,
-  quantity: number,
-): Promise<Order> {
-  const modifierIds = variantId === LATTE ? [ICE_LEVEL_LESS] : [];
-  const body = { version: order.version, variantId, quantity, modifierIds };
-  const result = await request(server).post(`${ORDERS}/${order.id}/items`).send(body).expect(200);
-  return orderSchema.parse(result.body);
-}
-
-async function send(server: Server, order: Order): Promise<Order> {
-  const result = await request(server)
-    .post(`${ORDERS}/${order.id}/send`)
-    .send({ version: order.version })
-    .expect(200);
-  return orderSchema.parse(result.body);
-}
+import { ORDERS, TABLES, add, open, send, table } from './testing/pos-requests';
+import { BRANCH_SG, LATTE, ORG_B, TEA } from './testing/pos-world';
 
 describe('transfer', () => {
   it('when the target table is free then the order and its split bills move there', async () => {
