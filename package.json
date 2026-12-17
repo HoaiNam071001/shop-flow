@@ -18,6 +18,7 @@
     "verify": "turbo run typecheck lint test",
     "db:generate": "pnpm --filter @shopflow/api db:generate",
     "db:migrate": "pnpm --filter @shopflow/api db:migrate",
+    "db:seed": "pnpm --filter @shopflow/api db:seed",
     "prepare": "husky"
   },
   "lint-staged": {
