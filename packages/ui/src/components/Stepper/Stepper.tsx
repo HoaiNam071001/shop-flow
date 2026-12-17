@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon/Icon';
 import { cx } from '@/lib/cx';
 import { useValue, type ValueProps } from '@/lib/useValue';
 const minimum = 0;
-const maximum = 999;
+export const defaultStepperMax = 999;
 const iconSize = 14;
 export type StepperProps = ValueProps<number> & {
   min?: number;
@@ -18,7 +18,7 @@ export function Stepper(props: StepperProps): ReactNode {
   const {
     label,
     min = minimum,
-    max = maximum,
+    max = defaultStepperMax,
     disabled,
     decDisabled,
     size,

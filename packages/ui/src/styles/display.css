@@ -1,0 +1,91 @@
+.sf-avatar {
+  container-type: inline-size;
+  width: var(--space-8);
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-text);
+  font-weight: var(--weight-semibold);
+  flex: none;
+}
+.sf-avatar > span {
+  font-size: 38cqi;
+  line-height: 1;
+}
+.sf-stat .sf-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.sf-stat-label {
+  color: var(--text-secondary);
+}
+.sf-stat-value {
+  font: var(--type-display);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sf-stat-change {
+  display: flex;
+  gap: calc(var(--space-3) / 2);
+  align-items: center;
+}
+.sf-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sf-progress {
+  height: calc(var(--space-3) / 2);
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+.sf-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.sf-cover {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  color: var(--text);
+  background: var(--bg-window);
+  container-type: inline-size;
+}
+.sf-cover-words {
+  padding: min(var(--space-8), 4cqi);
+  overflow-wrap: anywhere;
+  font: var(--type-cover);
+}
+.sf-cover-words h1 {
+  margin: 0;
+  font: inherit;
+  font-size: clamp(var(--space-6), 9.2cqi, 1em);
+  letter-spacing: -0.03em;
+}
+.sf-cover-words p {
+  margin: var(--space-3) 0 0;
+  font: var(--type-body-lg);
+  color: var(--text-secondary);
+}
+.sf-cover-art {
+  display: block;
+  width: 100%;
+}
+.sf-cover-art > rect {
+  rx: var(--radius-md);
+}
+.sf-cover-card {
+  fill: var(--bg-content);
+  stroke: var(--border);
+  stroke-width: var(--size-border);
+}
+.sf-cover-chips rect {
+  rx: var(--radius-sm);
+}

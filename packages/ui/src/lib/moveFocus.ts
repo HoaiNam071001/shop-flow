@@ -1,7 +1,9 @@
 import type { KeyboardEvent } from 'react';
 export function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   const controls = Array.from(
-    event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'),
+    event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:enabled, input[type="radio"]:enabled',
+    ),
   );
   const current = controls.findIndex((item) => item === event.target);
   const last = controls.length - 1;

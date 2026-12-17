@@ -6,11 +6,11 @@ export type ValueProps<T> = {
   disabled?: boolean;
   label: string;
 };
-export function useValue<T>(
+export function useValue<T, F extends T | undefined>(
   { value, defaultValue, onChange }: ValueProps<T>,
-  fallback: T,
-): [T, (next: T) => void] {
-  const [local, setLocal] = useState<T>(defaultValue ?? fallback);
+  fallback: F,
+): [T | F, (next: T) => void] {
+  const [local, setLocal] = useState<T | F>(defaultValue ?? fallback);
   function change(next: T): void {
     if (value === undefined) {
       setLocal(next);

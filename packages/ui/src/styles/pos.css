@@ -1,0 +1,146 @@
+.sf-tile {
+  font: var(--type-body-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  min-height: var(--size-product-tile);
+  min-width: var(--size-touch);
+  width: 100%;
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-content);
+  color: var(--text);
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.sf-tile:not([aria-disabled='true']):hover {
+  border-color: var(--border-strong);
+}
+.sf-tile:active,
+.sf-tile[aria-disabled='true'] {
+  background: var(--bg-subtle);
+}
+.sf-tile[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--text-secondary);
+}
+.sf-tile-chip {
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  background: var(--bg-hover);
+}
+.sf-tile-name,
+.sf-line-name {
+  font-weight: var(--weight-medium);
+}
+.sf-tile-name {
+  margin-top: var(--space-1);
+}
+.sf-tile-foot {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+.sf-price {
+  font-weight: var(--weight-semibold);
+}
+.sf-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--size-border) solid var(--border-subtle);
+  align-items: flex-start;
+  background: var(--bg-content);
+  color: var(--text);
+  font: var(--type-body-lg);
+}
+.sf-line-main,
+.sf-line-side {
+  display: flex;
+  flex-direction: column;
+}
+.sf-line-main {
+  flex: 1;
+  min-width: var(--size-touch-lg);
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+  gap: var(--space-1);
+}
+.sf-line-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sf-line-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: calc(var(--radius-xs) / 2);
+  flex: none;
+}
+.sf-line-side {
+  margin-inline-start: auto;
+  align-items: flex-end;
+  gap: calc(var(--space-3) / 2);
+}
+.sf-keypad,
+.sf-keypad-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+.sf-keypad {
+  width: 100%;
+  max-width: var(--size-keypad);
+}
+.sf-keypad-grid {
+  grid-template-columns: repeat(3, minmax(var(--size-touch), 1fr));
+}
+.sf-keypad-grid > .sf-key {
+  width: 100%;
+  min-height: var(--size-touch-lg);
+  height: auto;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  padding: 0 var(--space-1);
+  font: var(--type-keypad);
+  font-variant-numeric: tabular-nums;
+}
+.sf-keypad-grid > .sf-key-quick {
+  font: var(--type-body);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--bg-subtle);
+}
+.sf-keypad-grid > .sf-key:hover {
+  background: var(--bg-subtle);
+}
+.sf-keypad-grid > .sf-key:active {
+  background: var(--bg-pressed);
+}
+.sf-money-display {
+  font: var(--type-money);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: var(--space-3) var(--space-4);
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-field);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
