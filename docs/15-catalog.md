@@ -57,7 +57,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 ## 5. Chưa làm
 
 - Nhóm modifier, bật/ẩn theo chi nhánh.
-- Màn quản trị web (danh sách/sửa sản phẩm) nối form với API.
+- Màn quản trị: đã có danh sách và sửa sản phẩm/biến thể (`apps/web/src/features/catalog`, điều hướng bằng hash route trong `ROUTES`); chưa có quản lý danh mục, nhóm tùy chọn và giá theo chi nhánh trên web.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
 - Xóa danh mục (cần biết sản phẩm nào đang dùng).
