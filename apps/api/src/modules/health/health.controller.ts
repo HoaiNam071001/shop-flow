@@ -2,8 +2,12 @@ import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { type HealthResponse } from '@shopflow/contracts';
 import { type Response } from 'express';
 
+import { Public } from '@/modules/auth';
+
 import { DatabaseHealth } from './database-health';
 
+/** Probes carry no credentials, so the whole controller is public. */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly database: DatabaseHealth) {}

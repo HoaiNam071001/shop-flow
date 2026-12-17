@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 
 import { REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
 import { getEnv } from '@/config/env';
+import { AuthModule } from '@/modules/auth';
 import { HealthModule } from '@/modules/health';
 import { PrismaModule } from '@/prisma/prisma.module';
 
@@ -29,6 +30,7 @@ function requestIdFrom(header: string | string[] | undefined): string {
       }),
     }),
     PrismaModule,
+    AuthModule,
     HealthModule,
   ],
 })

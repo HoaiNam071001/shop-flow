@@ -1,0 +1,51 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  loginRequestSchema,
+  refreshRequestSchema,
+  type AuthUser,
+  type LoginRequest,
+  type LoginResponse,
+  type RefreshRequest,
+  type RefreshResponse,
+} from '@shopflow/contracts';
+
+import { ZodValidationPipe } from '@/common/validation/zod-validation.pipe';
+
+import { CurrentUser, Public } from './auth.decorators';
+import { AuthService } from './auth.service';
+import { type AuthContext } from './auth.types';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly auth: AuthService) {}
+
+  @Public()
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  login(
+    @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
+  ): Promise<LoginResponse> {
+    return this.auth.login(body);
+  }
+
+  @Public()
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  refresh(
+    @Body(new ZodValidationPipe(refreshRequestSchema)) body: RefreshRequest,
+  ): Promise<RefreshResponse> {
+    return this.auth.refresh(body);
+  }
+
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  logout(@Body(new ZodValidationPipe(refreshRequestSchema)) body: RefreshRequest): Promise<void> {
+    return this.auth.logout(body);
+  }
+
+  @Get('me')
+  me(@CurrentUser() user: AuthContext): AuthUser {
+    return this.auth.profile(user);
+  }
+}

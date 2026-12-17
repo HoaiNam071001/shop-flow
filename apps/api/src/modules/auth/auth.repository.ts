@@ -1,0 +1,82 @@
+import { Injectable } from '@nestjs/common';
+import { permissionKeySchema, type PermissionKey } from '@shopflow/contracts';
+
+import { PrismaService } from '@/prisma/prisma.service';
+
+import {
+  type AuthContext,
+  type AuthStore,
+  type LoginUser,
+  type NewRefreshToken,
+  type StoredRefreshToken,
+} from './auth.types';
+
+@Injectable()
+export class AuthRepository implements AuthStore {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findActiveUserByEmail(email: string): Promise<LoginUser | null> {
+    return this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
+      select: { id: true, organizationId: true, passwordHash: true, status: true },
+    });
+  }
+
+  async findContext(userId: string): Promise<AuthContext | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id: userId, deletedAt: null, status: 'active' },
+      include: {
+        userRoles: {
+          include: { role: { include: { rolePermissions: { include: { permission: true } } } } },
+        },
+      },
+    });
+    if (!user) {
+      return null;
+    }
+    return {
+      userId: user.id,
+      organizationId: user.organizationId,
+      email: user.email,
+      displayName: user.displayName,
+      grants: user.userRoles.map((userRole) => ({
+        roleKey: userRole.role.key,
+        branchId: userRole.branchId,
+        permissions: userRole.role.rolePermissions.flatMap((link) => {
+          // Permissions are data. A key this build does not know is ignored, never granted.
+          const parsed = permissionKeySchema.safeParse(link.permission.key);
+          return parsed.success ? [parsed.data satisfies PermissionKey] : [];
+        }),
+      })),
+    };
+  }
+
+  async createRefreshToken(token: NewRefreshToken): Promise<void> {
+    await this.prisma.refreshToken.create({ data: token });
+  }
+
+  findRefreshTokenByHash(tokenHash: string): Promise<StoredRefreshToken | null> {
+    return this.prisma.refreshToken.findUnique({ where: { tokenHash } });
+  }
+
+  async rotateRefreshToken(oldId: string, next: NewRefreshToken): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const revoked = await tx.refreshToken.updateMany({
+        where: { id: oldId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      if (revoked.count === 0) {
+        return false;
+      }
+      await tx.refreshToken.create({ data: next });
+      return true;
+    });
+  }
+
+  async revokeFamily(familyId: string): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { familyId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+}

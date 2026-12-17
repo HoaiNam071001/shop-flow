@@ -1,0 +1,59 @@
+import { type PermissionKey } from '@shopflow/contracts';
+import { type Request } from 'express';
+
+/** One role granted to a user. `branchId = null` means the whole organization. */
+export type Grant = {
+  roleKey: string;
+  branchId: string | null;
+  permissions: readonly PermissionKey[];
+};
+
+/** Who is calling, loaded fresh from the database on every request so role changes apply at once. */
+export type AuthContext = {
+  userId: string;
+  organizationId: string;
+  email: string;
+  displayName: string;
+  grants: readonly Grant[];
+};
+
+export type AuthenticatedRequest = Request & { auth?: AuthContext };
+
+/** Which branches a caller may touch for one permission. */
+export type BranchScope = { kind: 'all' } | { kind: 'branches'; branchIds: readonly string[] };
+
+export type AccessClaims = {
+  userId: string;
+  organizationId: string;
+};
+
+export type NewRefreshToken = {
+  userId: string;
+  familyId: string;
+  tokenHash: string;
+  expiresAt: Date;
+};
+
+export type StoredRefreshToken = NewRefreshToken & {
+  id: string;
+  revokedAt: Date | null;
+};
+
+export type LoginUser = {
+  id: string;
+  organizationId: string;
+  passwordHash: string;
+  status: 'active' | 'locked';
+};
+
+/** What AuthService needs from storage. The Prisma repository implements it; tests fake it. */
+export type AuthStore = {
+  findActiveUserByEmail(email: string): Promise<LoginUser | null>;
+  /** Null when the user is missing, deleted or locked. */
+  findContext(userId: string): Promise<AuthContext | null>;
+  createRefreshToken(token: NewRefreshToken): Promise<void>;
+  findRefreshTokenByHash(tokenHash: string): Promise<StoredRefreshToken | null>;
+  /** Revokes `oldId` and stores `next` atomically. False when `oldId` was already revoked. */
+  rotateRefreshToken(oldId: string, next: NewRefreshToken): Promise<boolean>;
+  revokeFamily(familyId: string): Promise<void>;
+};
