@@ -82,7 +82,7 @@ class MemoryStore implements AuthStore {
 
   constructor(private readonly accounts: Account[]) {}
 
-  findActiveUserByEmail(email: string): Promise<LoginUser | null> {
+  findLoginUserByEmail(email: string): Promise<LoginUser | null> {
     const found = this.accounts.find((entry) => entry.context.email === email.toLowerCase());
     return Promise.resolve(found?.user ?? null);
   }

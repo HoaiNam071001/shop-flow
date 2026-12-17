@@ -55,7 +55,7 @@ export type LoginUser = {
 
 /** What AuthService needs from storage. The Prisma repository implements it; tests fake it. */
 export type AuthStore = {
-  findActiveUserByEmail(email: string): Promise<LoginUser | null>;
+  findLoginUserByEmail(email: string): Promise<LoginUser | null>;
   /** Null when the user is missing, deleted or locked. */
   findContext(userId: string): Promise<AuthContext | null>;
   createRefreshToken(token: NewRefreshToken): Promise<void>;

@@ -33,7 +33,7 @@ export class AuthService {
   ) {}
 
   async login(input: LoginRequest, meta: RequestMeta): Promise<LoginResponse> {
-    const user = await this.store.findActiveUserByEmail(input.email);
+    const user = await this.store.findLoginUserByEmail(input.email);
     if (!user) {
       await this.passwords.spendVerifyTime(input.password);
       throw this.invalidCredentials();

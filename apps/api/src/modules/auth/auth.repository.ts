@@ -10,16 +10,15 @@ import {
   type NewRefreshToken,
   type StoredRefreshToken,
 } from './auth.types';
+import { findUserByEmail } from './user-lookup';
 
 @Injectable()
 export class AuthRepository implements AuthStore {
   constructor(private readonly prisma: PrismaService) {}
 
-  findActiveUserByEmail(email: string): Promise<LoginUser | null> {
-    return this.prisma.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
-      select: { id: true, organizationId: true, passwordHash: true, status: true },
-    });
+  /** Includes locked users on purpose: the service rejects them after checking the password. */
+  findLoginUserByEmail(email: string): Promise<LoginUser | null> {
+    return findUserByEmail(this.prisma, email);
   }
 
   async findContext(userId: string): Promise<AuthContext | null> {

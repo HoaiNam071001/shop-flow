@@ -1,6 +1,8 @@
 import { type Prisma, type PrismaClient } from '@prisma/client';
 import { PERMISSIONS } from '@shopflow/contracts';
 
+import { findUserByEmail } from '@/modules/auth/user-lookup';
+
 import { resolveRolePermissions } from './resolve-roles';
 import { OWNER_ROLE_KEY, ROLE_DEFINITIONS } from './role-definitions';
 
@@ -23,13 +25,26 @@ export type SeedResult = {
 
 type Tx = Prisma.TransactionClient;
 
-async function ensurePermissions(tx: Tx): Promise<Map<string, string>> {
+type PermissionIndex = {
+  ids: Map<string, string>;
+  /** Keys this run inserted for the first time. Only these are handed to existing roles. */
+  newKeys: Set<string>;
+};
+
+async function ensurePermissions(tx: Tx): Promise<PermissionIndex> {
+  const known = new Set(
+    (await tx.permission.findMany({ select: { key: true } })).map((p) => p.key),
+  );
+  const wanted = Object.values(PERMISSIONS);
   await tx.permission.createMany({
-    data: Object.values(PERMISSIONS).map((key) => ({ key })),
+    data: wanted.map((key) => ({ key })),
     skipDuplicates: true,
   });
   const rows = await tx.permission.findMany({ select: { id: true, key: true } });
-  return new Map(rows.map((row) => [row.key, row.id]));
+  return {
+    ids: new Map(rows.map((row) => [row.key, row.id])),
+    newKeys: new Set(wanted.filter((key) => !known.has(key))),
+  };
 }
 
 async function ensureOrganization(tx: Tx, name: string): Promise<string> {
@@ -52,27 +67,34 @@ async function ensureBranch(tx: Tx, organizationId: string, input: SeedInput): P
 }
 
 /**
- * Creates the default roles and links their permissions. It only ever ADDS: a role an admin
- * edited keeps its edits, and re-running the seed never removes a permission.
+ * Creates the default roles and links their permissions, and never takes anything away.
+ *
+ * A role that already exists is NOT given its default permissions again: an admin may have
+ * removed one on purpose (say `order.discount` from cashiers), and a deploy must not bring it
+ * back. An existing role only receives permissions that are brand new in this run, so adding a
+ * permission to `ROLE_DEFINITIONS` still reaches roles that already exist.
  */
 async function ensureRoles(
   tx: Tx,
   organizationId: string,
-  permissionIds: Map<string, string>,
+  permissions: PermissionIndex,
 ): Promise<Map<string, string>> {
   const permissionsByRole = resolveRolePermissions(ROLE_DEFINITIONS);
   const roleIds = new Map<string, string>();
   for (const definition of ROLE_DEFINITIONS) {
-    const role = await tx.role.upsert({
-      where: { organizationId_key: { organizationId, key: definition.key } },
-      update: {},
-      create: { organizationId, key: definition.key, name: definition.name, isSystem: true },
-      select: { id: true },
-    });
+    const where = { organizationId_key: { organizationId, key: definition.key } };
+    const existing = await tx.role.findUnique({ where, select: { id: true } });
+    const role =
+      existing ??
+      (await tx.role.create({
+        data: { organizationId, key: definition.key, name: definition.name, isSystem: true },
+        select: { id: true },
+      }));
     roleIds.set(definition.key, role.id);
     const data = (permissionsByRole.get(definition.key) ?? []).flatMap((key) => {
-      const permissionId = permissionIds.get(key);
-      return permissionId ? [{ roleId: role.id, permissionId }] : [];
+      const permissionId = permissions.ids.get(key);
+      const grant = existing === null || permissions.newKeys.has(key);
+      return permissionId && grant ? [{ roleId: role.id, permissionId }] : [];
     });
     await tx.rolePermission.createMany({ data, skipDuplicates: true });
   }
@@ -85,14 +107,7 @@ async function ensureOwner(
   organizationId: string,
   input: SeedInput,
 ): Promise<{ id: string; created: boolean }> {
-  const existing = await tx.user.findFirst({
-    where: {
-      organizationId,
-      email: { equals: input.ownerEmail, mode: 'insensitive' },
-      deletedAt: null,
-    },
-    select: { id: true },
-  });
+  const existing = await findUserByEmail(tx, input.ownerEmail, organizationId);
   if (existing) {
     return { id: existing.id, created: false };
   }
@@ -119,10 +134,10 @@ async function ensureOwnerRole(tx: Tx, userId: string, roleId: string): Promise<
 /** Idempotent: safe to run on every deploy. All steps commit together or not at all. */
 export function seedDatabase(db: PrismaClient, input: SeedInput): Promise<SeedResult> {
   return db.$transaction(async (tx) => {
-    const permissionIds = await ensurePermissions(tx);
+    const permissions = await ensurePermissions(tx);
     const organizationId = await ensureOrganization(tx, input.organizationName);
     const branchId = await ensureBranch(tx, organizationId, input);
-    const roleIds = await ensureRoles(tx, organizationId, permissionIds);
+    const roleIds = await ensureRoles(tx, organizationId, permissions);
     const owner = await ensureOwner(tx, organizationId, input);
     const ownerRoleId = roleIds.get(OWNER_ROLE_KEY);
     if (!ownerRoleId) {
