@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { DEFAULT_API_PORT, DEFAULT_CORS_ORIGIN } from './constants';
+import {
+  DEFAULT_ACCESS_TOKEN_TTL_SECONDS,
+  DEFAULT_API_PORT,
+  DEFAULT_CORS_ORIGIN,
+  DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+  JWT_SECRET_MIN_LENGTH,
+} from './constants';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -9,6 +15,17 @@ const envSchema = z.object({
   REDIS_URL: z.string().url(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   CORS_ORIGIN: z.string().default(DEFAULT_CORS_ORIGIN),
+  JWT_ACCESS_SECRET: z.string().min(JWT_SECRET_MIN_LENGTH),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(DEFAULT_ACCESS_TOKEN_TTL_SECONDS),
+  REFRESH_TOKEN_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(DEFAULT_REFRESH_TOKEN_TTL_SECONDS),
 });
 
 export type Env = z.infer<typeof envSchema>;

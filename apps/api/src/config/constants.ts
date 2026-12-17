@@ -5,3 +5,6 @@ export const REQUEST_ID_HEADER = 'x-request-id';
 export const REQUEST_ID_PATTERN = /^[\w-]{1,64}$/;
 export const HTTP_PATHS_WITHOUT_PREFIX = ['health', 'health/ready'];
 export const API_PREFIX = 'api/v1';
+export const JWT_SECRET_MIN_LENGTH = 32;
+export const DEFAULT_ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+export const DEFAULT_REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
