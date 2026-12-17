@@ -65,9 +65,11 @@ model User {
   userRoles     UserRole[]
   refreshTokens RefreshToken[]
 
-  // The first migration replaces this with a partial unique index on lower(email)
-  // WHERE deleted_at IS NULL, so a deleted user's email can be reused and case is ignored.
-  @@unique([organizationId, email], map: "uq_users_organization_id_email")
+  // Email uniqueness is NOT declared here on purpose. It is the partial unique index
+  // uq_users_organization_id_email on (organization_id, lower(email)) WHERE deleted_at IS NULL,
+  // created in the init migration. Prisma cannot express it, and declaring a plain @@unique makes
+  // `prisma migrate dev` try to replace it on every run. Look users up with findFirst, not
+  // findUnique, and keep the index in SQL.
   @@index([organizationId], map: "idx_users_organization_id")
   @@map("users")
 }

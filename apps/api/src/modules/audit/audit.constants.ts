@@ -1,0 +1,15 @@
+/** Stable action names stored in `audit_logs.action`, written as `<resource>.<event>`. */
+export const AUDIT_ACTIONS = {
+  AUTH_LOGIN: 'auth.login',
+  AUTH_LOGIN_FAILED: 'auth.login_failed',
+  AUTH_REFRESH_REUSE: 'auth.refresh_reuse',
+} as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
+
+export const REDACTED_VALUE = '[REDACTED]';
+export const TRUNCATED_VALUE = '[TRUNCATED]';
+/** Keys whose values never reach the audit log, whatever the nesting. */
+export const SENSITIVE_KEY_PATTERN = /password|secret|token|authorization|cookie|api[-_]?key/i;
+/** Deeper structures are cut off, which also stops circular references. */
+export const MAX_JSON_DEPTH = 8;
