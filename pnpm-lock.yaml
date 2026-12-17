@@ -168,6 +168,9 @@ importers:
       '@shopflow/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@shopflow/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.4)(react@19.3.1)

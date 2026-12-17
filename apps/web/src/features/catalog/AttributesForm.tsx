@@ -16,6 +16,7 @@ type Props = {
   initialValues: Attributes;
   onSubmit: (values: Attributes) => void;
   submitting: boolean;
+  children?: ReactNode;
 };
 
 export function AttributesForm({
@@ -23,6 +24,7 @@ export function AttributesForm({
   initialValues,
   onSubmit,
   submitting,
+  children,
 }: Props): ReactNode {
   const fields = attributeFields(definitions, initialValues);
   const validate = zodResolver(buildAttributesSchema(definitions));
@@ -42,12 +44,13 @@ export function AttributesForm({
         })(event);
       }}
     >
+      {children}
       {fields.length === 0 ? <p>{t('catalog.empty')}</p> : null}
       {fields.map((field) => (
         <AttributeField key={field.key} definition={field} control={control} />
       ))}
       <Button type="submit" variant="primary" disabled={submitting} loading={submitting}>
-        {t('catalog.save')}
+        {t(children ? 'save' : 'catalog.save')}
       </Button>
     </form>
   );

@@ -1,0 +1,43 @@
+.panel,
+.panel form,
+.panel fieldset,
+.panel label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.panel {
+  padding: var(--space-4);
+  background: var(--bg-content);
+  border-radius: var(--radius-md);
+  overflow: auto;
+  gap: var(--space-4);
+}
+.panel :is(input, select, button, fieldset, td, th) {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font: inherit;
+  text-align: start;
+}
+.panel :is(input, select, button) {
+  background: var(--bg-content);
+  color: inherit;
+}
+.panel button {
+  cursor: pointer;
+  width: fit-content;
+}
+.panel button:disabled {
+  opacity: 0.6;
+}
+.panel a,
+.panel button:hover {
+  color: var(--accent);
+}
+.row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}

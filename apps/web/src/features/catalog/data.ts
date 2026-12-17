@@ -1,0 +1,61 @@
+import {
+  categorySchema,
+  optionGroupPageSchema,
+  productTypePageSchema,
+  productSchema,
+} from '@shopflow/contracts';
+import { useQuery } from '@tanstack/react-query';
+import type { z } from 'zod';
+
+import { getJson } from '@/lib/api-client';
+export type Access = { token: string; userId: string; manage: boolean };
+export const products = '/catalog/products';
+export const productPath = (id: string): string => `${products}/${id}`;
+export const variantsPath = (id: string): string => `${productPath(id)}/variants`;
+const categories = '/catalog/categories';
+const types = '/catalog/product-types';
+const groups = '/catalog/option-groups';
+type Request = { token: string; signal: AbortSignal };
+async function all<T>(
+  path: string,
+  schema: z.ZodType<{ items: T[]; nextCursor: string | null }, z.ZodTypeDef, unknown>,
+  options: Request,
+) {
+  const result: T[] = [];
+  let url = path;
+  while (url) {
+    const page = await getJson(url, schema, options);
+    result.push(...page.items);
+    url =
+      page.nextCursor === null
+        ? ''
+        : path + '?' + new URLSearchParams({ cursor: page.nextCursor }).toString();
+  }
+  return result;
+}
+export function useCategories({
+  token,
+  userId,
+}: Access): ReturnType<typeof useQuery<z.infer<typeof categorySchema>[]>> {
+  return useQuery({
+    queryKey: [categories, userId],
+    queryFn: ({ signal }) => getJson(categories, categorySchema.array(), { token, signal }),
+  });
+}
+export async function editorData(id: string | undefined, options: Request): Promise<EditorData> {
+  const [product, definitions, optionsList] = await Promise.all([
+    id ? getJson(productPath(id), productSchema, options) : undefined,
+    all(types, productTypePageSchema, options),
+    all(groups, optionGroupPageSchema, options),
+  ]);
+  return {
+    product,
+    definitions: definitions.filter((d) => d.isActive || d.id === product?.productTypeId),
+    optionsList,
+  };
+}
+type EditorData = {
+  product: z.infer<typeof productSchema> | undefined;
+  definitions: z.infer<typeof productTypePageSchema>['items'];
+  optionsList: z.infer<typeof optionGroupPageSchema>['items'];
+};
