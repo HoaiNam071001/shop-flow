@@ -9,6 +9,7 @@ import {
   type RefreshResponse,
 } from '@shopflow/contracts';
 
+import { RequestId } from '@/common/http/request-id.decorator';
 import { ZodValidationPipe } from '@/common/validation/zod-validation.pipe';
 
 import { CurrentUser, Public } from './auth.decorators';
@@ -24,8 +25,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   login(
     @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
+    @RequestId() requestId: string | undefined,
   ): Promise<LoginResponse> {
-    return this.auth.login(body);
+    return this.auth.login(body, { requestId });
   }
 
   @Public()
@@ -33,8 +35,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   refresh(
     @Body(new ZodValidationPipe(refreshRequestSchema)) body: RefreshRequest,
+    @RequestId() requestId: string | undefined,
   ): Promise<RefreshResponse> {
-    return this.auth.refresh(body);
+    return this.auth.refresh(body, { requestId });
   }
 
   @Public()

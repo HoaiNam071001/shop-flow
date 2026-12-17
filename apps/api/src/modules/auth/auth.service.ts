@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
-  ERROR_CODES,
   type AuthUser,
   type LoginRequest,
   type LoginResponse,
@@ -10,32 +9,30 @@ import {
   type RefreshResponse,
 } from '@shopflow/contracts';
 
-import { AppError } from '@/common/errors/app-error';
+import { AUDIT_ACTIONS, AuditService } from '@/modules/audit';
 
-import { AUTH_CONFIG, type AuthConfig } from './auth.config';
-import { MS_PER_SECOND } from './auth.constants';
+import { unauthorized } from './auth.errors';
 import { toAuthUser } from './auth.mapper';
 import { AuthRepository } from './auth.repository';
-import { type AuthContext, type AuthStore } from './auth.types';
+import {
+  type AuthContext,
+  type AuthStore,
+  type RequestMeta,
+  type StoredRefreshToken,
+} from './auth.types';
 import { PasswordService } from './password.service';
-import { TokenService } from './token.service';
-
-type SessionTokens = Pick<RefreshResponse, 'accessToken' | 'refreshToken' | 'expiresIn'>;
-
-function unauthorized(code: keyof typeof ERROR_CODES, message: string): AppError {
-  return new AppError(ERROR_CODES[code], message, { status: HttpStatus.UNAUTHORIZED });
-}
+import { SessionService } from './session.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(AuthRepository) private readonly store: AuthStore,
     private readonly passwords: PasswordService,
-    private readonly tokens: TokenService,
-    @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
+    private readonly sessions: SessionService,
+    private readonly audit: AuditService,
   ) {}
 
-  async login(input: LoginRequest): Promise<LoginResponse> {
+  async login(input: LoginRequest, meta: RequestMeta): Promise<LoginResponse> {
     const user = await this.store.findActiveUserByEmail(input.email);
     if (!user) {
       await this.passwords.spendVerifyTime(input.password);
@@ -43,24 +40,35 @@ export class AuthService {
     }
     const passwordOk = await this.passwords.verify(user.passwordHash, input.password);
     if (!passwordOk || user.status !== 'active') {
+      await this.audit.record({
+        organizationId: user.organizationId,
+        action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+        resourceType: 'user',
+        resourceId: user.id,
+        requestId: meta.requestId,
+      });
       throw this.invalidCredentials();
     }
     const context = await this.getContext(user.id);
-    const session = await this.openSession(context, randomUUID());
+    const session = await this.sessions.open(context, randomUUID());
+    await this.audit.record({
+      organizationId: context.organizationId,
+      actorId: context.userId,
+      action: AUDIT_ACTIONS.AUTH_LOGIN,
+      resourceType: 'user',
+      resourceId: context.userId,
+      requestId: meta.requestId,
+    });
     return { ...session, user: toAuthUser(context) };
   }
 
-  async refresh(input: RefreshRequest): Promise<RefreshResponse> {
-    const stored = await this.store.findRefreshTokenByHash(
-      this.tokens.hashRefreshToken(input.refreshToken),
-    );
+  async refresh(input: RefreshRequest, meta: RequestMeta): Promise<RefreshResponse> {
+    const stored = await this.sessions.findStored(input.refreshToken);
     if (!stored) {
       throw unauthorized('AUTH_TOKEN_INVALID', 'Invalid refresh token');
     }
     if (stored.revokedAt) {
-      // A revoked token showing up again means it leaked. Kill the whole login chain.
-      await this.store.revokeFamily(stored.familyId);
-      throw unauthorized('AUTH_TOKEN_REVOKED', 'Refresh token revoked');
+      throw await this.reuseDetected(stored, meta);
     }
     if (stored.expiresAt.getTime() <= Date.now()) {
       throw unauthorized('AUTH_TOKEN_EXPIRED', 'Refresh token expired');
@@ -69,14 +77,17 @@ export class AuthService {
     if (!context) {
       throw unauthorized('AUTH_TOKEN_INVALID', 'Invalid refresh token');
     }
-    return this.rotateSession(context, stored.id, stored.familyId);
+    const session = await this.sessions.rotate(context, stored);
+    if (!session) {
+      // Two requests presented the same token at once: treat it as reuse.
+      throw await this.reuseDetected(stored, meta);
+    }
+    return session;
   }
 
   /** Idempotent: an unknown or already revoked token is not an error. */
   async logout(input: RefreshRequest): Promise<void> {
-    const stored = await this.store.findRefreshTokenByHash(
-      this.tokens.hashRefreshToken(input.refreshToken),
-    );
+    const stored = await this.sessions.findStored(input.refreshToken);
     if (stored) {
       await this.store.revokeFamily(stored.familyId);
     }
@@ -94,50 +105,24 @@ export class AuthService {
     return toAuthUser(auth);
   }
 
-  private invalidCredentials(): AppError {
+  private invalidCredentials(): ReturnType<typeof unauthorized> {
     return unauthorized('AUTH_INVALID_CREDENTIALS', 'Invalid email or password');
   }
 
-  private async openSession(context: AuthContext, familyId: string): Promise<SessionTokens> {
-    const refresh = this.tokens.createRefreshToken();
-    await this.store.createRefreshToken({
-      userId: context.userId,
-      familyId,
-      tokenHash: refresh.hash,
-      expiresAt: this.refreshExpiry(),
+  /** A revoked token coming back means it leaked. Kill the whole login chain and leave a trace. */
+  private async reuseDetected(
+    stored: StoredRefreshToken,
+    meta: RequestMeta,
+  ): Promise<ReturnType<typeof unauthorized>> {
+    await this.store.revokeFamily(stored.familyId);
+    await this.audit.record({
+      organizationId: stored.organizationId,
+      actorId: stored.userId,
+      action: AUDIT_ACTIONS.AUTH_REFRESH_REUSE,
+      resourceType: 'user',
+      resourceId: stored.userId,
+      requestId: meta.requestId,
     });
-    return this.sessionTokens(context, refresh.token);
-  }
-
-  private async rotateSession(
-    context: AuthContext,
-    oldTokenId: string,
-    familyId: string,
-  ): Promise<SessionTokens> {
-    const refresh = this.tokens.createRefreshToken();
-    const rotated = await this.store.rotateRefreshToken(oldTokenId, {
-      userId: context.userId,
-      familyId,
-      tokenHash: refresh.hash,
-      expiresAt: this.refreshExpiry(),
-    });
-    if (!rotated) {
-      // Two requests used the same token: treat it as reuse.
-      await this.store.revokeFamily(familyId);
-      throw unauthorized('AUTH_TOKEN_REVOKED', 'Refresh token revoked');
-    }
-    return this.sessionTokens(context, refresh.token);
-  }
-
-  private async sessionTokens(context: AuthContext, refreshToken: string): Promise<SessionTokens> {
-    const accessToken = await this.tokens.signAccessToken({
-      userId: context.userId,
-      organizationId: context.organizationId,
-    });
-    return { accessToken, refreshToken, expiresIn: this.config.accessTtlSeconds };
-  }
-
-  private refreshExpiry(): Date {
-    return new Date(Date.now() + this.config.refreshTtlSeconds * MS_PER_SECOND);
+    return unauthorized('AUTH_TOKEN_REVOKED', 'Refresh token revoked');
   }
 }

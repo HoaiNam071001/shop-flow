@@ -55,8 +55,16 @@ export class AuthRepository implements AuthStore {
     await this.prisma.refreshToken.create({ data: token });
   }
 
-  findRefreshTokenByHash(tokenHash: string): Promise<StoredRefreshToken | null> {
-    return this.prisma.refreshToken.findUnique({ where: { tokenHash } });
+  async findRefreshTokenByHash(tokenHash: string): Promise<StoredRefreshToken | null> {
+    const found = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: { select: { organizationId: true } } },
+    });
+    if (!found) {
+      return null;
+    }
+    const { user, ...token } = found;
+    return { ...token, organizationId: user.organizationId };
   }
 
   async rotateRefreshToken(oldId: string, next: NewRefreshToken): Promise<boolean> {

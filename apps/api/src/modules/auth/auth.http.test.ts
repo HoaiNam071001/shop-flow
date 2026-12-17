@@ -9,6 +9,13 @@ import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { HttpExceptionFilter } from '@/common/errors/http-exception.filter';
+import {
+  AUDIT_ACTIONS,
+  AuditRepository,
+  AuditService,
+  type AuditRow,
+  type AuditStore,
+} from '@/modules/audit';
 
 import { AUTH_CONFIG, type AuthConfig } from './auth.config';
 import { AuthController } from './auth.controller';
@@ -25,6 +32,7 @@ import {
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { PasswordService } from './password.service';
 import { PermissionsGuard } from './permissions.guard';
+import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 
 const PASSWORD = 'correct-horse-battery';
@@ -97,6 +105,7 @@ class MemoryStore implements AuthStore {
     this.tokens.set(token.tokenHash, {
       ...token,
       id: `token-${String(this.sequence)}`,
+      organizationId: ORG_ID,
       revokedAt: null,
     });
     return Promise.resolve();
@@ -144,9 +153,17 @@ class ProbeController {
 let app: INestApplication | undefined;
 let tokens: TokenService;
 let store: MemoryStore;
+let auditRows: AuditRow[] = [];
 let passwordHash = '';
 
 async function start(): Promise<Server> {
+  auditRows = [];
+  const auditStore: AuditStore = {
+    insert: (row) => {
+      auditRows.push(row);
+      return Promise.resolve();
+    },
+  };
   store = new MemoryStore([
     account({
       id: CASHIER_ID,
@@ -166,8 +183,11 @@ async function start(): Promise<Server> {
     providers: [
       { provide: AUTH_CONFIG, useValue: CONFIG },
       { provide: AuthRepository, useValue: store },
+      { provide: AuditRepository, useValue: auditStore },
+      AuditService,
       PasswordService,
       TokenService,
+      SessionService,
       AuthService,
       { provide: APP_GUARD, useClass: JwtAuthGuard },
       { provide: APP_GUARD, useClass: PermissionsGuard },
@@ -309,6 +329,62 @@ describe('permission guard', () => {
       .set('Authorization', `Bearer ${session.accessToken}`);
 
     expect(response.status).toBe(200);
+  });
+});
+
+describe('audit trail', () => {
+  it('when a user logs in then one auth.login row names the user as actor', async () => {
+    const server = await start();
+
+    await login(server, 'cashier@example.com');
+
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      organizationId: ORG_ID,
+      actorId: CASHIER_ID,
+      action: AUDIT_ACTIONS.AUTH_LOGIN,
+      resourceId: CASHIER_ID,
+    });
+  });
+
+  it('when the password is wrong for a real account then the failure is recorded without an actor', async () => {
+    const server = await start();
+
+    await request(server)
+      .post('/auth/login')
+      .send({ email: 'cashier@example.com', password: 'wrong-password-123' });
+
+    expect(auditRows).toHaveLength(1);
+    expect(auditRows[0]).toMatchObject({
+      actorId: null,
+      action: AUDIT_ACTIONS.AUTH_LOGIN_FAILED,
+      resourceId: CASHIER_ID,
+    });
+    expect(JSON.stringify(auditRows)).not.toContain('wrong-password-123');
+  });
+
+  it('when the email is unknown then nothing is recorded, because no organization is known', async () => {
+    const server = await start();
+
+    await request(server)
+      .post('/auth/login')
+      .send({ email: 'nobody@example.com', password: PASSWORD });
+
+    expect(auditRows).toEqual([]);
+  });
+
+  it('when a used refresh token is replayed then the theft is recorded', async () => {
+    const server = await start();
+    const session = await login(server, 'cashier@example.com');
+    await request(server).post('/auth/refresh').send({ refreshToken: session.refreshToken });
+
+    await request(server).post('/auth/refresh').send({ refreshToken: session.refreshToken });
+
+    expect(auditRows.map((row) => row.action)).toEqual([
+      AUDIT_ACTIONS.AUTH_LOGIN,
+      AUDIT_ACTIONS.AUTH_REFRESH_REUSE,
+    ]);
+    expect(auditRows[1]).toMatchObject({ actorId: CASHIER_ID, organizationId: ORG_ID });
   });
 });
 

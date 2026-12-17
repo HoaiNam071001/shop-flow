@@ -1,4 +1,4 @@
-import { type PermissionKey } from '@shopflow/contracts';
+import { type PermissionKey, type RefreshResponse } from '@shopflow/contracts';
 import { type Request } from 'express';
 
 /** One role granted to a user. `branchId = null` means the whole organization. */
@@ -36,8 +36,15 @@ export type NewRefreshToken = {
 
 export type StoredRefreshToken = NewRefreshToken & {
   id: string;
+  /** The owner's organization, kept so security events can be audited without another query. */
+  organizationId: string;
   revokedAt: Date | null;
 };
+
+export type SessionTokens = Pick<RefreshResponse, 'accessToken' | 'refreshToken' | 'expiresIn'>;
+
+/** Per-request facts the service layer records but does not decide on. */
+export type RequestMeta = { requestId?: string };
 
 export type LoginUser = {
   id: string;
