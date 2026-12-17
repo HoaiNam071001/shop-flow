@@ -30,6 +30,8 @@ import { PermissionsGuard } from '@/modules/auth/permissions.guard';
 import { SessionService } from '@/modules/auth/session.service';
 import { TokenService } from '@/modules/auth/token.service';
 
+import { FastPasswordService } from './fast-password.service';
+
 export const PASSWORD = 'correct-horse-battery';
 export const ORG_ID = '0198a000-0000-7000-8000-000000000001';
 export const BRANCH_ID = '0198a000-0000-7000-8000-0000000000b1';
@@ -212,7 +214,7 @@ export async function start(): Promise<Fixture> {
       { provide: AuthRepository, useValue: store },
       { provide: AuditRepository, useValue: auditStore },
       AuditService,
-      PasswordService,
+      { provide: PasswordService, useClass: FastPasswordService },
       TokenService,
       SessionService,
       AuthService,
@@ -242,7 +244,7 @@ export async function login(
 }
 
 beforeAll(async () => {
-  passwordHash = await new PasswordService().hash(PASSWORD);
+  passwordHash = await new FastPasswordService().hash(PASSWORD);
 });
 
 /** Moves `Date` forward. Only the clock is faked, so sockets and timers keep working. */
