@@ -5,10 +5,11 @@ import type { ReactNode } from 'react';
 
 import { t } from '@/i18n';
 import { ApiRequestError, postJson } from '@/lib/api-client';
+import { pages } from '@/lib/pages';
 
 import { ServeCard } from './ServeCard';
 import { useTables } from './bills-data';
-import { orders, orderPath, pages, type Access } from './data';
+import { orders, orderPath, type Access } from './data';
 
 const REFRESH_MS = 15_000;
 const statuses = ['ready', 'in_progress', 'confirmed'] as const;

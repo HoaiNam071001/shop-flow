@@ -187,6 +187,11 @@
   --size-icon-sm: 14px;
   --size-icon-lg: 22px;
   --size-modal: 440px;
+  --size-card: 400px;
+  --size-card-wide: 640px;
+  --size-rail: 56px;
+  --size-chrome: 48px;
+  --size-statusbar: 28px;
   --duration-pulse: 1.4s;
   --duration-enter: 180ms;
   --layer-popover: 40;

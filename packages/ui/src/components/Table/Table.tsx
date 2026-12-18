@@ -92,7 +92,7 @@ export function Table<T extends object>(props: TableProps<T>): ReactNode {
       aria-label={name}
       tabIndex={name ? 0 : undefined}
     >
-      <table className="sf-table" aria-busy={loading}>
+      <table className="sf-table" aria-busy={loading} aria-label={caption ? undefined : name}>
         {caption ? <caption className="sf-hint">{caption}</caption> : null}
         <thead>
           <tr>{columns.map(header)}</tr>

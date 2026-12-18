@@ -9,7 +9,9 @@ import { Sales } from './Sales';
 import type { Access } from './data';
 import './pos.css';
 
-export function Pos({ route, ...access }: Access & { route: string }): ReactNode {
+type PosProps = Access & { route: string; branchId?: string };
+
+export function Pos({ route, branchId, ...access }: PosProps): ReactNode {
   const serving = route === ROUTES.serve;
   return (
     <section className="pos">
@@ -22,7 +24,7 @@ export function Pos({ route, ...access }: Access & { route: string }): ReactNode
         </a>
       </nav>
       {route === ROUTES.pos || serving ? (
-        <BranchView access={access} serving={serving} />
+        <BranchView access={access} serving={serving} branchId={branchId} />
       ) : (
         sales(route, access)
       )}

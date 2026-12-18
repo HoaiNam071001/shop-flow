@@ -92,7 +92,7 @@ describe('renewing the access token before it expires', () => {
 
     await advance(ACCESS_TTL_MS - REFRESH_LEAD_SECONDS * 1000 + 1);
 
-    expect(screen.getByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
     expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
     expect(client.getQueryData(['orders'])).toBeUndefined();
   });

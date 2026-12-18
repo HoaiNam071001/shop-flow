@@ -1,0 +1,49 @@
+import { PERMISSIONS } from '@shopflow/contracts';
+import { describe, expect, it } from 'vitest';
+
+import { permissionsIn } from '@/lib/access';
+
+import { ROUTES } from './routes';
+import { adminGroupsFor, findAdminScreen, spacesFor } from './screens';
+
+const CENTER = '0198a000-0000-7000-8000-0000000000b1';
+const DISTRICT = '0198a000-0000-7000-8000-0000000000b2';
+
+describe('permissionsIn', () => {
+  it('when grants are org-wide and per branch then a branch gets both, and only its own', () => {
+    const user = {
+      grants: [
+        { roleKey: 'a', branchId: null, permissions: [PERMISSIONS.MENU_VIEW] },
+        { roleKey: 'b', branchId: CENTER, permissions: [PERMISSIONS.CATALOG_MANAGE] },
+        { roleKey: 'c', branchId: DISTRICT, permissions: [PERMISSIONS.TABLE_VIEW] },
+      ],
+    };
+
+    expect([...permissionsIn(user, CENTER)].sort()).toEqual(
+      [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW].sort(),
+    );
+  });
+});
+
+describe('screen table', () => {
+  it('when no screen of a group is allowed then the group is dropped', () => {
+    expect(adminGroupsFor(new Set([PERMISSIONS.TABLE_VIEW]))).toEqual([]);
+  });
+
+  it('when only POS is allowed then only the POS workspace is offered', () => {
+    expect(spacesFor(new Set([PERMISSIONS.TABLE_VIEW])).map((space) => space.id)).toEqual(['pos']);
+  });
+
+  it('when catalog is allowed then the admin workspace starts on its first screen', () => {
+    const admin = spacesFor(new Set([PERMISSIONS.CATALOG_MANAGE])).find(
+      (space) => space.id === 'admin',
+    );
+    expect(admin?.href).toBe(ROUTES.products);
+  });
+
+  it('when a route is an edit form under a list then it belongs to the list screen', () => {
+    expect(findAdminScreen(ROUTES.create)?.screen.href).toBe(ROUTES.products);
+    expect(findAdminScreen(ROUTES.categories)?.screen.href).toBe(ROUTES.categories);
+    expect(findAdminScreen('#/productsx')).toBeUndefined();
+  });
+});

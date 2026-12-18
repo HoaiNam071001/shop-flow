@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
+
 export const ROUTES = {
   home: '#/',
+  workspace: '#/workspace',
   ui: '#/ui',
   pos: '#/pos',
   serve: '#/pos/serve',
@@ -13,12 +15,20 @@ export const ROUTES = {
   create: '#/products/new',
   edit: (id: string): string => `#/products/${id}`,
 };
+
 function subscribe(update: () => void) {
   window.addEventListener('hashchange', update);
   return () => {
     window.removeEventListener('hashchange', update);
   };
 }
+
 export function useRoute(): string {
-  return useSyncExternalStore(subscribe, () => window.location.hash);
+  // An empty hash is the home page.
+  return useSyncExternalStore(subscribe, () => window.location.hash || ROUTES.home);
+}
+
+/** Moves to another screen without adding a history entry (used for redirects). */
+export function replaceRoute(route: string): void {
+  window.location.replace(route);
 }

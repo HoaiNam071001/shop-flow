@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginRequestSchema, type LoginRequest } from '@shopflow/contracts';
-import { Button, TextField } from '@shopflow/ui';
+import { Alert, Button, TextField } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { t } from '@/i18n';
 
 import styles from './LoginPage.module.css';
-import { loginErrorKey } from './login-error';
+import { PasswordField } from './PasswordField';
+import { loginErrorKey, loginErrorTone } from './login-error';
 import { useLogin } from './use-login';
 
 export function LoginForm(): ReactNode {
@@ -29,9 +30,7 @@ export function LoginForm(): ReactNode {
       }}
     >
       {login.isError ? (
-        <p role="alert" className={styles.alert}>
-          {t(loginErrorKey(login.error))}
-        </p>
+        <Alert tone={loginErrorTone(login.error)}>{t(loginErrorKey(login.error))}</Alert>
       ) : null}
       <TextField
         label={t('auth.email')}
@@ -41,9 +40,8 @@ export function LoginForm(): ReactNode {
         error={errors.email ? t('auth.error.emailInvalid') : undefined}
         {...register('email')}
       />
-      <TextField
+      <PasswordField
         label={t('auth.password')}
-        type="password"
         autoComplete="current-password"
         size="lg"
         error={errors.password ? t('auth.error.passwordInvalid') : undefined}

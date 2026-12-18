@@ -6,7 +6,7 @@ import { AuthContext, type AuthContextValue } from './auth-context';
 import { authReducer, type AuthState } from './auth-state';
 import { endSession, hasStoredSession, startSession } from './session';
 import { useSessionRefresh } from './use-session-refresh';
-import { useSessionRestore } from './use-session-restore';
+import { isOutage, useSessionRestore } from './use-session-restore';
 
 type AuthProviderProps = {
   children: ReactNode;
@@ -42,12 +42,24 @@ export function AuthProvider({ children, initialState }: AuthProviderProps): Rea
 
   const signOut = useCallback(async () => {
     dispatch({ type: 'signedOut' });
-    await endSession();
+    try {
+      await endSession();
+    } catch (error) {
+      // The token is already gone from this device. During an outage the API cannot be told;
+      // its refresh token then simply expires. Any other failure is a fault worth surfacing.
+      if (!isOutage(error)) {
+        throw error;
+      }
+    }
+  }, []);
+
+  const retry = useCallback(() => {
+    dispatch({ type: 'retry' });
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ state, signIn, signOut }),
-    [state, signIn, signOut],
+    () => ({ state, signIn, signOut, retry }),
+    [state, signIn, signOut, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

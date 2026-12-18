@@ -12,36 +12,27 @@ import { ProductEditPage } from './ProductEditPage';
 import { ProductListPage } from './ProductListPage';
 import styles from './catalog.module.css';
 import type { Access } from './data';
+
+const MANAGE_ROUTES = [
+  ROUTES.categories,
+  ROUTES.optionGroups,
+  ROUTES.modifierGroups,
+  ROUTES.priceBooks,
+];
+
+/**
+ * Catalog screens inside the admin shell. The app's access check (app/screens.ts) decides who
+ * reaches each route; the edit screens also refuse a user without `manage`, in case of a stale link.
+ */
 export function Catalog({ route, ...access }: Access & { route: string }): ReactNode {
-  const id = z
-    .string()
-    .uuid()
-    .safeParse(route.slice(ROUTES.edit('').length));
-  const editing = route === ROUTES.create || (route.startsWith(ROUTES.edit('')) && id.success);
-  if (
-    !access.manage &&
-    (editing ||
-      [ROUTES.categories, ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks].includes(
-        route,
-      ))
-  ) {
+  const editing = route === ROUTES.create || route.startsWith(ROUTES.edit(''));
+  if (!access.manage && (editing || MANAGE_ROUTES.includes(route))) {
     return <p>{t('denied')}</p>;
   }
-  return (
-    <section className={styles.panel}>
-      {access.manage ? (
-        <nav className={styles.row}>
-          <a href={ROUTES.categories}>{t('category')}</a>
-          <a href={ROUTES.optionGroups}>{t('groups')}</a>
-          <a href={ROUTES.modifierGroups}>{t('modifierGroups')}</a>
-          <a href={ROUTES.priceBooks}>{t('books')}</a>
-        </nav>
-      ) : null}
-      {content(route, access, editing, id.data)}
-    </section>
-  );
+  return <section className={styles.panel}>{content(route, access)}</section>;
 }
-function content(route: string, access: Access, editing: boolean, id: string | undefined) {
+
+function content(route: string, access: Access): ReactNode {
   switch (route) {
     case ROUTES.categories:
       return <CategoriesPage {...access} />;
@@ -52,6 +43,21 @@ function content(route: string, access: Access, editing: boolean, id: string | u
     case ROUTES.priceBooks:
       return <PriceBooksPage {...access} />;
     default:
-      return editing ? <ProductEditPage {...access} id={id} /> : <ProductListPage {...access} />;
+      return productPage(route, access);
   }
+}
+
+function productPage(route: string, access: Access): ReactNode {
+  if (route === ROUTES.create) {
+    return <ProductEditPage {...access} id={undefined} />;
+  }
+  const id = z
+    .string()
+    .uuid()
+    .safeParse(route.slice(ROUTES.edit('').length));
+  return id.success ? (
+    <ProductEditPage {...access} id={id.data} />
+  ) : (
+    <ProductListPage {...access} />
+  );
 }

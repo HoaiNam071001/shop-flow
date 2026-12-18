@@ -1,23 +1,22 @@
-import { branchPageSchema } from '@shopflow/contracts';
-import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
 import { t } from '@/i18n';
+import { useBranches } from '@/lib/branches';
 
 import { Floor } from './Floor';
 import { Serve } from './Serve';
-import { branchesPath, pages, type Access } from './data';
+import { type Access } from './data';
 
-function useBranches(access: Access) {
-  return useQuery({
-    queryKey: [branchesPath, access.userId],
-    queryFn: ({ signal }) => pages(branchesPath, branchPageSchema, { token: access.token, signal }),
-  });
-}
+type BranchViewProps = {
+  access: Access;
+  serving: boolean;
+  /** The branch picked on the workspace screen, shown first. */
+  branchId?: string;
+};
 
-export function BranchView({ access, serving }: { access: Access; serving: boolean }): ReactNode {
+export function BranchView({ access, serving, branchId }: BranchViewProps): ReactNode {
   const View = serving ? Serve : Floor;
-  const [selected, pick] = useState('');
+  const [selected, pick] = useState(branchId ?? '');
   const branches = useBranches(access);
   if (branches.isPending) {
     return t('loading');

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Button } from './Button';
+import { Button, buttonClassName } from './Button';
 
 describe('Button', () => {
   it('calls onClick when pressed', async () => {
@@ -23,4 +23,20 @@ describe('Button', () => {
     render(<Button>Lưu</Button>);
     expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
   });
+});
+
+it('when a link must look like a button then buttonClassName gives the same classes', () => {
+  render(
+    <a href="#/new" className={buttonClassName({ variant: 'primary', size: 'sm' })}>
+      Thêm
+    </a>,
+  );
+  render(
+    <Button variant="primary" size="sm">
+      Thêm
+    </Button>,
+  );
+  expect(screen.getByRole('link', { name: 'Thêm' }).className).toBe(
+    screen.getByRole('button', { name: 'Thêm' }).className,
+  );
 });

@@ -18,3 +18,10 @@ export function loginErrorKey(error: unknown): MessageKey {
   // Anything else (for example a response that fails validation) is a fault, not a connection.
   return error instanceof TypeError ? 'auth.error.network' : 'auth.error.generic';
 }
+
+/** Too many attempts is a wait, not a mistake: it shows as a warning. */
+export function loginErrorTone(error: unknown): 'warning' | 'danger' {
+  return error instanceof ApiRequestError && error.code === ERROR_CODES.RATE_LIMITED
+    ? 'warning'
+    : 'danger';
+}

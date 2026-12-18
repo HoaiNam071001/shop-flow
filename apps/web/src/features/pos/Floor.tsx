@@ -5,9 +5,10 @@ import type { ReactNode } from 'react';
 
 import { t } from '@/i18n';
 import { ApiRequestError, postJson } from '@/lib/api-client';
+import { pages } from '@/lib/pages';
 
 import { Zones } from './Zones';
-import { floor, orders, pages, tables, type Access } from './data';
+import { floor, orders, tables, type Access } from './data';
 import { openOrder } from './floor-utils';
 type Props = { branchId: string; access: Access };
 function useCreate({ branchId, access: { token } }: Props) {
