@@ -159,7 +159,7 @@ describe('admin shell', () => {
     rememberChoice(CENTER.id, 'admin');
     renderApp({ route: '#/categories' });
 
-    const nav = screen.getByRole('navigation', { name: 'Điều hướng quản trị' });
+    const nav = await screen.findByRole('navigation', { name: 'Điều hướng quản trị' });
     expect(within(nav).getByRole('link', { name: 'Danh mục' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -196,6 +196,72 @@ describe('admin shell', () => {
   });
 });
 
+describe('workspace choice over time', () => {
+  it('when the saved branch is no longer reachable then the workspace screen asks again', async () => {
+    const gone = '0198a000-0000-7000-8000-0000000000b9';
+    stubApi();
+    rememberChoice(gone, 'admin');
+    renderApp({ route: '#/products' });
+
+    expect(await screen.findByRole('radio', { name: 'CN Trung tâm' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Điều hướng quản trị' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('when the user opens the picker on purpose then it is not skipped, and entering replaces history', async () => {
+    stubApi({ branches: [CENTER] });
+    const manager = userWith({
+      roleKey: 'catalog',
+      branchId: CENTER.id,
+      permissions: [PERMISSIONS.CATALOG_MANAGE],
+    });
+    rememberChoice(CENTER.id, 'admin', manager);
+    renderApp({ user: manager, route: '#/workspace' });
+    const before = window.history.length;
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Vào làm việc' }));
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe('#/products');
+    });
+    expect(window.history.length).toBe(before);
+  });
+
+  it('when a remembered choice is entered again then it stays remembered', async () => {
+    stubApi();
+    rememberChoice(CENTER.id, 'admin');
+    renderApp({ route: '#/workspace' });
+
+    expect(
+      await screen.findByRole('checkbox', { name: 'Ghi nhớ lựa chọn trên thiết bị này' }),
+    ).toBeChecked();
+  });
+
+  it('when the admin switches to a branch without the screen then the 403 page shows', async () => {
+    stubApi();
+    const mixed = userWith(
+      {
+        roleKey: 'manager',
+        branchId: CENTER.id,
+        permissions: [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.TABLE_VIEW],
+      },
+      { roleKey: 'manager', branchId: DISTRICT.id, permissions: [PERMISSIONS.TABLE_VIEW] },
+    );
+    rememberChoice(CENTER.id, 'pos', mixed);
+    renderApp({ user: mixed, route: '#/categories' });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Chi nhánh: CN Trung tâm' }));
+    await user.click(screen.getByRole('menuitem', { name: 'CN Quận 7' }));
+
+    expect(await screen.findByRole('heading', { name: 'Không có quyền' })).toBeInTheDocument();
+    expect(JSON.parse(sessionStorage.getItem(WORKSPACE_KEY) ?? 'null')).toMatchObject({
+      branchId: DISTRICT.id,
+    });
+  });
+});
+
 describe('connection and theme', () => {
   it('when the server is out of reach during a POS shift then a banner offers a retry', async () => {
     stubApi({ healthy: false });
@@ -213,7 +279,7 @@ describe('connection and theme', () => {
     rememberChoice(CENTER.id, 'admin');
     renderApp({ route: '#/products' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Giao diện tối' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Giao diện tối' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
     await userEvent.click(screen.getByRole('button', { name: 'Giao diện sáng' }));
     expect(document.documentElement.dataset.theme).toBe('light');

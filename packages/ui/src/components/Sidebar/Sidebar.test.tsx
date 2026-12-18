@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
 
-import { Sidebar } from '@/index';
+import { Sidebar, SidebarLink } from '@/index';
 
 it('changes the current destination and shows zero counts', async () => {
   const onChange = vi.fn();
@@ -49,4 +49,17 @@ it('when items carry an href then they are links and the current one is the page
   );
   expect(screen.getByRole('link', { name: 'Danh mục' })).toHaveAttribute('aria-current', 'page');
   expect(screen.getByRole('link', { name: 'Sản phẩm' })).toHaveAttribute('href', '#/a');
+});
+
+it('when a footer link is given then it is a plain link that is not the current page', () => {
+  render(
+    <Sidebar
+      label="Quản trị"
+      sections={[]}
+      footer={<SidebarLink href="#/pos" label="Mở POS" icon="cart" />}
+    />,
+  );
+  const link = screen.getByRole('link', { name: 'Mở POS' });
+  expect(link).toHaveAttribute('href', '#/pos');
+  expect(link).not.toHaveAttribute('aria-current');
 });

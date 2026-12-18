@@ -1,17 +1,18 @@
-import { Icon, Sidebar, Toolbar, type SidebarProps } from '@shopflow/ui';
+import { Sidebar, SidebarLink, Toolbar, type SidebarProps } from '@shopflow/ui';
 import { type ReactNode, useState } from 'react';
 
 import { t } from '@/i18n';
 import { cx } from '@/lib/cx';
 
 import { type ShellBranch } from './BranchSwitcher';
+import { PageTitle, type PageTitleProps } from './PageTitle';
 import { ShellChrome } from './ShellChrome';
-import { type ShellUser } from './UserMenu';
+import { type ShellUser } from './ShellUserMenu';
 import styles from './admin-shell.module.css';
 
 export type AdminShellProps = {
   nav: { sections: SidebarProps['sections']; current: string; posHref?: string };
-  page: { title: string; crumb: string };
+  page: PageTitleProps;
   branch: { list: readonly ShellBranch[]; current: string; onChange: (id: string) => void };
   user: ShellUser;
   /** Extra chrome buttons, such as the theme toggle. */
@@ -42,7 +43,11 @@ export function AdminShell(props: AdminShellProps): ReactNode {
           label={t('shell.nav')}
           sections={nav.sections}
           value={nav.current}
-          footer={nav.posHref ? <PosLink href={nav.posHref} /> : undefined}
+          footer={
+            nav.posHref ? (
+              <SidebarLink href={nav.posHref} label={t('shell.openPos')} icon="cart" />
+            ) : undefined
+          }
         />
       </div>
       <main className={styles.main}>
@@ -56,23 +61,5 @@ export function AdminShell(props: AdminShellProps): ReactNode {
         <span>{t('shell.timezone')}</span>
       </footer>
     </div>
-  );
-}
-
-function PageTitle({ title, crumb }: AdminShellProps['page']): ReactNode {
-  return (
-    <div>
-      <div className={styles.crumbs}>{crumb}</div>
-      <h1 className={styles.title}>{title}</h1>
-    </div>
-  );
-}
-
-function PosLink({ href }: { href: string }): ReactNode {
-  return (
-    <a className="sf-side-item" href={href}>
-      <Icon name="cart" />
-      <span className="sf-side-label">{t('shell.openPos')}</span>
-    </a>
   );
 }

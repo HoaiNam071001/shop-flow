@@ -16,6 +16,8 @@ type WorkspaceFormProps = {
   branches: readonly Branch[];
   spacesIn: (branchId: string) => Choice[];
   initial?: { branchId: string; space: string };
+  /** Start with "remember on this device" ticked when the current choice already is. */
+  initialRemember?: boolean;
   onEnter: (entry: WorkspaceEntry) => void;
 };
 
@@ -37,7 +39,7 @@ export function WorkspaceForm(props: WorkspaceFormProps): ReactNode {
   const { branches, onEnter } = props;
   const selection = useSelection(props);
   const { branch, spaces, chosenSpace } = selection;
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(props.initialRemember === true);
   function submit(event: SyntheticEvent): void {
     event.preventDefault();
     if (branch && chosenSpace) {

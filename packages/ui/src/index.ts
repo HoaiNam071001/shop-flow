@@ -24,7 +24,13 @@ export { Textarea, type TextareaProps } from './components/Textarea/Textarea';
 export { Checkbox, type CheckboxProps } from './components/Checkbox/Checkbox';
 export { Switch, type SwitchProps } from './components/Switch/Switch';
 export { SearchField, type SearchFieldProps } from './components/SearchField/SearchField';
-export { Sidebar, type SidebarProps, type SidebarItem } from './components/Sidebar/Sidebar';
+export {
+  Sidebar,
+  SidebarLink,
+  type SidebarProps,
+  type SidebarItem,
+  type SidebarLinkProps,
+} from './components/Sidebar/Sidebar';
 export { Toolbar, type ToolbarProps } from './components/Toolbar/Toolbar';
 export { Sheet, type SheetProps } from './components/Sheet/Sheet';
 export {

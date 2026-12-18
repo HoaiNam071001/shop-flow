@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { BrandMark } from '@/components/BrandMark';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { UserMenu } from '@/features/auth';
 import { HealthBadge, useConnection } from '@/features/health';
@@ -21,9 +22,7 @@ export function PosFrame({ route, token, userId, branchId }: PosFrameProps): Rea
   return (
     <div className={styles.shell}>
       <header className={styles.titlebar}>
-        <span className={styles.logo} aria-hidden="true">
-          S
-        </span>
+        <BrandMark />
         <span className={styles.name}>{t('app.name')}</span>
         <span className={styles.spacer} />
         <a href={ROUTES.workspace}>{t('shell.switchWorkspace')}</a>

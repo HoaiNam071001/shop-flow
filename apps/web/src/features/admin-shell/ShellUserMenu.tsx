@@ -6,7 +6,7 @@ import { t } from '@/i18n';
 export type ShellUser = { name: string; onSwitchWorkspace: () => void; onSignOut: () => void };
 
 /** The signed-in user's name, opening a menu to change workspace or sign out. */
-export function UserMenu({ name, onSwitchWorkspace, onSignOut }: ShellUser): ReactNode {
+export function ShellUserMenu({ name, onSwitchWorkspace, onSignOut }: ShellUser): ReactNode {
   return (
     <Menu
       label={name}

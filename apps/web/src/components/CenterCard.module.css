@@ -36,18 +36,6 @@
   gap: var(--space-3);
 }
 
-.logo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: var(--type-body-strong);
-}
-
 .title {
   margin: 0;
   font: var(--type-headline);

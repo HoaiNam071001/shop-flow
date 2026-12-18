@@ -5,6 +5,7 @@ import { t } from '@/i18n';
 
 import { LoginPage } from './LoginPage';
 import { useAuth } from './use-auth';
+import { useSignOutAction } from './use-sign-out-action';
 
 type AuthGateProps = {
   children: ReactNode;
@@ -15,6 +16,7 @@ type AuthGateProps = {
 /** Shows the app only to a signed-in user. Everyone else sees the login form. */
 export function AuthGate({ children, corner }: AuthGateProps): ReactNode {
   const { state, retry } = useAuth();
+  const signOut = useSignOutAction();
   switch (state.status) {
     case 'restoring':
       return (
@@ -23,7 +25,7 @@ export function AuthGate({ children, corner }: AuthGateProps): ReactNode {
         </p>
       );
     case 'unreachable':
-      return <OfflinePage onRetry={retry} corner={corner} />;
+      return <OfflinePage onRetry={retry} onSignIn={signOut} corner={corner} />;
     case 'anonymous':
       return <LoginPage corner={corner} />;
     case 'authenticated':

@@ -2,6 +2,7 @@ import { type ReactNode, useId } from 'react';
 
 import { cx } from '@/lib/cx';
 
+import { BrandMark } from './BrandMark';
 import styles from './CenterCard.module.css';
 
 type CenterCardProps = {
@@ -27,9 +28,7 @@ export function CenterCard({
       {corner ? <div className={styles.corner}>{corner}</div> : null}
       <section className={cx(styles.card, wide === true && styles.wide)} aria-labelledby={titleId}>
         <div className={styles.head}>
-          <span className={styles.logo} aria-hidden="true">
-            S
-          </span>
+          <BrandMark large />
           <div>
             <h1 id={titleId} className={styles.title}>
               {title}

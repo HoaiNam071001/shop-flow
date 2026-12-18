@@ -66,11 +66,11 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
   },
 ];
 
-export type SpaceId = 'pos' | 'admin';
-
-export type Space = { id: SpaceId; label: MessageKey; icon: IconProps['name']; href: string };
-
-const POS_PERMISSION = PERMISSIONS.TABLE_VIEW;
+/** Name of each permission a screen in this table can require, for the C05 403 page. */
+export const PERMISSION_LABELS: Partial<Record<PermissionKey, MessageKey>> = {
+  [PERMISSIONS.CATALOG_MANAGE]: 'permission.catalog.manage',
+  [PERMISSIONS.TABLE_VIEW]: 'permission.table.view',
+};
 
 /** Admin groups with only the screens these permissions open. Empty groups are dropped. */
 export function adminGroupsFor(permissions: ReadonlySet<string>): AdminGroup[] {
@@ -80,17 +80,37 @@ export function adminGroupsFor(permissions: ReadonlySet<string>): AdminGroup[] {
   })).filter((group) => group.screens.length > 0);
 }
 
+export type Space = { id: string; label: MessageKey; icon: IconProps['name']; href: string };
+
+type SpaceDefinition = Omit<Space, 'href'> & {
+  /** Where the workspace starts for these permissions, or undefined when it is closed to them. */
+  start: (permissions: ReadonlySet<string>) => string | undefined;
+};
+
+const POS_PERMISSION = PERMISSIONS.TABLE_VIEW;
+
+/** The workspaces of C02, in display order. KDS joins when its screens are built. */
+const SPACES: readonly SpaceDefinition[] = [
+  {
+    id: 'pos',
+    label: 'space.pos',
+    icon: 'monitor',
+    start: (permissions) => (permissions.has(POS_PERMISSION) ? ROUTES.pos : undefined),
+  },
+  {
+    id: 'admin',
+    label: 'space.admin',
+    icon: 'grid',
+    start: (permissions) => adminGroupsFor(permissions)[0]?.screens[0]?.href,
+  },
+];
+
 /** The workspaces these permissions open, each with the screen it starts on. */
 export function spacesFor(permissions: ReadonlySet<string>): Space[] {
-  const spaces: Space[] = [];
-  if (permissions.has(POS_PERMISSION)) {
-    spaces.push({ id: 'pos', label: 'space.pos', icon: 'monitor', href: ROUTES.pos });
-  }
-  const firstAdmin = adminGroupsFor(permissions)[0]?.screens[0];
-  if (firstAdmin) {
-    spaces.push({ id: 'admin', label: 'space.admin', icon: 'grid', href: firstAdmin.href });
-  }
-  return spaces;
+  return SPACES.flatMap(({ start, ...space }) => {
+    const href = start(permissions);
+    return href === undefined ? [] : [{ ...space, href }];
+  });
 }
 
 export function isPosRoute(route: string): boolean {

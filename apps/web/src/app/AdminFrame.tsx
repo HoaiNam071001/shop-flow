@@ -1,13 +1,12 @@
-import { PERMISSIONS, type AuthUser } from '@shopflow/contracts';
+import { PERMISSIONS, type AuthUser, type Branch } from '@shopflow/contracts';
 import { type ReactNode } from 'react';
 
 import { AdminShell } from '@/features/admin-shell';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
 import { ThemeToggle } from '@/features/theme';
-import { t } from '@/i18n';
+import { t, tf } from '@/i18n';
 import { grantedBranchIds } from '@/lib/access';
-import { useBranches } from '@/lib/branches';
 
 import { ROUTES } from './routes';
 import { adminGroupsFor, type AdminGroup, type AdminScreen, spacesFor } from './screens';
@@ -16,6 +15,7 @@ type AdminFrameProps = {
   route: string;
   user: AuthUser;
   token: string;
+  branches: readonly Branch[];
   branchId: string;
   permissions: ReadonlySet<string>;
   found: { group: AdminGroup; screen: AdminScreen };
@@ -26,7 +26,6 @@ type AdminFrameProps = {
 /** An admin screen inside the a00 shell, with the navigation this user may see. */
 export function AdminFrame(props: AdminFrameProps): ReactNode {
   const { route, user, token, branchId, permissions, found } = props;
-  const branches = useBranches({ token, userId: user.id });
   const sections = adminGroupsFor(permissions).map((group) => ({
     title: t(group.title),
     items: group.screens.map((screen) => ({
@@ -42,9 +41,9 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       nav={{ sections, current: found.screen.id, posHref: canSell ? ROUTES.pos : undefined }}
       page={{
         title: t(found.screen.label),
-        crumb: `${t(found.group.title)} / ${t(found.screen.label)}`,
+        crumb: tf('shell.crumb', { group: t(found.group.title), screen: t(found.screen.label) }),
       }}
-      branch={{ list: branches.data ?? [], current: branchId, onChange: props.onBranchChange }}
+      branch={{ list: props.branches, current: branchId, onChange: props.onBranchChange }}
       user={{
         name: user.displayName,
         onSignOut: props.onSignOut,

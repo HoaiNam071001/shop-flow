@@ -6,10 +6,43 @@ export const WORKSPACE_STORAGE_KEY = 'shopflow.workspace';
 const choiceSchema = z.object({
   userId: z.string(),
   branchId: z.string().uuid(),
-  space: z.enum(['pos', 'admin']),
+  // Checked against the workspaces the user may open when it is read back (app/screens.ts).
+  space: z.string().min(1),
 });
 
 export type WorkspaceChoice = z.infer<typeof choiceSchema>;
+
+/**
+ * Storage can be blocked (private mode, site settings) and then throws a SecurityError. The
+ * choice is a convenience, so a blocked store means "nothing saved", never a crash.
+ */
+function read(store: () => Storage): string | null {
+  try {
+    return store().getItem(WORKSPACE_STORAGE_KEY);
+  } catch (error) {
+    if (error instanceof DOMException) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+function write(store: () => Storage, raw: string | null): void {
+  try {
+    if (raw === null) {
+      store().removeItem(WORKSPACE_STORAGE_KEY);
+    } else {
+      store().setItem(WORKSPACE_STORAGE_KEY, raw);
+    }
+  } catch (error) {
+    if (!(error instanceof DOMException)) {
+      throw error;
+    }
+  }
+}
+
+const session = (): Storage => sessionStorage;
+const local = (): Storage => localStorage;
 
 function parse(raw: string | null, userId: string): WorkspaceChoice | null {
   if (raw === null) {
@@ -32,23 +65,16 @@ function parse(raw: string | null, userId: string): WorkspaceChoice | null {
  * lasts for this tab only (sessionStorage), so a reload does not ask again.
  */
 export function readChoice(userId: string): WorkspaceChoice | null {
-  return (
-    parse(sessionStorage.getItem(WORKSPACE_STORAGE_KEY), userId) ??
-    parse(localStorage.getItem(WORKSPACE_STORAGE_KEY), userId)
-  );
+  return parse(read(session), userId) ?? parse(read(local), userId);
 }
 
 export function saveChoice(choice: WorkspaceChoice, remember: boolean): void {
   const raw = JSON.stringify(choice);
-  sessionStorage.setItem(WORKSPACE_STORAGE_KEY, raw);
-  if (remember) {
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, raw);
-  } else {
-    localStorage.removeItem(WORKSPACE_STORAGE_KEY);
-  }
+  write(session, raw);
+  write(local, remember ? raw : null);
 }
 
 /** Remembered on this device (localStorage), as opposed to this tab only. */
 export function isRemembered(userId: string): boolean {
-  return parse(localStorage.getItem(WORKSPACE_STORAGE_KEY), userId) !== null;
+  return parse(read(local), userId) !== null;
 }

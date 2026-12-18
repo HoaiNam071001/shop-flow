@@ -1,9 +1,9 @@
 import type { Branch } from '@shopflow/contracts';
 import { Avatar, Button } from '@shopflow/ui';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import { CenterCard } from '@/components/CenterCard';
-import { t } from '@/i18n';
+import { t, tf } from '@/i18n';
 import { useBranches } from '@/lib/branches';
 
 import { BranchesStatus } from './BranchesStatus';
@@ -16,7 +16,12 @@ type WorkspacePageProps = {
   token: string;
   /** The workspaces the user may open in a branch. */
   spacesIn: (branchId: string) => Choice[];
-  current?: { branchId: string; space: string };
+  current?: { branchId: string; space: string; remembered: boolean };
+  /**
+   * Enter at once when there is only one branch and one workspace. Off when the user opened this
+   * screen on purpose ("change workspace"), so it does not bounce them straight back.
+   */
+  autoEnter: boolean;
   onEnter: (entry: WorkspaceEntry) => void;
   onSignOut: () => void;
   corner?: ReactNode;
@@ -27,7 +32,7 @@ function titleFor(list: readonly Branch[] | undefined): string {
     return t('workspace.titleNone');
   }
   const only = list?.length === 1 ? list[0] : undefined;
-  return only ? t('workspace.titleOne').replace('{branch}', only.name) : t('workspace.title');
+  return only ? tf('workspace.titleOne', { branch: only.name }) : t('workspace.title');
 }
 
 /** The single workspace to enter when there is nothing to choose, otherwise undefined. */
@@ -39,19 +44,23 @@ function onlyChoice(list: readonly Branch[] | undefined, spacesIn: WorkspacePage
     : undefined;
 }
 
+/** Enters the only workspace once. Navigation is the external system this effect syncs with. */
+function useAutoEnter(entry: WorkspaceEntry | undefined, onEnter: WorkspacePageProps['onEnter']) {
+  const entered = useRef(false);
+  useEffect(() => {
+    if (entry && !entered.current) {
+      entered.current = true;
+      onEnter(entry);
+    }
+  }, [entry, onEnter]);
+}
+
 /** C02: choose the branch and workspace. Skipped when there is only one of each. */
 export function WorkspacePage(props: WorkspacePageProps): ReactNode {
   const { user, token, spacesIn, current, onEnter, onSignOut, corner } = props;
   const branches = useBranches({ token, userId: user.id });
-  const single = onlyChoice(branches.data, spacesIn);
-  const singleBranch = single?.branchId;
-  const singleSpace = single?.space;
-  // Nothing to choose: go straight in. Navigation is the external system this effect syncs.
-  useEffect(() => {
-    if (singleBranch && singleSpace) {
-      onEnter({ branchId: singleBranch, space: singleSpace, remember: false });
-    }
-  }, [singleBranch, singleSpace, onEnter]);
+  const single = props.autoEnter ? onlyChoice(branches.data, spacesIn) : undefined;
+  useAutoEnter(single && { ...single, remember: current?.remembered === true }, onEnter);
   return (
     <CenterCard title={titleFor(branches.data)} wide corner={corner}>
       <div className={styles.account}>
@@ -69,6 +78,7 @@ export function WorkspacePage(props: WorkspacePageProps): ReactNode {
           branches={branches.data}
           spacesIn={spacesIn}
           initial={current}
+          initialRemember={current?.remembered}
           onEnter={onEnter}
         />
       ) : null}

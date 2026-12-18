@@ -97,3 +97,12 @@ export function Sidebar(props: SidebarProps): ReactNode {
     </nav>
   );
 }
+
+export type SidebarLinkProps = Pick<SidebarItem, 'label' | 'icon'> & { href: string };
+
+/** A standalone sidebar link, for the footer slot (for example "open POS"). */
+export function SidebarLink({ href, label, icon }: SidebarLinkProps): ReactNode {
+  return (
+    <SideItem item={{ id: href, label, icon, href }} current={false} onSelect={() => undefined} />
+  );
+}

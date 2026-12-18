@@ -11,23 +11,22 @@ import {
 import { t } from '@/i18n';
 import { permissionsIn } from '@/lib/access';
 
+import { replaceRoute } from './routes';
 import { spacesFor } from './screens';
 
 type WorkspaceScreenProps = {
   user: AuthUser;
   token: string;
   workspace: Workspace;
+  /** False when the user opened the picker on purpose. */
+  autoEnter: boolean;
   onSignOut: () => void;
 };
 
 /** C02 wired to the screen table: which workspaces each branch opens, and where each starts. */
-export function WorkspaceScreen({
-  user,
-  token,
-  workspace,
-  onSignOut,
-}: WorkspaceScreenProps): ReactNode {
-  const { choose } = workspace;
+export function WorkspaceScreen(props: WorkspaceScreenProps): ReactNode {
+  const { user, token, workspace, autoEnter, onSignOut } = props;
+  const { choose, choice, remembered } = workspace;
   const spacesIn = useCallback(
     (branchId: string): Choice[] =>
       spacesFor(permissionsIn(user, branchId)).map((space) => ({
@@ -42,7 +41,8 @@ export function WorkspaceScreen({
       const chosen = spacesFor(permissionsIn(user, branchId)).find((item) => item.id === space);
       if (chosen) {
         choose({ branchId, space: chosen.id }, remember);
-        window.location.assign(chosen.href);
+        // Replace, not push: Back must not return to the picker and bounce forward again.
+        replaceRoute(chosen.href);
       }
     },
     [user, choose],
@@ -52,7 +52,8 @@ export function WorkspaceScreen({
       user={user}
       token={token}
       spacesIn={spacesIn}
-      current={workspace.choice ?? undefined}
+      current={choice ? { ...choice, remembered } : undefined}
+      autoEnter={autoEnter}
       onEnter={enter}
       onSignOut={onSignOut}
       corner={<ThemeToggle />}

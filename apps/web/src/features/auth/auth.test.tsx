@@ -157,6 +157,29 @@ describe('restoring a session after a reload', () => {
     expect(await screen.findByText('Protected area')).toBeInTheDocument();
   });
 
+  it('when restoring fails for a reason other than the network then the user signs in again', async () => {
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, 'stored-1');
+    stubApi({
+      'POST /api/v1/auth/refresh': () =>
+        Response.json({ error: { code: 'FORBIDDEN', message: 'x' } }, { status: 403 }),
+    });
+    renderGate();
+
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('when the server stays out of reach then the user can give up and sign in again', async () => {
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, 'stored-1');
+    stubApi({ 'POST /api/v1/auth/refresh': () => new TypeError('Failed to fetch') });
+    renderGate();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Đăng nhập lại' }));
+
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
   it('when React runs effects twice then the single-use token is only spent once', async () => {
     localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, 'stored-1');
     const calls = stubApi(restoreRoutes);

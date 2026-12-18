@@ -1,10 +1,11 @@
 import { IconButton } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
+import { BrandMark } from '@/components/BrandMark';
 import { t } from '@/i18n';
 
 import { BranchSwitcher, type ShellBranch } from './BranchSwitcher';
-import { UserMenu, type ShellUser } from './UserMenu';
+import { ShellUserMenu, type ShellUser } from './ShellUserMenu';
 import styles from './admin-shell.module.css';
 
 type ShellChromeProps = {
@@ -36,14 +37,12 @@ export function ShellChrome({
         aria-expanded={!rail}
         onClick={onToggleRail}
       />
-      <span className={styles.logo} aria-hidden="true">
-        S
-      </span>
+      <BrandMark />
       <span className={styles.name}>{t('app.name')}</span>
       <BranchSwitcher branches={branch.list} current={branch.current} onChange={branch.onChange} />
       <span className={styles.spacer} />
       {tools}
-      <UserMenu {...user} />
+      <ShellUserMenu {...user} />
     </header>
   );
 }

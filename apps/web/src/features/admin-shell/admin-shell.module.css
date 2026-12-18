@@ -27,18 +27,6 @@
   border-bottom: var(--size-border) solid var(--border);
 }
 
-.logo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-xs);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: var(--type-label);
-}
-
 .name {
   font: var(--type-body-strong);
 }
