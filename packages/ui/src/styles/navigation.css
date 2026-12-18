@@ -26,8 +26,10 @@
   cursor: pointer;
   font: inherit;
   text-align: start;
+  text-decoration: none;
 }
-.sf-side-item:enabled:hover {
+.sf-side-item:enabled:hover,
+a.sf-side-item:hover {
   background: var(--bg-hover);
 }
 .sf-side-item:disabled {
@@ -79,6 +81,7 @@
   border-bottom: var(--size-border) solid var(--border);
 }
 .sf-toolbar-title {
+  margin: 0;
   font: var(--type-body-lg);
   font-weight: var(--weight-semibold);
 }

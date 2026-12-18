@@ -1,16 +1,21 @@
-import { PERMISSIONS, type AuthUser } from '@shopflow/contracts';
+import { type AuthUser } from '@shopflow/contracts';
 
-import { hasPermission } from './access-control';
 import { type AuthContext } from './auth.types';
 
-/** The public view of a caller. Permissions stay server-side; the client only sees role grants. */
+/**
+ * The public view of a caller. Each grant carries its permission keys so the client can show only
+ * the screens the user may open; every request is still checked on the server.
+ */
 export function toAuthUser(auth: AuthContext): AuthUser {
   return {
     id: auth.userId,
     organizationId: auth.organizationId,
     email: auth.email,
     displayName: auth.displayName,
-    canManageCatalog: hasPermission(auth, PERMISSIONS.CATALOG_MANAGE),
-    grants: auth.grants.map((grant) => ({ roleKey: grant.roleKey, branchId: grant.branchId })),
+    grants: auth.grants.map((grant) => ({
+      roleKey: grant.roleKey,
+      branchId: grant.branchId,
+      permissions: [...grant.permissions],
+    })),
   };
 }

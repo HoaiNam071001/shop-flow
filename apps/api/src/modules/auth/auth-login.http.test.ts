@@ -5,14 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { BRANCH_ID, CONFIG, PASSWORD, login, start } from '@/modules/auth/testing/auth-fixtures';
 
 describe('POST /auth/login', () => {
-  it('when credentials are correct then it returns tokens and the user without permissions', async () => {
+  it('when credentials are correct then it returns tokens and the grants with their permissions', async () => {
     const { server } = await start();
 
     const session = await login(server, 'cashier@example.com');
 
     expect(session.expiresIn).toBe(CONFIG.accessTtlSeconds);
-    expect(session.user.grants).toEqual([{ roleKey: 'staff', branchId: BRANCH_ID }]);
-    expect(JSON.stringify(session.user)).not.toContain(PERMISSIONS.ORDER_CREATE);
+    expect(session.user.grants).toEqual([
+      { roleKey: 'staff', branchId: BRANCH_ID, permissions: [PERMISSIONS.ORDER_CREATE] },
+    ]);
   });
 
   it.each([

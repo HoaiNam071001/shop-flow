@@ -31,3 +31,22 @@ it('changes the current destination and shows zero counts', async () => {
   expect(onChange).toHaveBeenCalledWith('tea');
   expect(screen.getByRole('navigation', { name: 'Điều hướng' })).toHaveTextContent('Đã kết nối');
 });
+
+it('when items carry an href then they are links and the current one is the page', () => {
+  render(
+    <Sidebar
+      label="Quản trị"
+      value="b"
+      sections={[
+        {
+          items: [
+            { id: 'a', label: 'Sản phẩm', href: '#/a' },
+            { id: 'b', label: 'Danh mục', href: '#/b' },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('link', { name: 'Danh mục' })).toHaveAttribute('aria-current', 'page');
+  expect(screen.getByRole('link', { name: 'Sản phẩm' })).toHaveAttribute('href', '#/a');
+});

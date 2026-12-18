@@ -26,11 +26,36 @@ afterEach(() => {
 });
 
 describe('signing in', () => {
+  it('when the user presses Hiện then the password is shown as text', async () => {
+    stubApi({});
+    renderGate();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }));
+
+    expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hiện mật khẩu' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('when there were too many attempts then a warning asks the user to wait', async () => {
+    stubApi({
+      'POST /api/v1/auth/login': () =>
+        Response.json({ error: { code: 'RATE_LIMITED', message: 'x' } }, { status: 429 }),
+    });
+    renderGate();
+
+    await signIn('owner@example.com', 'any-password-1');
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Bạn thử quá nhiều lần');
+  });
+
   it('when nobody is signed in then the login form shows instead of the app', () => {
     stubApi({});
     renderGate();
 
-    expect(screen.getByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
     expect(screen.queryByText('Protected area')).not.toBeInTheDocument();
   });
 
@@ -108,8 +133,28 @@ describe('restoring a session after a reload', () => {
     });
     renderGate();
 
-    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
     expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('when the server is out of reach then the offline page shows and a retry restores the session', async () => {
+    localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, 'stored-1');
+    let reachable = false;
+    stubApi({
+      'POST /api/v1/auth/refresh': () =>
+        reachable ? Response.json(REFRESH_OK) : new TypeError('Failed to fetch'),
+      'GET /api/v1/auth/me': () => Response.json(USER),
+    });
+    renderGate();
+
+    expect(await screen.findByRole('heading', { name: 'Mất kết nối' })).toBeInTheDocument();
+    expect(screen.getByRole('timer')).toHaveTextContent('Tự động thử lại sau 10 giây');
+    expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBe('stored-1');
+
+    reachable = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+
+    expect(await screen.findByText('Protected area')).toBeInTheDocument();
   });
 
   it('when React runs effects twice then the single-use token is only spent once', async () => {
@@ -134,7 +179,7 @@ describe('signing out', () => {
     renderGate();
     await userEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
 
-    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập ShopFlow' })).toBeInTheDocument();
     expect(localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBeNull();
     await waitFor(() => {
       expect(calls.find((call) => call.route === 'POST /api/v1/auth/logout')?.body).toEqual({

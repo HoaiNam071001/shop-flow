@@ -22,3 +22,8 @@ it('keeps actions in keyboard order', async () => {
   await userEvent.tab();
   expect(screen.getByRole('button', { name: 'Thêm' })).toHaveFocus();
 });
+
+it('when a heading level is given then the title is a page heading', () => {
+  render(<Toolbar title="Sản phẩm" titleAs="h1" />);
+  expect(screen.getByRole('heading', { level: 1, name: 'Sản phẩm' })).toBeVisible();
+});

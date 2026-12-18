@@ -45,9 +45,13 @@ export function AuthProvider({ children, initialState }: AuthProviderProps): Rea
     await endSession();
   }, []);
 
+  const retry = useCallback(() => {
+    dispatch({ type: 'retry' });
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ state, signIn, signOut }),
-    [state, signIn, signOut],
+    () => ({ state, signIn, signOut, retry }),
+    [state, signIn, signOut, retry],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

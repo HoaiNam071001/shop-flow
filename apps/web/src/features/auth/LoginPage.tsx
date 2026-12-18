@@ -1,20 +1,15 @@
 import { type ReactNode } from 'react';
 
+import { CenterCard } from '@/components/CenterCard';
 import { t } from '@/i18n';
 
 import { LoginForm } from './LoginForm';
-import styles from './LoginPage.module.css';
 
-export function LoginPage(): ReactNode {
+/** C01: sign in with email and password. Phone and quick PIN sign-in come in a later step. */
+export function LoginPage({ corner }: { corner?: ReactNode }): ReactNode {
   return (
-    <main className={styles.page}>
-      <section className={styles.card} aria-labelledby="login-title">
-        <h1 id="login-title" className={styles.title}>
-          {t('auth.title')}
-        </h1>
-        <p className={styles.subtitle}>{t('auth.subtitle')}</p>
-        <LoginForm />
-      </section>
-    </main>
+    <CenterCard title={t('auth.title')} subtitle={t('auth.subtitle')} corner={corner}>
+      <LoginForm />
+    </CenterCard>
   );
 }

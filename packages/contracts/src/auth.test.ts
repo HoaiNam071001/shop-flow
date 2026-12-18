@@ -22,8 +22,12 @@ const user = {
   email,
   displayName: 'Staff',
   grants: [
-    { roleKey: 'custom', branchId: null },
-    { roleKey: 'cashier', branchId: '01912345-6789-7000-8000-000000000003' },
+    { roleKey: 'custom', branchId: null, permissions: ['catalog.manage'] },
+    {
+      roleKey: 'cashier',
+      branchId: '01912345-6789-7000-8000-000000000003',
+      permissions: ['order.create'],
+    },
   ],
 };
 const tokens = { accessToken: 'access', refreshToken: 'rotated', expiresIn: 900 };
@@ -65,8 +69,13 @@ describe('loginResponseSchema', () => {
     });
     expect(parsed).toEqual({
       ...tokens,
-      user: { ...user, grants: [{ roleKey: 'cashier', branchId: null }] },
+      user: { ...user, grants: [{ roleKey: 'cashier', branchId: null, permissions: [] }] },
     });
+  });
+
+  it('when the server sends a permission this client does not know then it still parses', () => {
+    const grants = [{ roleKey: 'cashier', branchId: null, permissions: ['future.thing'] }];
+    expect(authUserSchema.parse({ ...user, grants }).grants).toEqual(grants);
   });
 
   it.each([

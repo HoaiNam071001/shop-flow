@@ -14,6 +14,10 @@ const grantSchema = z.object({
   roleKey: z.string().regex(/\S/),
   // A null branch grants organization-wide access.
   branchId: idSchema.nullable(),
+  // Permission keys the role carries. Plain strings, not the enum: a server that adds a permission
+  // must not break an older client. The client only uses them to show or hide screens; the API
+  // still checks every request.
+  permissions: z.array(z.string().regex(/\S/)).default([]),
 });
 
 export const authUserSchema = z.object({
@@ -21,7 +25,6 @@ export const authUserSchema = z.object({
   organizationId: idSchema,
   email: emailSchema,
   displayName: z.string().regex(/\S/),
-  canManageCatalog: z.boolean().optional(),
   grants: z.array(grantSchema),
 });
 

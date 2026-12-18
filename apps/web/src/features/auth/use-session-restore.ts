@@ -1,7 +1,7 @@
 import { type Dispatch, useEffect } from 'react';
 
 import { type AuthAction, type AuthState } from './auth-state';
-import { renewSession } from './session';
+import { hasStoredSession, renewSession } from './session';
 
 /** After a page reload: trades the stored refresh token for a fresh session. */
 export function useSessionRestore(
@@ -20,10 +20,10 @@ export function useSessionRestore(
           dispatch({ type: 'signedIn', session });
         }
       } catch {
-        // Expired, revoked or unreachable: the user signs in again. A token the API rejected was
-        // already cleared by renewSession.
+        // renewSession clears a token the API rejected: that user signs in again. A token that is
+        // still stored means the server was out of reach, so keep it and offer a retry.
         if (!cancelled) {
-          dispatch({ type: 'signedOut' });
+          dispatch({ type: hasStoredSession() ? 'unreachable' : 'signedOut' });
         }
       }
     }

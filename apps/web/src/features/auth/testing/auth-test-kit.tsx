@@ -1,4 +1,4 @@
-import { type LoginResponse, type RefreshResponse } from '@shopflow/contracts';
+import { type AuthUser, type LoginResponse, type RefreshResponse } from '@shopflow/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { StrictMode, type ReactNode } from 'react';
@@ -8,12 +8,12 @@ import { AuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { UserMenu } from '@/features/auth/UserMenu';
 
-export const USER = {
+export const USER: AuthUser = {
   id: '0198a000-0000-7000-8000-0000000000c1',
   organizationId: '0198a000-0000-7000-8000-000000000001',
   email: 'owner@example.com',
   displayName: 'An Nguyen',
-  grants: [{ roleKey: 'owner', branchId: null }],
+  grants: [{ roleKey: 'owner', branchId: null, permissions: [] }],
 };
 
 export const LOGIN_OK: LoginResponse = {

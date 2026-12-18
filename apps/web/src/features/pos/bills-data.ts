@@ -1,7 +1,9 @@
 import { orderPageSchema, tablePageSchema, type Order, type PosTable } from '@shopflow/contracts';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
-import { orders, pages, tables, type Access } from './data';
+import { pages } from '@/lib/pages';
+
+import { orders, tables, type Access } from './data';
 
 export function useTables({ userId, token }: Access, branchId: string): UseQueryResult<PosTable[]> {
   return useQuery({

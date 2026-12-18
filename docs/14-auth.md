@@ -4,12 +4,12 @@ Mô tả những gì **đã có trong code**. Kế hoạch và ma trận quyền
 
 ## 1. Luồng đăng nhập
 
-| Endpoint (prefix `/api/v1`) | Công khai | Việc làm                                                                        |
-| --------------------------- | --------- | ------------------------------------------------------------------------------- |
-| `POST /auth/login`          | có        | Email + mật khẩu, trả `accessToken`, `refreshToken`, `expiresIn` (giây), `user` |
-| `POST /auth/refresh`        | có        | Đổi refresh token lấy cặp token mới (xoay vòng)                                 |
-| `POST /auth/logout`         | có        | Thu hồi cả chuỗi đăng nhập của refresh token đó, trả 204, gọi lại không lỗi     |
-| `GET /auth/me`              | không     | Người đang gọi (`id`, `email`, `displayName`, `grants`). Không trả permission   |
+| Endpoint (prefix `/api/v1`) | Công khai | Việc làm                                                                                                                              |
+| --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`          | có        | Email + mật khẩu, trả `accessToken`, `refreshToken`, `expiresIn` (giây), `user`                                                       |
+| `POST /auth/refresh`        | có        | Đổi refresh token lấy cặp token mới (xoay vòng)                                                                                       |
+| `POST /auth/logout`         | có        | Thu hồi cả chuỗi đăng nhập của refresh token đó, trả 204, gọi lại không lỗi                                                           |
+| `GET /auth/me`              | không     | Người đang gọi (`id`, `email`, `displayName`, `grants`). Mỗi grant kèm `permissions` để web ẩn/hiện màn; API vẫn kiểm tra mọi request |
 
 Schema request/response ở `packages/contracts` (`auth.ts`), mã lỗi ở `errors.ts`.
 
