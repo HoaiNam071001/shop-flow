@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A50 Chi nhánh · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <style>
+      #theme { position: static; z-index: auto; }
+      .admin ~ .review { right: auto; left: calc(var(--size-sidebar) + var(--space-4)); }
+      .input:has(input[readonly]) { background: var(--bg-subtle); color: var(--text-secondary); }
+      .content { padding: var(--space-5); display: grid; gap: var(--space-4); align-content: start; }
+      .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+      .filters .input { width: min(320px, 100%); gap: var(--space-2); color: var(--text-secondary); }
+      .filters .input input { color: var(--text); }
+      .segmented { flex: none; }
+      .segmented button { height: 30px; }
+      .count { font: var(--type-caption); color: var(--text-secondary); }
+      table { width: 100%; border-collapse: collapse; background: var(--bg-content); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+      th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      th { font: var(--type-label); color: var(--text-secondary); background: var(--bg-subtle); white-space: nowrap; }
+      tbody tr:last-child td { border-bottom: 0; }
+      tbody tr { cursor: pointer; }
+      tbody tr:hover { background: var(--bg-hover); }
+      tbody tr.off { color: var(--text-secondary); }
+      td.code { font: var(--type-mono); font-weight: 600; }
+      td .sub { display: block; font: var(--type-caption); color: var(--text-secondary); }
+      .badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-full); font: var(--type-label); white-space: nowrap; }
+      .badge::before { content: ''; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+      .badge.on { background: var(--success-subtle); color: var(--success-text); }
+      .badge.off { background: var(--bg-subtle); color: var(--text-secondary); }
+      .skel { height: 14px; border-radius: var(--radius-xs); background: var(--bg-subtle); }
+      .empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); background: var(--bg-content); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
+      /* Sheet: create / edit form */
+      .scrim { position: fixed; inset: 0; z-index: var(--layer-modal); background: color-mix(in srgb, var(--bg-inverse) 30%, transparent); }
+      .sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--layer-modal); width: min(520px, 100%); display: grid; grid-template-rows: auto 1fr auto; background: var(--bg-content); box-shadow: var(--shadow-popover); }
+      .sheet header, .sheet footer { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); }
+      .sheet footer { border-top: 1px solid var(--border); border-bottom: 0; }
+      .sheet h2 { margin: 0; font: var(--type-headline); }
+      .sheet .body { overflow-y: auto; padding: var(--space-5); display: grid; gap: var(--space-5); align-content: start; }
+      fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); min-width: 0; }
+      legend { padding: 0; margin-bottom: var(--space-2); font: var(--type-label); text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); }
+      .row2 { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3); }
+      .input.mono input { font-family: var(--font-mono); text-transform: uppercase; }
+      .input.bad { border-color: var(--danger); }
+      .err { font-size: 12px; color: var(--danger-text); }
+      textarea { width: 100%; min-height: 64px; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); font: inherit; color: inherit; resize: vertical; }
+      select, input[type='time'] { height: var(--size-control-lg); padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); font: inherit; color: inherit; }
+      .switch { display: flex; align-items: flex-start; gap: var(--space-3); }
+      .switch input { width: 32px; height: 18px; accent-color: var(--accent); margin: 2px 0 0; flex: none; }
+      .hours { display: grid; gap: 6px; }
+      .day { display: grid; grid-template-columns: 70px 76px 1fr; align-items: center; gap: var(--space-2); min-height: var(--size-control-lg); }
+      .day label { display: flex; align-items: center; gap: 6px; }
+      .day .times { display: flex; align-items: center; gap: 6px; }
+      .day .closed { color: var(--text-secondary); font-size: 12px; }
+      .tag { font-size: 11px; padding: 1px 6px; border-radius: var(--radius-full); background: var(--warning-subtle); color: var(--warning-text); }
+      .btn.danger-ghost { color: var(--danger-text); }
+      .btn.danger-ghost:hover { background: var(--danger-subtle); }
+      .btn.danger { color: var(--on-accent); background: var(--danger); }
+      /* Confirm dialog */
+      .dialog { position: fixed; z-index: var(--layer-toast); top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(var(--size-modal), 92vw); display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--bg-content); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover); }
+      .dialog h2 { margin: 0; font: var(--type-headline); }
+      .dialog ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+      .dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+    </style>
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" aria-label="Thu gọn thanh bên"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <button class="branch-btn" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm ▾
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me">
+          <span class="avatar">L</span>
+          <div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div>
+        </div>
+      </header>
+
+      <aside aria-label="Điều hướng quản trị">
+        <div class="group">Catalog</div>
+        <a href="#">Sản phẩm</a>
+        <a href="#">Danh mục</a>
+        <div class="group">Cấu hình</div>
+        <a href="#" aria-current="page">Chi nhánh</a>
+        <a href="#">Sơ đồ bàn và QR</a>
+      </aside>
+
+      <main>
+        <div class="toolbar">
+          <div>
+            <div class="crumbs">Cấu hình / Chi nhánh</div>
+            <h1>Chi nhánh</h1>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="add">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm chi nhánh
+          </button>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <label class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" id="q" aria-label="Tìm chi nhánh" placeholder="Tìm theo tên, mã, địa chỉ" />
+            </label>
+            <div class="segmented" role="group" aria-label="Trạng thái" id="filter">
+              <button aria-pressed="true" data-f="on">Đang hoạt động</button>
+              <button aria-pressed="false" data-f="off">Ngừng hoạt động</button>
+              <button aria-pressed="false" data-f="all">Tất cả</button>
+            </div>
+            <span class="spacer"></span>
+            <span class="count" id="count" role="status"></span>
+          </div>
+          <div class="alert danger" id="load-error" role="alert" hidden>
+            Không tải được danh sách chi nhánh.
+            <span class="spacer"></span>
+            <button class="btn sm secondary" id="reload">Thử lại</button>
+          </div>
+          <table id="table" aria-label="Danh sách chi nhánh">
+            <thead>
+              <tr><th>Mã</th><th>Chi nhánh</th><th>Giờ mở cửa hôm nay</th><th>Múi giờ</th><th>Giá</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </main>
+
+      <footer class="status">
+        <span><span class="dot"></span>Đã kết nối</span>
+        <span>CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span>Giờ Việt Nam (UTC+7)</span>
+      </footer>
+    </div>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <header>
+        <h2 id="sheet-title">Thêm chi nhánh</h2>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="form" novalidate>
+        <div class="alert warning" id="off-note" hidden>Chi nhánh đang ngừng hoạt động. Nhân viên không chọn được chi nhánh này ở màn chọn khu vực.</div>
+        <fieldset>
+          <legend>Thông tin</legend>
+          <div class="row2">
+            <div class="field">
+              <label for="code">Mã</label>
+              <div class="input mono" id="code-box"><input id="code" maxlength="10" autocomplete="off" /></div>
+            </div>
+            <div class="field">
+              <label for="name">Tên chi nhánh</label>
+              <div class="input"><input id="name" maxlength="80" /></div>
+            </div>
+          </div>
+          <div class="hint" id="code-hint">2–10 ký tự chữ và số, dùng làm tiền tố mã đơn (ví dụ <span class="num">Q7-000123</span>). Không đổi được sau khi chi nhánh có đơn.</div>
+          <div class="err" id="code-err" role="alert" hidden>Mã <b>Q7</b> đã được chi nhánh “CN Quận 7” dùng. Hãy chọn mã khác.</div>
+          <div class="field">
+            <label for="address">Địa chỉ</label>
+            <textarea id="address" maxlength="200"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Vận hành</legend>
+          <div class="field">
+            <label for="tz">Múi giờ</label>
+            <select id="tz">
+              <option value="Asia/Ho_Chi_Minh">Giờ Việt Nam (UTC+7) · Asia/Ho_Chi_Minh</option>
+              <option value="Asia/Bangkok">Asia/Bangkok (UTC+7)</option>
+              <option value="Asia/Singapore">Asia/Singapore (UTC+8)</option>
+            </select>
+            <span class="hint">Giờ trên hóa đơn, ca và báo cáo của chi nhánh.</span>
+          </div>
+          <div class="field">
+            <label for="cutoff">Giờ chốt ngày kinh doanh</label>
+            <div><input type="time" id="cutoff" value="04:00" /></div>
+            <span class="hint">Đơn trước giờ này được tính vào ngày hôm trước (quán mở qua nửa đêm).</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="vat" checked />
+            <span>
+              <b>Giá bán đã gồm VAT</b>
+              <span class="hint" style="display: block">Áp dụng cho giá gốc và bảng giá của chi nhánh. Mỗi đơn lưu lại cách tính lúc bán, nên đơn cũ không đổi.</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Giờ mở cửa</legend>
+          <div class="hours" id="hours"></div>
+          <div><button type="button" class="btn sm secondary" id="copy-hours">Áp dụng giờ thứ Hai cho mọi ngày</button></div>
+        </fieldset>
+      </form>
+      <footer>
+        <button class="btn sm danger-ghost" id="toggle-active" hidden>Ngừng hoạt động</button>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="cancel">Hủy</button>
+        <button class="btn sm primary" id="save">Lưu</button>
+      </footer>
+    </section>
+
+    <div class="scrim" id="dialog-scrim" hidden></div>
+    <section class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <div class="actions" id="dialog-actions"></div>
+    </section>
+
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="ok">Bình thường</button>
+      <button aria-pressed="false" data-state="loading">Đang tải</button>
+      <button aria-pressed="false" data-state="error">Lỗi tải</button>
+      <button aria-pressed="false" data-state="duplicate">Mã trùng</button>
+      <button aria-pressed="false" data-state="busy">Còn ca/đơn mở</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const DAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
+      const TODAY = 3; // Thursday, for the "today" column of the mock.
+      const week = (open, close, closedDays = []) => DAYS.map((_, i) => (closedDays.includes(i) ? null : [open, close]));
+      const BRANCHES = [
+        { code: 'TT', name: 'CN Trung tâm', address: '12 Lê Lợi, phường Bến Nghé, Quận 1, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('07:00', '22:00'), active: true, hasOrders: true },
+        { code: 'Q7', name: 'CN Quận 7', address: '88 Nguyễn Thị Thập, phường Tân Phú, Quận 7, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('16:00', '02:00'), active: true, hasOrders: true },
+        { code: 'TD', name: 'CN Thủ Đức', address: '5 Võ Văn Ngân, phường Linh Chiểu, TP. Thủ Đức', tz: 'Asia/Ho_Chi_Minh', vat: false, cutoff: '04:00', hours: week('08:00', '21:00', [6]), active: false, hasOrders: true },
+      ];
+      const TOAST_MS = 2400;
+      let state = 'ok';
+      let filter = 'on';
+      let editing = null;
+      let toastTimer;
+
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      function normalize(text) {
+        return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      }
+      function hoursText(slot) {
+        if (!slot) return '<span class="muted">Nghỉ</span>';
+        const overnight = slot[1] < slot[0];
+        return `<span class="num">${slot[0]}–${slot[1]}</span>${overnight ? ' <span class="tag">qua đêm</span>' : ''}`;
+      }
+      function render() {
+        const loading = state === 'loading';
+        const failed = state === 'error';
+        $('load-error').hidden = !failed;
+        $('add').disabled = loading || failed;
+        const q = normalize($('q').value);
+        const list = BRANCHES.filter((b) => filter === 'all' || (filter === 'on') === b.active).filter((b) =>
+          normalize(`${b.code} ${b.name} ${b.address}`).includes(q),
+        );
+        $('rows').innerHTML = '';
+        if (loading) {
+          for (let i = 0; i < 3; i += 1) {
+            $('rows').insertAdjacentHTML('beforeend', `<tr aria-hidden="true">${'<td><div class="skel"></div></td>'.repeat(6)}</tr>`);
+          }
+        } else if (!failed) {
+          for (const b of list) {
+            const tr = document.createElement('tr');
+            tr.className = b.active ? '' : 'off';
+            tr.tabIndex = 0;
+            tr.innerHTML = `<td class="code">${b.code}</td>
+              <td><b>${b.name}</b><span class="sub">${b.address}</span></td>
+              <td>${hoursText(b.hours[TODAY])}</td>
+              <td>${b.tz === 'Asia/Ho_Chi_Minh' ? 'Giờ Việt Nam' : b.tz}</td>
+              <td>${b.vat ? 'Đã gồm VAT' : 'Chưa gồm VAT'}</td>
+              <td><span class="badge ${b.active ? 'on' : 'off'}">${b.active ? 'Đang hoạt động' : 'Ngừng hoạt động'}</span></td>`;
+            tr.onclick = () => open(b);
+            tr.onkeydown = (e) => { if (e.key === 'Enter') open(b); };
+            $('rows').append(tr);
+          }
+        }
+        $('table').hidden = failed || (!loading && list.length === 0);
+        $('empty').hidden = loading || failed || list.length > 0;
+        $('empty').textContent = q ? 'Không có chi nhánh nào khớp với từ khóa.' : 'Không có chi nhánh nào ở trạng thái này.';
+        $('count').textContent = loading || failed ? '' : `${list.length} chi nhánh`;
+      }
+
+      function renderHours(hours) {
+        $('hours').innerHTML = '';
+        DAYS.forEach((day, i) => {
+          const slot = hours[i];
+          const row = document.createElement('div');
+          row.className = 'day';
+          row.innerHTML = `<span>${day}</span>
+            <label><input type="checkbox" ${slot ? 'checked' : ''} aria-label="${day} mở cửa" /> Mở</label>
+            <span class="times">${slot
+              ? `<input type="time" value="${slot[0]}" aria-label="${day} mở lúc" /> – <input type="time" value="${slot[1]}" aria-label="${day} đóng lúc" />${slot[1] < slot[0] ? ' <span class="tag">qua đêm</span>' : ''}`
+              : '<span class="closed">Nghỉ cả ngày</span>'}</span>`;
+          row.querySelector('input[type=checkbox]').onchange = (e) => {
+            hours[i] = e.target.checked ? ['07:00', '22:00'] : null;
+            renderHours(hours);
+          };
+          $('hours').append(row);
+        });
+      }
+      function open(branch) {
+        editing = branch;
+        const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('07:00', '22:00'), active: true, hasOrders: false };
+        $('sheet-title').textContent = branch ? `Sửa ${branch.name}` : 'Thêm chi nhánh';
+        $('code').value = state === 'duplicate' && !branch ? 'Q7' : b.code;
+        $('code').readOnly = b.hasOrders;
+        $('code-hint').hidden = false;
+        $('name').value = b.name;
+        $('address').value = b.address;
+        $('tz').value = b.tz;
+        $('vat').checked = b.vat;
+        $('cutoff').value = b.cutoff;
+        $('off-note').hidden = b.active;
+        $('toggle-active').hidden = !branch;
+        $('toggle-active').textContent = b.active ? 'Ngừng hoạt động' : 'Hoạt động lại';
+        $('toggle-active').className = b.active ? 'btn sm danger-ghost' : 'btn sm secondary';
+        $('code-err').hidden = true;
+        $('code-box').classList.remove('bad');
+        renderHours(b.hours.map((s) => (s ? [...s] : null)));
+        $('sheet').hidden = false;
+        $('scrim').hidden = false;
+        (branch ? $('name') : $('code')).focus();
+      }
+      function close() {
+        $('sheet').hidden = true;
+        $('scrim').hidden = true;
+      }
+      function save() {
+        const code = $('code').value.trim().toUpperCase();
+        if (state === 'duplicate' && !editing) {
+          $('code-err').hidden = false;
+          $('code-box').classList.add('bad');
+          $('code').focus();
+          return;
+        }
+        if (!/^[A-Z0-9]{2,10}$/.test(code) || !$('name').value.trim()) {
+          toast('Kiểm tra lại mã (2–10 ký tự chữ, số) và tên chi nhánh.');
+          return;
+        }
+        close();
+        toast(editing ? 'Đã lưu thay đổi.' : `Đã thêm chi nhánh. Hãy gán nhân viên cho chi nhánh ở A40 Nhân viên.`);
+      }
+      function dialog(title, body, actions) {
+        $('dialog-title').textContent = title;
+        $('dialog-body').innerHTML = body;
+        $('dialog-actions').replaceChildren(...actions);
+        $('dialog').hidden = false;
+        $('dialog-scrim').hidden = false;
+        $('dialog-actions').lastElementChild.focus();
+      }
+      function closeDialog() {
+        $('dialog').hidden = true;
+        $('dialog-scrim').hidden = true;
+      }
+      function button(label, cls, onClick) {
+        const b = document.createElement('button');
+        b.className = `btn sm ${cls}`;
+        b.textContent = label;
+        b.onclick = onClick;
+        return b;
+      }
+      function toggleActive() {
+        if (!editing.active) {
+          editing.active = true;
+          close();
+          render();
+          toast(`${editing.name} hoạt động lại.`);
+          return;
+        }
+        if (state === 'busy') {
+          dialog(
+            'Chưa ngừng hoạt động được',
+            `<p style="margin:0 0 8px">${editing.name} còn việc dở dang. Hãy xử lý xong rồi thử lại:</p>
+             <ul><li>1 ca đang mở (thu ngân Trần Văn Minh)</li><li>3 đơn chưa thanh toán</li></ul>`,
+            [button('Đã hiểu', 'primary', closeDialog)],
+          );
+          return;
+        }
+        dialog(
+          `Ngừng hoạt động ${editing.name}?`,
+          `<ul>
+             <li>Nhân viên không chọn được chi nhánh này ở màn chọn khu vực.</li>
+             <li>Khách không gọi món QR được ở chi nhánh này.</li>
+             <li>Đơn, kho, báo cáo cũ vẫn giữ nguyên. Có thể cho hoạt động lại bất cứ lúc nào.</li>
+           </ul>`,
+          [
+            button('Hủy', 'secondary', closeDialog),
+            button('Ngừng hoạt động', 'danger', () => {
+              editing.active = false;
+              closeDialog();
+              close();
+              render();
+              toast(`${editing.name} đã ngừng hoạt động.`);
+            }),
+          ],
+        );
+      }
+
+      $('add').onclick = () => open(null);
+      $('close').onclick = close;
+      $('cancel').onclick = close;
+      $('scrim').onclick = close;
+      $('save').onclick = save;
+      $('form').onsubmit = (e) => { e.preventDefault(); save(); };
+      $('toggle-active').onclick = toggleActive;
+      $('dialog-scrim').onclick = closeDialog;
+      $('copy-hours').onclick = () => {
+        const inputs = $('hours').querySelectorAll('.day');
+        const first = inputs[0].querySelectorAll('input[type=time]');
+        const slot = first.length ? [first[0].value, first[1].value] : null;
+        renderHours(DAYS.map(() => (slot ? [...slot] : null)));
+      };
+      $('reload').onclick = () => { state = 'ok'; press('ok'); render(); };
+      $('q').oninput = render;
+      $('filter').onclick = (e) => {
+        const f = e.target.closest('button')?.dataset.f;
+        if (!f) return;
+        filter = f;
+        $('filter').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+        render();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!$('dialog').hidden) closeDialog();
+        else if (!$('sheet').hidden) close();
+      });
+      const review = document.querySelector('.review');
+      function press(s) {
+        review.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === s)));
+      }
+      review.onclick = (e) => {
+        const s = e.target.closest('button')?.dataset.state;
+        if (!s) return;
+        state = s;
+        press(s);
+        close();
+        closeDialog();
+        render();
+        if (s === 'duplicate') open(null);
+        if (s === 'busy') open(BRANCHES[0]);
+      };
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+      // Open the edit sheet straight away with #edit (for screenshots and links in review).
+      if (location.hash === '#edit') open(BRANCHES[1]);
+    </script>
+  </body>
+</html>
