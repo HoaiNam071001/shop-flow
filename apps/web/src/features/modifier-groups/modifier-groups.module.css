@@ -1,0 +1,214 @@
+.page,
+.form,
+.loading,
+.values {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.filters,
+.line,
+.badges,
+.orderButtons,
+.valueActions,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filters,
+.line,
+.badges {
+  flex-wrap: wrap;
+}
+
+.filters {
+  gap: var(--space-3);
+}
+
+.filters > :global(.sf-seg) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.search {
+  width: min(var(--size-keypad), 100%);
+}
+
+.hint,
+.count {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.count {
+  margin-inline-start: auto;
+}
+
+.loading,
+.empty {
+  background: var(--bg-content);
+  border-radius: var(--radius-md);
+}
+
+.loading {
+  padding: var(--space-5);
+  border: var(--size-border) solid var(--border);
+}
+
+.empty {
+  border: var(--size-border) dashed var(--border-strong);
+}
+
+.name {
+  text-align: start;
+  font: var(--type-body-strong);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.inactive .name,
+.valueRow[data-inactive='true'] input {
+  color: var(--text-secondary);
+}
+
+.name:hover {
+  color: var(--accent-text);
+}
+
+.badges,
+.orderButtons {
+  gap: var(--space-1);
+}
+
+.orderButtons [aria-disabled='true'] {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.dialog :global(.sf-modal-lg) {
+  max-width: min(calc(var(--size-card-wide) * 2), 100%);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.values {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  gap: var(--space-3);
+}
+
+.values legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font: var(--type-body-strong);
+}
+
+.valueScroll {
+  --value-name-min: var(--size-product-tile);
+  --value-price-width: var(--size-product-tile);
+  --value-button-width: calc(var(--size-control-lg) * 3);
+  --value-actions-width: calc(
+    var(--value-button-width) + var(--size-control-sm) * 2 + var(--space-3)
+  );
+  display: grid;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-1);
+}
+
+.valueHeader,
+.valueRow {
+  display: grid;
+  grid-template-columns: minmax(var(--value-name-min), 1fr) var(--value-price-width);
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.valueScroll[data-editable='true'] :is(.valueHeader, .valueRow) {
+  grid-template-columns: minmax(var(--value-name-min), 1fr) var(--value-price-width) var(
+      --value-actions-width
+    );
+}
+
+.valueHeader {
+  font: var(--type-label);
+  color: var(--text-secondary);
+}
+
+.valueHeader span {
+  white-space: nowrap;
+}
+
+.valueHeader span:nth-child(n + 2),
+.price {
+  text-align: end;
+}
+
+.valueActions {
+  justify-content: flex-end;
+}
+
+.valueAction {
+  width: var(--value-button-width);
+  flex: none;
+  white-space: nowrap;
+}
+
+.price {
+  appearance: textfield;
+}
+
+.price::-webkit-inner-spin-button,
+.price::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.valueRow[data-inactive='true'] :global(.sf-control) {
+  background: var(--bg-subtle);
+}
+
+.field {
+  min-width: 0;
+}
+
+.rowError {
+  grid-column: 1 / -1;
+  color: var(--danger-text);
+  font: var(--type-caption);
+}
+
+.footer {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.valueRow label,
+.srOnly {
+  position: absolute;
+  width: var(--size-border);
+  height: var(--size-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 34rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

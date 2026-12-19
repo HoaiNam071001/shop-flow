@@ -5,7 +5,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthProvider, type AuthState } from '@/features/auth';
-import { CATEGORIES_PATH } from '@/lib/catalog-api';
+import { CATEGORIES_PATH, MODIFIER_GROUPS_PATH } from '@/lib/catalog-api';
 
 import { App } from './App';
 import { ROUTES } from './routes';
@@ -51,6 +51,9 @@ function stubApi({ branches = [CENTER, DISTRICT], healthy = true }: Api = {}): v
       }
       if (path === '/api/v1/branches') {
         return Promise.resolve(Response.json({ items: branches.map(branch), nextCursor: null }));
+      }
+      if (path === MODIFIER_GROUPS_PATH) {
+        return Promise.resolve(Response.json({ items: [], nextCursor: null }));
       }
       const reply =
         path === CATEGORIES_PATH ? Response.json([]) : new Response(null, { status: 404 });
@@ -200,6 +203,25 @@ describe('admin shell', () => {
     renderApp({ user: reader, route: ROUTES.categories });
     expect(await screen.findByText('Chưa có danh mục.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Thêm danh mục' })).not.toBeInTheDocument();
+  });
+
+  it('opens A14 in the admin frame for a menu reader', async () => {
+    stubApi({ branches: [CENTER] });
+    const reader = userWith({
+      roleKey: 'reader',
+      branchId: null,
+      permissions: [PERMISSIONS.MENU_VIEW],
+    });
+    rememberChoice(CENTER.id, 'admin', reader);
+    renderApp({ user: reader, route: ROUTES.modifierGroups });
+
+    expect(await screen.findByRole('heading', { name: 'Nhóm tùy chọn và topping' })).toBeVisible();
+    expect(screen.getByText('Hàng hóa / Nhóm tùy chọn')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Nhóm tùy chọn' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.queryByRole('button', { name: 'Thêm nhóm' })).not.toBeInTheDocument();
   });
 
   it('when the address matches no screen then the 404 page shows', async () => {

@@ -1,5 +1,6 @@
 import { viBranches } from './vi-branches';
 import { viCategories } from './vi-categories';
+import { viModifierGroups } from './vi-modifier-groups';
 import { viProductTypes } from './vi-product-types';
 import { viRoles } from './vi-roles';
 import { viStaff } from './vi-staff';
@@ -8,6 +9,7 @@ import { viStaff } from './vi-staff';
 export const vi = {
   ...viBranches,
   ...viCategories,
+  ...viModifierGroups,
   ...viProductTypes,
   ...viStaff,
   ...viRoles,
@@ -92,16 +94,7 @@ export const vi = {
   'catalog.image': 'Ảnh',
   groups: 'Nhóm tùy chọn',
   modifierGroups: 'Nhóm món thêm',
-  newModifierGroup: 'Tạo nhóm món thêm',
-  newModifier: 'Thêm món',
-  modifierName: 'Tên món thêm',
-  priceDelta: 'Giá cộng thêm (₫)',
-  minSelect: 'Chọn ít nhất',
-  maxSelect: 'Chọn tối đa',
-  modifierLimit: 'Nhóm đã đủ 50 món thêm.',
   modifierHint: 'Chọn theo thứ tự hiển thị, tối đa 20 nhóm.',
-  modifierEmpty: 'Chưa có món thêm.',
-  modifierOrder: 'Thứ tự',
   home: 'Trang chủ',
   products: 'Sản phẩm',
   create: 'Thêm sản phẩm',
@@ -196,7 +189,7 @@ export const vi = {
   'nav.products': 'Sản phẩm',
   'nav.categories': 'Danh mục',
   'nav.optionGroups': 'Nhóm tùy chọn',
-  'nav.modifierGroups': 'Nhóm món thêm',
+  'nav.modifierGroups': 'Nhóm tùy chọn',
   'nav.priceBooks': 'Bảng giá',
   'permission.catalog.manage': 'Quản lý catalog',
   'permission.table.view': 'Xem sơ đồ bàn',

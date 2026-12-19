@@ -66,6 +66,19 @@ describe('screen table', () => {
     ]);
   });
 
+  it('opens the A14 modifier screen to menu.view and keeps the variant route separate', () => {
+    expect(findAdminScreen(ROUTES.modifierGroups)?.screen).toMatchObject({
+      id: 'A14-modifiers',
+      page: 'modifierGroups',
+      permission: PERMISSIONS.MENU_VIEW,
+    });
+    expect(findAdminScreen(ROUTES.optionGroups)?.screen).toMatchObject({
+      id: 'A14-options',
+      page: 'catalog',
+      permission: PERMISSIONS.CATALOG_MANAGE,
+    });
+  });
+
   it('when a route is an edit form under a list then it belongs to the list screen', () => {
     expect(findAdminScreen(ROUTES.create)?.screen.href).toBe(ROUTES.products);
     expect(findAdminScreen(ROUTES.categories)?.screen.href).toBe(ROUTES.categories);

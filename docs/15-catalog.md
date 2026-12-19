@@ -73,7 +73,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 
 ## 5. Nhóm món thêm
 
-- Trên web, mở **Nhóm món thêm** để tạo nhóm, đặt số lượng chọn tối thiểu và tối đa, thêm món và sửa giá cộng thêm (số nguyên không âm, đơn vị đồng). Mỗi nhóm có tối đa 50 món, kể cả món đã tắt. Tắt món thay vì xóa.
+- Trên web, màn **Nhóm tùy chọn và topping** (`#/modifier-groups`, mock A14) cho tạo nhóm, chọn một hay nhiều, bắt buộc hay không, ngừng dùng nhóm, và quản lý món thêm của nhóm trong một hộp thoại. Màn lưu nhiều bước (nhóm rồi từng món); lỗi giữa chừng thì đánh dấu dòng lỗi và "Thử lại" chỉ gửi phần chưa lưu. Mock còn khóa nhóm, giá âm, chọn sẵn, xóa nhóm, số sản phẩm dùng nhưng backend chưa hỗ trợ nên chưa có. Cũng có thể mở **Nhóm món thêm** để tạo nhóm, đặt số lượng chọn tối thiểu và tối đa, thêm món và sửa giá cộng thêm (số nguyên không âm, đơn vị đồng). Mỗi nhóm có tối đa 50 món, kể cả món đã tắt. Tắt món thay vì xóa.
 - Đọc bằng `GET /catalog/modifier-groups?cursor&limit` với quyền `menu.view`. Quyền `catalog.manage` cho phép tạo nhóm bằng `POST /catalog/modifier-groups`, sửa nhóm bằng `PATCH /:id`, thêm món bằng `POST /:id/modifiers` và sửa món bằng `PATCH /:id/modifiers/:modifierId` trên cùng đường dẫn gốc.
 - Trong trang sửa sản phẩm, chọn tối đa 20 nhóm theo thứ tự hiển thị rồi lưu. `PUT /catalog/products/:id/modifier-groups` cần `catalog.manage` và thay toàn bộ liên kết bằng `modifierGroupIds`. Mảng rỗng gỡ mọi liên kết.
 - `validateModifierSelection` nhận các nhóm đã gắn với sản phẩm. Nhóm tắt không bắt buộc chọn. Hàm từ chối món lạ, ngoài nhóm, đã tắt, thuộc nhóm tắt hoặc được chọn lặp, đồng thời kiểm tra giới hạn của từng nhóm đang bật.

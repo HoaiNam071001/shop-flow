@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
-import { ModifierGroupsPage } from './ModifierGroupsPage';
 import { OptionGroupsPage } from './OptionGroupsPage';
 import { PriceBooksPage } from './PriceBooksPage';
 import { ProductEditPage } from './ProductEditPage';
@@ -12,7 +11,7 @@ import { ProductListPage } from './ProductListPage';
 import styles from './catalog.module.css';
 import type { Access } from './data';
 
-const MANAGE_ROUTES = [ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks];
+const MANAGE_ROUTES = [ROUTES.optionGroups, ROUTES.priceBooks];
 
 /**
  * Catalog screens inside the admin shell. The app's access check (app/screens.ts) decides who
@@ -28,8 +27,6 @@ export function Catalog({ route, ...access }: Access & { route: string }): React
 
 function content(route: string, access: Access): ReactNode {
   switch (route) {
-    case ROUTES.modifierGroups:
-      return <ModifierGroupsPage {...access} />;
     case ROUTES.optionGroups:
       return <OptionGroupsPage {...access} />;
     case ROUTES.priceBooks:

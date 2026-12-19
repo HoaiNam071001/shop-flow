@@ -13,6 +13,8 @@ import { ROUTES } from './routes';
 export type AdminScreen = {
   id: string;
   label: MessageKey;
+  title?: MessageKey;
+  crumbGroup?: MessageKey;
   icon: IconProps['name'];
   href: string;
   permission: PermissionKey;
@@ -22,7 +24,8 @@ export type AdminScreen = {
   page: AdminPage;
 };
 
-export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes' | 'categories';
+export type AdminPage =
+  'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes' | 'categories' | 'modifierGroups';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -66,10 +69,12 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
       {
         id: 'A14-modifiers',
         label: 'nav.modifierGroups',
+        title: 'modifierGroups.title',
+        crumbGroup: 'modifierGroups.catalog',
         icon: 'tag',
         href: ROUTES.modifierGroups,
-        permission: PERMISSIONS.CATALOG_MANAGE,
-        page: 'catalog',
+        permission: PERMISSIONS.MENU_VIEW,
+        page: 'modifierGroups',
       },
       {
         id: 'A15',

@@ -6,6 +6,7 @@ import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
 import { CategoriesScreen } from '@/features/categories';
 import { HealthBadge } from '@/features/health';
+import { ModifierGroupsScreen } from '@/features/modifier-groups';
 import { ProductTypesScreen } from '@/features/product-types';
 import { RolesScreen } from '@/features/roles';
 import { StaffScreen } from '@/features/staff';
@@ -47,8 +48,11 @@ function shellFor(props: AdminFrameProps): Frame {
     <AdminShell
       nav={{ sections, current: found.screen.id, posHref: canSell ? ROUTES.pos : undefined }}
       page={{
-        title: t(found.screen.label),
-        crumb: tf('shell.crumb', { group: t(found.group.title), screen: t(found.screen.label) }),
+        title: t(found.screen.title ?? found.screen.label),
+        crumb: tf('shell.crumb', {
+          group: t(found.screen.crumbGroup ?? found.group.title),
+          screen: t(found.screen.label),
+        }),
       }}
       branch={{ list: props.branches, current: branchId, onChange: props.onBranchChange }}
       user={{
@@ -71,6 +75,7 @@ function shellFor(props: AdminFrameProps): Frame {
 export function AdminFrame(props: AdminFrameProps): ReactNode {
   const { route, user, token, permissions, found } = props;
   const frame = shellFor(props);
+  const access = { token, userId: user.id, manage: permissions.has(PERMISSIONS.CATALOG_MANAGE) };
   const page = found.screen.page;
   switch (page) {
     case 'branches':
@@ -89,25 +94,13 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
     case 'productTypes':
       return <ProductTypesScreen token={token} userId={user.id} frame={frame} />;
     case 'categories':
-      return (
-        <CategoriesScreen
-          token={token}
-          userId={user.id}
-          manage={permissions.has(PERMISSIONS.CATALOG_MANAGE)}
-          frame={frame}
-        />
-      );
+      return <CategoriesScreen {...access} frame={frame} />;
+    case 'modifierGroups':
+      return <ModifierGroupsScreen {...access} frame={frame} />;
     case 'catalog':
       return frame(
         null,
-        <Catalog
-          key={route}
-          route={route}
-          token={token}
-          userId={user.id}
-          branchIds={grantedBranchIds(user)}
-          manage={permissions.has(PERMISSIONS.CATALOG_MANAGE)}
-        />,
+        <Catalog key={route} route={route} {...access} branchIds={grantedBranchIds(user)} />,
       );
     default: {
       const unknown: never = page;
