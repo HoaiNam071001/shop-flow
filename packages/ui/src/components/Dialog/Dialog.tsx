@@ -19,6 +19,8 @@ export type DialogProps = {
   description?: string;
   footer?: ReactNode;
   children?: ReactNode;
+  /** `lg`: a wide form such as a detail editor. */
+  size?: 'md' | 'lg';
 };
 
 /** Moves focus into the dialog when it opens and back to the trigger when it closes. */
@@ -71,6 +73,13 @@ function handleKey(onClose: () => void, event: KeyboardEvent<HTMLDivElement>): v
   }
 }
 
+function modalClass({ sheet, size }: { sheet?: boolean; size?: 'md' | 'lg' }): string {
+  if (sheet) {
+    return 'sf-sheet';
+  }
+  return size === 'lg' ? 'sf-modal sf-modal-lg' : 'sf-modal';
+}
+
 export function Dialog(props: DialogProps & { sheet?: boolean }): ReactNode {
   const { open, onClose, footer, children } = props;
   const titleId = useId();
@@ -94,7 +103,7 @@ export function Dialog(props: DialogProps & { sheet?: boolean }): ReactNode {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={props.sheet ? 'sf-sheet' : 'sf-modal'}
+        className={modalClass(props)}
         onKeyDown={(event) => {
           handleKey(onClose, event);
         }}

@@ -11,6 +11,10 @@ export const AUDIT_ACTIONS = {
   ORDER_TRANSFERRED: 'order.transfer',
   ORDER_MERGED: 'order.merge',
   ORDER_SPLIT: 'order.split',
+  BRANCH_CREATED: 'branch.create',
+  BRANCH_UPDATED: 'branch.update',
+  BRANCH_DEACTIVATED: 'branch.deactivate',
+  BRANCH_ACTIVATED: 'branch.activate',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

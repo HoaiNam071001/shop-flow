@@ -20,6 +20,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
 }
+.sf-modal-lg {
+  max-width: var(--size-card-wide);
+}
 .sf-modal-head {
   display: flex;
   align-items: flex-start;

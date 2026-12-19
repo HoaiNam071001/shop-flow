@@ -62,20 +62,25 @@ model Organization {
 }
 
 model Branch {
-  posTables        PosTable[]
-  orders           Order[]
-  orderSequences   OrderSequence[]
+  posTables         PosTable[]
+  orders            Order[]
+  orderSequences    OrderSequence[]
   /// Whether prices (base and price books) already contain VAT. Snapshot on every order.
-  pricesIncludeTax Boolean         @default(true) @map("prices_include_tax")
-  priceBooks       PriceBook[]
-  id               String          @id @default(uuid(7)) @db.Uuid
-  organizationId   String          @map("organization_id") @db.Uuid
-  code             String
-  name             String
-  timezone         String          @default("Asia/Ho_Chi_Minh")
-  isActive         Boolean         @default(true) @map("is_active")
-  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  pricesIncludeTax  Boolean         @default(true) @map("prices_include_tax")
+  priceBooks        PriceBook[]
+  id                String          @id @default(uuid(7)) @db.Uuid
+  organizationId    String          @map("organization_id") @db.Uuid
+  code              String
+  name              String
+  timezone          String          @default("Asia/Ho_Chi_Minh")
+  address           String?         @db.VarChar(200)
+  /// `HH:MM`: orders before this local time count toward the previous business day.
+  businessDayCutoff String          @default("04:00") @map("business_day_cutoff") @db.VarChar(5)
+  /// Seven days, Monday first: `{ opens, closes }` or null for a closed day. Null until set.
+  openingHours      Json?           @map("opening_hours")
+  isActive          Boolean         @default(true) @map("is_active")
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   userRoles    UserRole[]

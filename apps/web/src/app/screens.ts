@@ -18,7 +18,11 @@ export type AdminScreen = {
   permission: PermissionKey;
   /** Extra routes that belong to this screen (for example the edit form of a list). */
   prefix?: string;
+  /** Which feature draws the screen. */
+  page: AdminPage;
 };
+
+export type AdminPage = 'catalog' | 'branches';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -32,6 +36,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: 'box',
         href: ROUTES.products,
         permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'catalog',
         prefix: `${ROUTES.products}/`,
       },
       {
@@ -40,6 +45,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: 'layers',
         href: ROUTES.categories,
         permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'catalog',
       },
       {
         id: 'A14-options',
@@ -47,6 +53,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: 'sliders',
         href: ROUTES.optionGroups,
         permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'catalog',
       },
       {
         id: 'A14-modifiers',
@@ -54,6 +61,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: 'tag',
         href: ROUTES.modifierGroups,
         permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'catalog',
       },
       {
         id: 'A15',
@@ -61,6 +69,20 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: 'price',
         href: ROUTES.priceBooks,
         permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'catalog',
+      },
+    ],
+  },
+  {
+    title: 'nav.settings',
+    screens: [
+      {
+        id: 'A50',
+        label: 'nav.branches',
+        icon: 'store',
+        href: ROUTES.branches,
+        permission: PERMISSIONS.BRANCH_MANAGE,
+        page: 'branches',
       },
     ],
   },
@@ -70,6 +92,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
 export const PERMISSION_LABELS: Partial<Record<PermissionKey, MessageKey>> = {
   [PERMISSIONS.CATALOG_MANAGE]: 'permission.catalog.manage',
   [PERMISSIONS.TABLE_VIEW]: 'permission.table.view',
+  [PERMISSIONS.BRANCH_MANAGE]: 'permission.branch.manage',
 };
 
 /** Admin groups with only the screens these permissions open. Empty groups are dropped. */

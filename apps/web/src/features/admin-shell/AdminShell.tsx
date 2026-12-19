@@ -19,12 +19,14 @@ export type AdminShellProps = {
   tools?: ReactNode;
   /** Connection state shown at the start of the status bar. */
   connection?: ReactNode;
+  /** Page actions at the end of the toolbar, such as "Thêm chi nhánh". */
+  actions?: ReactNode;
   children: ReactNode;
 };
 
 /** The admin frame from the a00 mock: chrome, section sidebar, page toolbar and status bar. */
 export function AdminShell(props: AdminShellProps): ReactNode {
-  const { nav, page, branch, user, tools, connection, children } = props;
+  const { nav, page, branch, user, tools, connection, actions, children } = props;
   const [rail, setRail] = useState(false);
   const current = branch.list.find((item) => item.id === branch.current);
   return (
@@ -51,7 +53,7 @@ export function AdminShell(props: AdminShellProps): ReactNode {
         />
       </div>
       <main className={styles.main}>
-        <Toolbar leading={<PageTitle {...page} />} />
+        <Toolbar leading={<PageTitle {...page} />} trailing={actions} />
         <div className={styles.content}>{children}</div>
       </main>
       <footer className={styles.status}>

@@ -1,4 +1,4 @@
-import type { AuthUser } from '@shopflow/contracts';
+import type { AuthUser, PermissionKey } from '@shopflow/contracts';
 
 /**
  * Permission keys the user holds in one branch: organization-wide grants plus that branch's
@@ -18,4 +18,14 @@ export function permissionsIn(
 /** Branch ids named by the user's grants. Organization-wide grants name none. */
 export function grantedBranchIds(user: Pick<AuthUser, 'grants'>): string[] {
   return [...new Set(user.grants.flatMap((grant) => (grant.branchId ? [grant.branchId] : [])))];
+}
+
+/** Whether a grant without a branch (the whole organization) holds the permission. */
+export function holdsOrganizationWide(
+  user: Pick<AuthUser, 'grants'>,
+  permission: PermissionKey,
+): boolean {
+  return user.grants.some(
+    (grant) => grant.branchId === null && grant.permissions.includes(permission),
+  );
 }

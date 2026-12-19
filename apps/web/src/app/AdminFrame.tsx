@@ -2,11 +2,12 @@ import { PERMISSIONS, type AuthUser, type Branch } from '@shopflow/contracts';
 import { type ReactNode } from 'react';
 
 import { AdminShell } from '@/features/admin-shell';
+import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
 import { ThemeToggle } from '@/features/theme';
 import { t, tf } from '@/i18n';
-import { grantedBranchIds } from '@/lib/access';
+import { grantedBranchIds, holdsOrganizationWide } from '@/lib/access';
 
 import { ROUTES } from './routes';
 import { adminGroupsFor, type AdminGroup, type AdminScreen, spacesFor } from './screens';
@@ -23,9 +24,11 @@ type AdminFrameProps = {
   onSignOut: () => void;
 };
 
-/** An admin screen inside the a00 shell, with the navigation this user may see. */
-export function AdminFrame(props: AdminFrameProps): ReactNode {
-  const { route, user, token, branchId, permissions, found } = props;
+type Frame = (actions: ReactNode, content: ReactNode) => ReactNode;
+
+/** The a00 shell with the navigation this user may see, around one page. */
+function shellFor(props: AdminFrameProps): Frame {
+  const { user, branchId, permissions, found } = props;
   const sections = adminGroupsFor(permissions).map((group) => ({
     title: t(group.title),
     items: group.screens.map((screen) => ({
@@ -36,7 +39,7 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
     })),
   }));
   const canSell = spacesFor(permissions).some((space) => space.id === 'pos');
-  return (
+  return (actions, content) => (
     <AdminShell
       nav={{ sections, current: found.screen.id, posHref: canSell ? ROUTES.pos : undefined }}
       page={{
@@ -53,15 +56,43 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       }}
       tools={<ThemeToggle />}
       connection={<HealthBadge />}
+      actions={actions}
     >
-      <Catalog
-        key={route}
-        route={route}
-        token={token}
-        userId={user.id}
-        branchIds={grantedBranchIds(user)}
-        manage={permissions.has(PERMISSIONS.CATALOG_MANAGE)}
-      />
+      {content}
     </AdminShell>
   );
+}
+
+/** An admin screen inside the shell; `screen.page` in app/screens.ts says which feature draws it. */
+export function AdminFrame(props: AdminFrameProps): ReactNode {
+  const { route, user, token, permissions, found } = props;
+  const frame = shellFor(props);
+  const page = found.screen.page;
+  switch (page) {
+    case 'branches':
+      return (
+        <BranchesScreen
+          token={token}
+          userId={user.id}
+          canLifecycle={holdsOrganizationWide(user, PERMISSIONS.BRANCH_MANAGE)}
+          frame={frame}
+        />
+      );
+    case 'catalog':
+      return frame(
+        null,
+        <Catalog
+          key={route}
+          route={route}
+          token={token}
+          userId={user.id}
+          branchIds={grantedBranchIds(user)}
+          manage={permissions.has(PERMISSIONS.CATALOG_MANAGE)}
+        />,
+      );
+    default: {
+      const unknown: never = page;
+      return unknown;
+    }
+  }
 }

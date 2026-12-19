@@ -8,6 +8,8 @@ export class ApiRequestError extends Error {
     readonly status: number,
     /** Stable code from the API error envelope, when the response had one. */
     readonly code?: ErrorCode,
+    /** `details` of the API error envelope, for errors that say what to fix. */
+    readonly details?: unknown,
   ) {
     super(`API request failed with status ${String(status)}`);
     this.name = 'ApiRequestError';
@@ -25,7 +27,9 @@ type RequestOptions = {
 async function toRequestError(response: Response): Promise<ApiRequestError> {
   // A body that is not our error envelope (proxy page, empty body) still yields a typed error.
   const parsed = errorResponseSchema.safeParse(await response.json().catch(() => undefined));
-  return new ApiRequestError(response.status, parsed.success ? parsed.data.error.code : undefined);
+  return parsed.success
+    ? new ApiRequestError(response.status, parsed.data.error.code, parsed.data.error.details)
+    : new ApiRequestError(response.status);
 }
 
 async function send(path: string, options: RequestOptions): Promise<Response> {

@@ -1,5 +1,8 @@
+import { viBranches } from './vi-branches';
+
 /** Vietnamese UI strings. Every user-visible text goes through `t()`. */
 export const vi = {
+  ...viBranches,
   pos: 'Bán hàng',
   tables: 'Sơ đồ bàn',
   serve: 'Chờ bưng',

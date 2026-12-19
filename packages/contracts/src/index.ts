@@ -36,6 +36,7 @@ export * from './catalog-products';
 export * from './catalog-prices';
 export * from './catalog-modifiers';
 export * from './branches';
+export * from './branch-admin';
 export * from './pos-tables';
 export * from './pos-orders';
 export * from './pos-bills';
