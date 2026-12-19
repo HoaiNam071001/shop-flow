@@ -35,13 +35,14 @@
       .badge.off { background: var(--bg-subtle); color: var(--text-secondary); }
       .skel { height: 14px; border-radius: var(--radius-xs); background: var(--bg-subtle); }
       .empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); background: var(--bg-content); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
-      /* Sheet: create / edit form */
+      /* Detail modal: create / edit form, centered. The review bar steps aside while it is open. */
+      .modal-open .review { display: none; }
       .scrim { position: fixed; inset: 0; z-index: var(--layer-modal); background: color-mix(in srgb, var(--bg-inverse) 30%, transparent); }
-      .sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--layer-modal); width: min(520px, 100%); display: grid; grid-template-rows: auto 1fr auto; background: var(--bg-content); box-shadow: var(--shadow-popover); }
-      .sheet header, .sheet footer { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); }
-      .sheet footer { border-top: 1px solid var(--border); border-bottom: 0; }
-      .sheet h2 { margin: 0; font: var(--type-headline); }
-      .sheet .body { overflow-y: auto; padding: var(--space-5); display: grid; gap: var(--space-5); align-content: start; }
+      .detail { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: var(--layer-modal); width: min(var(--size-card-wide), calc(100vw - var(--space-8))); max-height: calc(100vh - var(--space-12)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg-content); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover); overflow: hidden; }
+      .detail header, .detail footer { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border); }
+      .detail footer { border-top: 1px solid var(--border); border-bottom: 0; }
+      .detail h2 { margin: 0; font: var(--type-headline); }
+      .detail .body { overflow-y: auto; padding: var(--space-5); display: grid; gap: var(--space-5); align-content: start; }
       fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); min-width: 0; }
       legend { padding: 0; margin-bottom: var(--space-2); font: var(--type-label); text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); }
       .row2 { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3); }
@@ -142,9 +143,9 @@
     </div>
 
     <div class="scrim" id="scrim" hidden></div>
-    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <section class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
       <header>
-        <h2 id="sheet-title">Thêm chi nhánh</h2>
+        <h2 id="detail-title">Thêm chi nhánh</h2>
         <span class="spacer"></span>
         <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
       </header>
@@ -313,7 +314,7 @@
       function open(branch) {
         editing = branch;
         const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('07:00', '22:00'), active: true, hasOrders: false };
-        $('sheet-title').textContent = branch ? `Sửa ${branch.name}` : 'Thêm chi nhánh';
+        $('detail-title').textContent = branch ? `Sửa ${branch.name}` : 'Thêm chi nhánh';
         $('code').value = state === 'duplicate' && !branch ? 'Q7' : b.code;
         $('code').readOnly = b.hasOrders;
         $('code-hint').hidden = false;
@@ -329,12 +330,14 @@
         $('code-err').hidden = true;
         $('code-box').classList.remove('bad');
         renderHours(b.hours.map((s) => (s ? [...s] : null)));
-        $('sheet').hidden = false;
+        $('detail').hidden = false;
+        document.body.classList.add('modal-open');
         $('scrim').hidden = false;
         (branch ? $('name') : $('code')).focus();
       }
       function close() {
-        $('sheet').hidden = true;
+        $('detail').hidden = true;
+        document.body.classList.remove('modal-open');
         $('scrim').hidden = true;
       }
       function save() {
@@ -434,7 +437,7 @@
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (!$('dialog').hidden) closeDialog();
-        else if (!$('sheet').hidden) close();
+        else if (!$('detail').hidden) close();
       });
       const review = document.querySelector('.review');
       function press(s) {
@@ -456,7 +459,7 @@
         r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
       };
       render();
-      // Open the edit sheet straight away with #edit (for screenshots and links in review).
+      // Open the edit modal straight away with #edit (for screenshots and links in review).
       if (location.hash === '#edit') open(BRANCHES[1]);
     </script>
   </body>
