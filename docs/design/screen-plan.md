@@ -14,7 +14,7 @@ Cập nhật: 2026-12-19. Bản xem dạng cây có mock và màn thật: [plan/
 
 ## Tóm tắt
 
-- Mock đã duyệt: P02, P02b, P03, P04, P05, P06, P07, P16, A13 (phần tùy chọn). Tất cả các màn khác **chưa có mock**.
+- Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A50, P02, P02b, P03, P04, P05, P06, P07, P16, A13 (phần tùy chọn). Tất cả các màn khác **chưa có mock**.
 - Những màn đã có code nhưng chưa có mock (A11, A12, A13 phần còn lại, A14, A15): **không sửa giao diện** cho tới khi mock được duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 chờ mock ở bước 7.
 
 ## Lộ trình theo thứ tự vận hành
@@ -27,7 +27,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | ---- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | 1    | C01 Đăng nhập · C02 Chọn chi nhánh · C05 Trang lỗi · **khung quản trị** (sidebar, toolbar) | Cửa vào của mọi người dùng; mọi màn quản trị nằm trong khung                      | Đã duyệt (`c01-login.html`, `c02-workspace.html`, `c05-errors.html`, `a00-admin-shell.html`) | Đã code (trừ đăng nhập SĐT và PIN nhanh, xem bước 1b) |
 | 1b   | C01 đăng nhập bằng SĐT · PIN nhanh trên thiết bị đã đăng ký                                | Mock C01 có hai cách này; cần cột SĐT, PIN, bảng thiết bị và màn đăng ký thiết bị | Đã duyệt (`c01-login.html`); màn đăng ký thiết bị chưa có                                    | Làm mock đăng ký thiết bị → API → code                |
-| 2    | A50 Chi nhánh                                                                              | Mọi dữ liệu nghiệp vụ gắn `branch_id`                                             | Chờ duyệt (`a50-branches.html`)                                                              | Duyệt mock → code                                     |
+| 2    | A50 Chi nhánh                                                                              | Mọi dữ liệu nghiệp vụ gắn `branch_id`                                             | Đã duyệt (`a50-branches.html`)                                                               | Code                                                  |
 | 3    | A41 Role và permission · A40 Nhân viên                                                     | Cần có người và quyền trước khi giao việc                                         | Chưa có                                                                                      | Làm mock → code                                       |
 | 4    | A10 Loại mặt hàng và thuộc tính                                                            | Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm                 | Chưa có                                                                                      | Làm mock → code màn web (API đã có)                   |
 | 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                                  | Chưa có                                                                                      | Làm mock → dựng lại                                   |
@@ -210,7 +210,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 | Mã  | Màn                                      | Đợt | Mock                                                               | Code                                           | Bước                               |
 | --- | ---------------------------------------- | --- | ------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------- |
-| A50 | Chi nhánh                                | MVP | Chờ duyệt (`a50-branches.html`)                                    | Chưa                                           | Duyệt mock                         |
+| A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                                     | Chưa                                           | Code                               |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Một phần: thiết kế sơ đồ (`p02b-floor-editor.html`), chưa có in QR | Một phần (có API tạo/sửa bàn, chưa có màn web) | Code phần thiết kế; làm mock in QR |
 | A52 | Trạm chế biến và máy in                  | MVP | Chưa có                                                            | Chưa                                           | Làm mock                           |
 | A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Chưa có                                                            | Chưa                                           | Làm mock                           |

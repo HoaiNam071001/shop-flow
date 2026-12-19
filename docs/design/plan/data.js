@@ -322,7 +322,7 @@ window.PLAN = (() => {
     ['A40', 'Nhân viên', 'MVP', 'none', 'no', 'Làm mock', { docs: ['roles'] }],
     ['A41', 'Role và permission', 'MVP', 'none', 'no', 'Làm mock', { docs: ['roles', 'auth'] }],
     ['A42', 'Xếp ca, chấm công', 'V2', 'none', 'no', 'Chờ'],
-    ['A50', 'Chi nhánh', 'MVP', 'pending', 'no', 'Duyệt mock', { mocks: ['a50-branches.html'] }],
+    ['A50', 'Chi nhánh', 'MVP', 'approved', 'no', 'Code', { mocks: ['a50-branches.html'] }],
     [
       'A51',
       'Thiết kế sơ đồ bàn và in QR',
@@ -410,7 +410,7 @@ window.PLAN = (() => {
           '2',
           'Chi nhánh',
           'Mọi dữ liệu nghiệp vụ gắn branch_id.',
-          'Mock đang chờ bạn duyệt → code.',
+          'Mock đã duyệt (2026-12-19) → code API và màn web.',
           'doing',
           ['A50'],
         ),
