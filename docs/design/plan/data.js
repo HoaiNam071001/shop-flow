@@ -259,13 +259,14 @@ window.PLAN = (() => {
       'A11',
       'Danh mục',
       'MVP',
-      'none',
+      'approved',
       'old',
-      'Làm mock',
+      'Dựng lại theo mock (Codex đang làm)',
       {
+        mocks: ['a11-categories.html'],
         routes: ['#/categories'],
         docs: ['catalog'],
-        note: 'Có màn nhưng chưa có mock: không sửa giao diện cho tới khi mock được duyệt.',
+        note: 'Mock đã duyệt. Màn code hiện tại là giao diện cũ, chưa theo mock.',
       },
     ],
     [
