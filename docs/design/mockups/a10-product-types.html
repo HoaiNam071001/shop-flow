@@ -60,7 +60,8 @@
       .actions, .pagination { justify-content: flex-end; }
       .pagination { display: flex; }
       .field, .input, .body > *, .pair > *, .filters > * { min-width: 0; }
-      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+      .field { align-content: start; }
       fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); min-width: 0; }
       legend { margin-bottom: var(--space-2); padding: 0; font: var(--type-body-strong); }
       select, input:not([type=checkbox], [type=search]) { min-width: 0; height: var(--size-control-lg); padding: 0 var(--space-2); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); font: inherit; color: inherit; }
@@ -375,7 +376,12 @@
         }
         loadPage();
       }
-      const DATA_TYPES = { string: 'Văn bản', number: 'Số', boolean: 'Có hoặc không', enum: 'Danh sách chọn', date: 'Ngày' };
+      const DATA_TYPES = {
+        string: 'Văn bản ngắn', text: 'Văn bản dài', number: 'Số', money: 'Tiền (VND)', boolean: 'Có hoặc không',
+        enum: 'Chọn một', multiselect: 'Chọn nhiều', date: 'Ngày', url: 'Đường dẫn', image: 'Ảnh',
+      };
+      const OPTION_TYPES = ['enum', 'multiselect'];
+      const UNFILTERABLE_TYPES = ['text', 'image'];
       const behaviors = [
         { key: 'has_recipe', label: 'Công thức', description: 'Dùng công thức để theo dõi nguyên liệu tiêu hao.' },
         { key: 'track_lot', label: 'Theo lô', description: 'Theo dõi tồn kho và hạn dùng theo từng lô.' },
@@ -566,12 +572,12 @@
         select.value = attr?.dataType ?? 'string';
         select.disabled = Boolean(attr);
         enhanceSelect(select);
-        options.hidden = select.value !== 'enum';
+        options.hidden = !OPTION_TYPES.includes(select.value);
         for (const option of attr?.options ?? []) { addOption(card, option); }
         add.hidden = Boolean(attr);
         add.onclick = () => addOption(card).focus();
         select.onchange = () => {
-          options.hidden = select.value !== 'enum';
+          options.hidden = !OPTION_TYPES.includes(select.value);
           if (!options.hidden && !card.querySelector('.option')) { addOption(card); }
           refresh();
         };
@@ -653,7 +659,7 @@
           filterable: card.querySelector('.filterable').checked,
           deprecated: card.classList.contains('retired'),
         };
-        if (dataType === 'enum') {
+        if (OPTION_TYPES.includes(dataType)) {
           attr.options = Array.from(card.querySelectorAll('.option'), (row) => ({
             value: row.querySelector('.value').value.trim(),
             label: row.querySelector('.option-label').value.trim(),
@@ -662,6 +668,48 @@
         return attr;
       }
 
+      function previewControl(id, attr, label) {
+        const { dataType } = attr;
+        if (dataType === 'multiselect') {
+          const group = document.createElement('div');
+          label.removeAttribute('for');
+          label.id = `${id}-label`;
+          group.id = id;
+          group.className = 'choices-preview';
+          group.setAttribute('role', 'group');
+          group.setAttribute('aria-labelledby', label.id);
+          for (const option of attr.options ?? []) {
+            const row = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.value = option.value;
+            row.className = 'check';
+            row.append(box, ` ${option.label}`);
+            group.append(row);
+          }
+          return group;
+        }
+        const choices = dataType === 'boolean' ? [{ label: 'Có', value: 'true' }, { label: 'Không', value: 'false' }] : attr.options;
+        const input = document.createElement(dataType === 'text' ? 'textarea' : dataType === 'enum' || dataType === 'boolean' ? 'select' : 'input');
+        if (input.localName === 'select') {
+          input.add(new Option('Chọn giá trị', ''));
+          for (const option of choices ?? []) { input.add(new Option(option.label, option.value)); }
+        } else if (input.localName === 'textarea') {
+          input.rows = 3;
+          input.maxLength = 2000;
+        } else {
+          const inputTypes = { string: 'text', number: 'number', money: 'number', date: 'date', url: 'url', image: 'file' };
+          input.type = inputTypes[dataType] ?? 'text';
+          if (dataType === 'string') { input.maxLength = 500; }
+          if (dataType === 'number') { input.step = 'any'; }
+          if (dataType === 'money') { input.step = 1; input.min = 0; input.placeholder = '₫'; input.inputMode = 'numeric'; }
+          if (dataType === 'url') { input.placeholder = 'https://'; }
+          if (dataType === 'image') { input.accept = 'image/*'; }
+        }
+        input.required = attr.required;
+        input.id = id;
+        return input;
+      }
       function previewField(id, attr) {
         const old = $(id);
         const field = document.createElement('div');
@@ -670,20 +718,9 @@
         label.htmlFor = id;
         label.textContent = attr.label || 'Thuộc tính mới';
         if (attr.required) { label.insertAdjacentHTML('beforeend', ' <span class="required">*</span>'); }
-        const choices = attr.dataType === 'boolean' ? [{ label: 'Có', value: 'true' }, { label: 'Không', value: 'false' }] : attr.options;
-        const input = document.createElement(choices ? 'select' : 'input');
-        if (choices) {
-          input.add(new Option('Chọn giá trị', ''));
-          for (const option of choices) { input.add(new Option(option.label, option.value)); }
-        } else {
-          input.type = attr.dataType === 'string' ? 'text' : attr.dataType;
-          if (attr.dataType === 'string') { input.maxLength = 500; }
-          if (attr.dataType === 'number') { input.step = 'any'; }
-        }
-        input.required = attr.required;
-        input.id = id;
+        const input = previewControl(id, attr, label);
         input.dataset.kind = attr.dataType;
-        if (old?.dataset.kind === attr.dataType) { input.value = old.value; }
+        if (old?.dataset.kind === attr.dataType && 'value' in input && input.type !== 'file') { input.value = old.value; }
         field.append(label, input);
         return field;
       }
@@ -693,6 +730,11 @@
         for (const card of cards) {
           card.querySelector('.move-up').disabled = card === cards[0];
           card.querySelector('.move-down').disabled = card === cards.at(-1);
+          const filterable = card.querySelector('.filterable');
+          const blocked = UNFILTERABLE_TYPES.includes(card.querySelector('select').value);
+          if (blocked) { filterable.checked = false; }
+          filterable.disabled = blocked;
+          filterable.closest('label').title = blocked ? 'Kiểu này không dùng để lọc.' : '';
         }
         $('total').textContent = `Thuộc tính (${cards.length}/${MAX_ATTRIBUTES})`;
         $('add-attribute').disabled = cards.length >= MAX_ATTRIBUTES;
@@ -747,7 +789,7 @@
             return null;
           }
           if (!checkKey(card.querySelector('.attribute-key'), keys)) { return null; }
-          if (attr.dataType === 'enum' && !checkOptions(card)) { return null; }
+          if (OPTION_TYPES.includes(attr.dataType) && !checkOptions(card)) { return null; }
           keys.add(attr.key);
           attributes.push({ ...attr, sort: attributes.length });
         }
