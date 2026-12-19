@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A14 Nhóm tùy chọn và topping · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <style>
+      #theme { position: static; z-index: auto; }
+      .admin { grid-template-rows: var(--size-chrome) minmax(0, 1fr) var(--size-statusbar); }
+      .admin.compact { grid-template-columns: 0 minmax(0, 1fr); }
+      .compact aside, .modal-open .review { display: none; }
+      .admin ~ .review { left: calc(var(--size-sidebar) + var(--space-4)); right: auto; flex-wrap: wrap; margin-right: var(--space-3); }
+      .compact ~ .review { left: var(--space-4); }
+      .toast { bottom: calc(var(--size-rail) + var(--space-8)); z-index: var(--layer-toast); }
+      .content { padding: var(--space-5); padding-bottom: calc(var(--size-rail) + var(--space-5)); display: grid; gap: var(--space-4); min-width: 0; }
+      .filters, .line, .check { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+      .filters .input { width: min(var(--size-keypad), 100%); gap: var(--space-2); }
+      .filters .segmented { flex: none; max-width: 100%; flex-wrap: wrap; }
+      .filters svg, .sub, #count { color: var(--text-secondary); }
+      .sub, #count, .err { font: var(--type-caption); }
+      .sub { display: block; margin-top: var(--space-1); }
+      .panel { border: var(--size-border) solid var(--border); border-radius: var(--radius-md); overflow: auto; background: var(--bg-content); }
+      table { width: 100%; border-collapse: separate; border-spacing: 0; }
+      th, td { text-align: left; padding: var(--space-3) var(--space-4); vertical-align: middle; }
+      th { font: var(--type-label); background: var(--bg-subtle); color: var(--text-secondary); }
+      tbody :is(th, td) { border-top: var(--size-border) solid var(--border); }
+      tbody tr:hover { background: var(--bg-hover); }
+      .row-btn { text-align: left; padding: 0; font: var(--type-body-strong); overflow-wrap: anywhere; }
+      .row-btn:hover, tr:hover .row-btn { color: var(--accent-text); }
+      .badge { display: inline-flex; gap: var(--space-1); align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); font: var(--type-label); background: var(--bg-subtle); color: var(--text-secondary); white-space: nowrap; }
+      .badge.on { background: var(--success-subtle); color: var(--success-text); }
+      .badge.accent { background: var(--accent-subtle); color: var(--accent-subtle-text); }
+      .skel { height: var(--size-icon-sm); margin: var(--space-5); background: var(--bg-subtle); border-radius: var(--radius-xs); }
+      .empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); background: var(--bg-content); border: var(--size-border) dashed var(--border-strong); border-radius: var(--radius-md); }
+      dialog { margin: auto; padding: 0; border: 0; color: var(--text); background: var(--bg-content); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); max-height: calc(100dvh - var(--space-8)); }
+      .select-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .dd { position: relative; }
+      .dd-button { width: 100%; height: var(--size-control-lg); padding: 0 var(--space-2) 0 var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font: inherit; color: var(--text); text-align: start; background: var(--bg-content); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+      .dd-button:focus-visible { border-color: var(--focus); outline: var(--size-border) solid var(--focus); }
+      .dd-button:disabled { opacity: .55; cursor: not-allowed; background: var(--bg-subtle); }
+      .dd-list { position: fixed; z-index: calc(var(--layer-modal) + 1); margin: 0; padding: var(--space-1); list-style: none; max-height: calc(var(--size-menu) * 2); overflow: auto; background: var(--bg-content); border: var(--size-border) solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-popover); }
+      .dd-option { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-control-lg); padding: 0 var(--space-2); border-radius: var(--radius-sm); cursor: pointer; }
+      .dd-option.active { background: var(--bg-hover); }
+      .dd-option[aria-selected=true] { color: var(--accent); font-weight: 600; }
+      dialog::backdrop { background: var(--overlay); }
+      .detail[open] { width: min(calc(var(--size-card-wide) * 1.75), calc(100vw - var(--space-8))); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+      .detail :is(header, footer), .actions, .order { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+      .detail :is(header, footer) { padding: var(--space-4) var(--space-5); }
+      .detail header { border-bottom: var(--size-border) solid var(--border); }
+      .detail footer { border-top: var(--size-border) solid var(--border); }
+      .detail footer .alert { flex: 0 0 100%; align-items: center; flex-wrap: wrap; }
+      h2 { margin: 0; font: var(--type-headline); overflow-wrap: anywhere; }
+      .body, .dialog[open] { display: grid; gap: var(--space-5); padding: var(--space-5); overflow-y: auto; align-content: start; }
+      .dialog[open] { width: min(var(--size-modal), 94vw); overflow-wrap: anywhere; }
+      .actions, .pagination { justify-content: flex-end; }
+      .pagination { display: flex; }
+      .field, .input, .body > *, .pair > *, .filters > * { min-width: 0; }
+      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+      .field { align-content: start; }
+      fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); min-width: 0; }
+      legend { margin-bottom: var(--space-2); padding: 0; font: var(--type-body-strong); }
+      select, input:not([type=checkbox], [type=search]) { min-width: 0; height: var(--size-control-lg); padding: 0 var(--space-2); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); font: inherit; color: inherit; }
+      .field :is(select, input) { width: 100%; }
+      .field :is(input[readonly], select:disabled) { background: var(--bg-subtle); color: var(--text-secondary); opacity: 1; }
+      input[type=checkbox] { width: var(--space-4); height: var(--space-4); accent-color: var(--accent); margin: 0; flex: none; }
+      .check { flex-wrap: nowrap; gap: var(--space-2); cursor: pointer; }
+      .behavior { align-items: flex-start; }
+      .behavior .hint { display: block; }
+      .order .icon-btn:disabled { opacity: 0.5; }
+      .err, .danger-ghost { color: var(--danger-text); }
+      .danger-ghost:hover { background: var(--danger-subtle); }
+      .field [aria-invalid=true] { border-color: var(--danger); }
+      .btn.danger { color: var(--on-accent); background: var(--danger); }
+      @media (max-width: 54rem) {
+        .admin ~ .review { left: var(--space-3); }
+        .admin:not(.compact) aside { position: fixed; inset: var(--size-chrome) auto var(--size-statusbar) 0; width: var(--size-sidebar); z-index: var(--layer-popover); }
+        .admin { grid-template-columns: 0 minmax(0, 1fr); }
+        .me div, .status span:last-child { display: none; }
+        .toolbar { flex-wrap: wrap; height: auto; flex: none; padding: var(--space-3); }
+        .content { padding: var(--space-3); padding-bottom: var(--size-product-tile); }
+      }
+      @media (max-width: 34rem) {
+        .pair { grid-template-columns: 1fr; }
+        .chrome .branch-btn { display: none; }
+        .detail footer { padding: var(--space-3); }
+      }
+      #rows tr { cursor: pointer; }
+      td { overflow-wrap: anywhere; }
+      td:first-child { min-width: var(--size-product-tile); }
+      td .line { gap: var(--space-1); }
+
+      .detail[open] { width: min(var(--size-modal), 94vw); }
+      .body { grid-template-columns: minmax(0, 1fr); }
+      .tree-name { display: flex; align-items: center; gap: var(--space-2); }
+      .tree-name .row-btn { flex: 0 1 auto; }
+      .caret { width: var(--size-control-sm); height: var(--size-control-sm); display: inline-grid; place-items: center; color: var(--text-secondary); border-radius: var(--radius-sm); }
+      .caret:hover { background: var(--bg-hover); }
+      .caret svg { width: var(--size-icon-sm); height: var(--size-icon-sm); transition: transform .12s; }
+      .caret[aria-expanded=true] svg { transform: rotate(90deg); }
+      .caret.leaf { visibility: hidden; }
+      tr.off .row-btn, tr.off td { color: var(--text-secondary); }
+      .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .move { display: inline-flex; gap: var(--space-1); }
+      .field select { height: var(--size-control-lg); width: 100%; padding: 0 var(--space-3); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-content); color: var(--text); font: var(--type-body); }
+      .err { color: var(--danger-text); }
+      .grip { cursor: grab; color: var(--text-secondary); padding: 0 var(--space-1); user-select: none; }
+      tr[draggable=true]:active .grip { cursor: grabbing; }
+      tr.dragging { opacity: .45; }
+      tr.drop-before > td { box-shadow: inset 0 var(--size-border-thick, 2px) 0 var(--accent); }
+      tr.drop-after > td { box-shadow: inset 0 calc(-1 * var(--size-border-thick, 2px)) 0 var(--accent); }
+      tr.drop-into { background: var(--accent-subtle); }
+
+      .detail[open] { width: min(calc(var(--size-card-wide) * 2), 96vw); }
+      .vals { display: grid; gap: var(--space-2); }
+      .val { display: grid; grid-template-columns: var(--space-5) minmax(0, 2fr) minmax(0, 1fr) calc(var(--size-control-lg) * 1.5) calc(var(--size-control-lg) * 7); gap: var(--space-2); align-items: center; }
+      .val.head { font: var(--type-label); color: var(--text-secondary); }
+      .val.head :nth-child(3) { text-align: right; }
+      .val.head :nth-child(4) { text-align: center; }
+      .val .move { justify-content: flex-end; }
+      .val .move .btn { flex: none; width: calc(var(--size-control-lg) * 3); white-space: nowrap; }
+      .val.head :nth-child(5) { text-align: right; padding-inline-end: var(--space-4); }
+      .val input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+      .val input[type=number]::-webkit-inner-spin-button, .val input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+      .val.off input { color: var(--text-secondary); background: var(--bg-subtle); }
+      .val input[type=text], .val input[type=number] { width: 100%; }
+      .val input[type=number] { text-align: right; }
+      .val .keep { display: flex; justify-content: center; }
+      .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+      @media (max-width: 54rem) { .val { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; } .val .grip, .val.head { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <button type="button" class="branch-btn" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm <span aria-hidden="true">▾</span>
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar">L</span><div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div></div>
+      </header>
+
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a00-admin-shell.html">Sản phẩm</a>
+        <a href="a11-categories.html">Danh mục</a>
+        <a href="a14-option-groups.html" aria-current="page">Nhóm tùy chọn</a>
+        <a href="a10-product-types.html">Loại mặt hàng</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn và QR</a>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <div><div class="crumbs">Hàng hóa / Nhóm tùy chọn</div><h1>Nhóm tùy chọn và topping</h1></div>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm nhóm</button>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <label class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" id="q" aria-label="Tìm nhóm tùy chọn" placeholder="Tìm nhóm tùy chọn" />
+            </label>
+            <div class="segmented" id="kind-filter" role="group" aria-label="Loại nhóm">
+              <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+              <button type="button" data-filter="single" aria-pressed="false">Chọn một</button>
+              <button type="button" data-filter="multi" aria-pressed="false">Chọn nhiều (topping)</button>
+            </div>
+            <span class="hint">Dùng chung toàn chuỗi · tối đa 50 giá trị mỗi nhóm</span>
+            <span class="spacer"></span>
+            <span class="count" id="count" role="status"></span>
+          </div>
+          <div class="alert danger" id="load-error" role="alert" hidden>Không tải được danh sách nhóm tùy chọn.<span class="spacer"></span><button class="btn sm secondary" id="reload">Thử lại</button></div>
+          <div class="panel" id="loading" role="status" aria-label="Đang tải" hidden><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="panel" id="panel">
+            <table aria-label="Nhóm tùy chọn">
+              <thead><tr><th>Nhóm</th><th>Cách chọn</th><th>Giá trị</th><th class="num">Sản phẩm dùng</th><th>Thứ tự <span class="hint">(kéo hoặc ↑↓)</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </main>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header>
+        <h2 id="detail-title">Thêm nhóm tùy chọn</h2><span class="spacer"></span>
+        <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="form" novalidate autocomplete="off">
+        <div class="pair">
+          <div class="field"><label for="name">Tên nhóm</label><input id="name" required maxlength="120" placeholder="Ví dụ: Mức đường" /><span class="hint err" id="name-err" role="alert" hidden>Nhập tên nhóm.</span></div>
+          <div class="field"><label for="key">Khóa</label><input id="key" required maxlength="60" placeholder="sugar_level" /><span class="hint" id="key-hint">Chữ thường, số, gạch dưới. Không đổi được sau khi tạo.</span><span class="hint err" id="key-err" role="alert" hidden></span></div>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="mode">Cách chọn</label>
+            <select id="mode"><option value="single">Chọn một (size, đường, đá)</option><option value="multi">Chọn nhiều (topping)</option></select>
+          </div>
+          <div class="field" id="req-wrap">
+            <label for="required">Bắt buộc chọn</label>
+            <select id="required"><option value="1">Có, phải chọn trước khi thêm vào đơn</option><option value="0">Không, khách có thể bỏ qua</option></select>
+          </div>
+        </div>
+        <div class="pair" id="minmax" hidden>
+          <div class="field"><label for="min">Chọn tối thiểu</label><input id="min" type="number" min="0" step="1" value="0" /></div>
+          <div class="field"><label for="max">Chọn tối đa</label><input id="max" type="number" min="1" step="1" value="3" /></div>
+          <span class="hint err" id="mm-err" role="alert" hidden>Tối thiểu không được lớn hơn tối đa, tối đa không quá số giá trị đang dùng.</span>
+        </div>
+        <fieldset>
+          <legend>Giá trị</legend>
+          <div class="vals" id="vals">
+            <div class="val head" aria-hidden="true"><span></span><span>Tên hiển thị</span><span>Giá cộng thêm (đ)</span><span>Chọn sẵn</span><span>Thao tác</span></div>
+          </div>
+          <div class="line"><button class="btn sm secondary" type="button" id="add-val">Thêm giá trị</button><span class="hint" id="val-hint"></span></div>
+          <span class="hint err" id="val-err" role="alert" hidden></span>
+          <span class="hint">Giá trị đã dùng trong đơn không xóa được, chỉ đánh dấu ngừng dùng. Giá cộng thêm là số nguyên, được chụp lại vào đơn lúc bán.</span>
+        </fieldset>
+        <div class="field" id="usage" hidden><b>Sản phẩm đang dùng nhóm này</b><div class="tags" id="usage-tags"></div></div>
+        <div class="alert danger" id="conflict" role="alert" hidden></div>
+      </form>
+      <footer>
+        <button class="btn sm danger-ghost" id="remove" type="button" hidden>Xóa nhóm</button>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="cancel" type="button">Hủy</button>
+        <button class="btn sm primary" type="submit" form="form" id="save">Lưu</button>
+      </footer>
+    </dialog>
+
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="ok">Bình thường</button>
+      <button aria-pressed="false" data-state="loading">Đang tải</button>
+      <button aria-pressed="false" data-state="error">Lỗi tải</button>
+      <button aria-pressed="false" data-state="empty">Rỗng</button>
+      <button aria-pressed="false" data-state="inuse">Xóa nhóm đang dùng</button>
+      <button aria-pressed="false" data-state="dupkey">Trùng khóa</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const TOAST_MS = 2400;
+      const MAX_VALUES = 50;
+      const KEY_PATTERN = /^[a-z][a-z0-9_]{0,59}$/;
+      const fmt = new Intl.NumberFormat('vi-VN');
+      let state = 'ok';
+      let filter = 'all';
+      let editing = null;
+      let draft = [];
+      let groups = [
+        { id: 'g1', key: 'size', name: 'Kích cỡ', mode: 'single', required: true, min: 1, max: 1, uses: 11, values: [
+          { label: 'Vừa (M)', price: 0, def: true, off: false }, { label: 'Lớn (L)', price: 8000, def: false, off: false }, { label: 'Cỡ nhỏ (S)', price: -4000, def: false, off: true }] },
+        { id: 'g2', key: 'sugar_level', name: 'Mức đường', mode: 'single', required: true, min: 1, max: 1, uses: 9, values: [
+          { label: '100% đường', price: 0, def: true, off: false }, { label: '70% đường', price: 0, def: false, off: false }, { label: '50% đường', price: 0, def: false, off: false }, { label: 'Không đường', price: 0, def: false, off: false }] },
+        { id: 'g3', key: 'ice_level', name: 'Mức đá', mode: 'single', required: false, min: 0, max: 1, uses: 9, values: [
+          { label: 'Đá bình thường', price: 0, def: true, off: false }, { label: 'Ít đá', price: 0, def: false, off: false }, { label: 'Không đá', price: 0, def: false, off: false }] },
+        { id: 'g4', key: 'topping', name: 'Topping', mode: 'multi', required: false, min: 0, max: 3, uses: 6, values: [
+          { label: 'Trân châu đen', price: 7000, def: false, off: false }, { label: 'Thạch dừa', price: 6000, def: false, off: false }, { label: 'Pudding trứng', price: 8000, def: false, off: false }, { label: 'Kem cheese', price: 10000, def: false, off: false }] },
+      ];
+      const byId = (id) => groups.find((g) => g.id === id);
+      const norm = (t) => t.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      const esc = (t) => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+      const on = (g) => g.values.filter((v) => !v.off);
+      const rule = (g) => (g.mode === 'single' ? (g.required ? 'Chọn một, bắt buộc' : 'Chọn một, tùy ý') : `Chọn nhiều, ${g.min}–${g.max} mục`);
+      let timer;
+      function toast(text) {
+        clearTimeout(timer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        timer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      function draw() {
+        const q = norm($('q').value);
+        const list = groups.filter((g) => (!q || norm(g.name).includes(q) || g.key.includes(q)) && (filter === 'all' || g.mode === filter));
+        $('rows').innerHTML = list.map((g) => {
+          const i = groups.indexOf(g);
+          const chips = on(g).slice(0, 4).map((v) => `<span class="badge">${esc(v.label)}${v.price ? ` ${v.price > 0 ? '+' : '−'}${fmt.format(Math.abs(v.price))}đ` : ''}</span>`).join('');
+          const more = on(g).length > 4 ? `<span class="badge accent">+${on(g).length - 4}</span>` : '';
+          const off = g.values.length - on(g).length;
+          return `<tr data-id="${g.id}"><td><button type="button" class="row-btn" data-edit="${g.id}">${esc(g.name)}</button><span class="sub">${esc(g.key)}</span></td>
+            <td><span class="badge ${g.mode === 'multi' ? 'accent' : ''}">${rule(g)}</span></td>
+            <td><div class="line">${chips}${more}${off ? `<span class="hint">${off} ngừng dùng</span>` : ''}</div></td>
+            <td class="num">${g.uses}</td>
+            <td><span class="move"><button type="button" class="icon-btn" data-up="${g.id}" aria-label="Đưa ${esc(g.name)} lên" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="icon-btn" data-down="${g.id}" aria-label="Đưa ${esc(g.name)} xuống" ${i === groups.length - 1 ? 'disabled' : ''}>↓</button></span></td></tr>`;
+        }).join('');
+        const none = !list.length;
+        const hide = state === 'loading' || state === 'error';
+        $('panel').hidden = none || hide;
+        $('empty').hidden = !none || hide;
+        $('empty').textContent = groups.length ? 'Không có kết quả phù hợp. Hãy thử thay đổi bộ lọc hoặc từ khóa.' : 'Chưa có nhóm tùy chọn. Chọn “Thêm nhóm” để bắt đầu.';
+        $('count').textContent = hide ? '' : `${groups.length} nhóm`;
+      }
+      function setState(next) {
+        state = next;
+        document.querySelectorAll('.review button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === next)));
+        $('loading').hidden = next !== 'loading';
+        $('load-error').hidden = next !== 'error';
+        $('add').disabled = next === 'loading' || next === 'error';
+        if (next === 'empty') { groups = []; }
+        draw();
+        if (next === 'inuse') { openDialog(byId('g4'), 'inuse'); }
+        if (next === 'dupkey') { openDialog(null, 'dupkey'); }
+      }
+      function drawVals() {
+        $('vals').querySelectorAll('.val:not(.head)').forEach((r) => r.remove());
+        $('vals').insertAdjacentHTML('beforeend', draft.map((v, i) => `<div class="val${v.off ? ' off' : ''}" data-i="${i}">
+          <span class="grip" aria-hidden="true">⠿</span>
+          <input type="text" data-f="label" value="${esc(v.label)}" aria-label="Tên giá trị ${i + 1}" maxlength="120" ${v.off ? 'readonly' : ''} />
+          <input type="number" data-f="price" value="${v.price}" step="500" aria-label="Giá cộng thêm của giá trị ${i + 1}" ${v.off ? 'readonly' : ''} />
+          <label class="keep"><input type="checkbox" data-f="def" aria-label="Chọn sẵn giá trị ${i + 1}" ${v.def ? 'checked' : ''} ${v.off ? 'disabled' : ''} /></label>
+          <span class="move"><button type="button" class="icon-btn" data-vup="${i}" aria-label="Đưa giá trị ${i + 1} lên" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="icon-btn" data-vdown="${i}" aria-label="Đưa giá trị ${i + 1} xuống" ${i === draft.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="btn sm secondary" data-voff="${i}">${v.off ? 'Dùng lại' : v.fresh ? 'Xóa' : 'Ngừng dùng'}</button></span></div>`).join(''));
+        $('val-hint').textContent = `${draft.length}/${MAX_VALUES} giá trị`;
+        $('add-val').disabled = draft.length >= MAX_VALUES;
+      }
+      function syncMode() {
+        const multi = $('mode').value === 'multi';
+        $('minmax').hidden = !multi;
+        $('req-wrap').hidden = multi;
+      }
+      const setErr = (id, text) => { $(id).hidden = !text; $(id).textContent = text ?? ''; };
+      function openDialog(g, demo) {
+        editing = g;
+        draft = (g?.values ?? [{ label: '', price: 0, def: false, off: false, fresh: true }]).map((v) => ({ ...v }));
+        $('detail-title').textContent = g ? 'Sửa nhóm tùy chọn' : 'Thêm nhóm tùy chọn';
+        $('name').value = g?.name ?? '';
+        $('key').value = g?.key ?? (demo === 'dupkey' ? 'size' : '');
+        $('key').readOnly = Boolean(g);
+        $('key-hint').hidden = Boolean(g);
+        $('mode').value = g?.mode ?? 'single';
+        $('required').value = g && !g.required ? '0' : '1';
+        $('mode').sync();
+        $('required').sync();
+        $('min').value = g?.min ?? 0;
+        $('max').value = g?.max ?? 3;
+        $('remove').hidden = !g;
+        $('usage').hidden = !g;
+        $('usage-tags').innerHTML = g ? ['Trà sữa trân châu', 'Cà phê sữa', 'Trà đào cam sả'].slice(0, Math.min(3, g.uses)).map((t) => `<span class="badge">${t}</span>`).join('') + (g.uses > 3 ? `<span class="badge accent">+${g.uses - 3}</span>` : '') : '';
+        ['name-err', 'key-err', 'mm-err', 'val-err'].forEach((id) => setErr(id, ''));
+        setErr('conflict', demo === 'inuse' ? 'Không xóa được: nhóm đang gắn với 6 sản phẩm. Hãy gỡ khỏi sản phẩm trước hoặc ngừng dùng từng giá trị.' : '');
+        if (demo === 'dupkey') { setErr('key-err', 'Khóa này đã có. Chọn khóa khác.'); }
+        syncMode();
+        drawVals();
+        if (!$('detail').open) { $('detail').showModal(); }
+        $('name').focus();
+      }
+      function collect() {
+        $('vals').querySelectorAll('.val:not(.head)').forEach((r) => {
+          const v = draft[Number(r.dataset.i)];
+          v.label = r.querySelector('[data-f=label]').value;
+          v.price = Math.trunc(Number(r.querySelector('[data-f=price]').value) || 0);
+          v.def = r.querySelector('[data-f=def]').checked;
+        });
+      }
+      function closeDropdowns(event) {
+        for (const list of document.querySelectorAll('.dd-list:not([hidden])')) {
+          if (event?.target !== list) {
+            list.hidden = true;
+            list.previousElementSibling.setAttribute('aria-expanded', 'false');
+          }
+        }
+      }
+      addEventListener('scroll', closeDropdowns, true);
+      addEventListener('resize', closeDropdowns);
+      function enhanceSelect(select) {
+        const wrap = document.createElement('div');
+        const button = document.createElement('button');
+        const list = document.createElement('ul');
+        let active = 0;
+        wrap.className = 'dd';
+        button.type = 'button';
+        button.className = 'dd-button';
+        button.id = `${select.id}-button`;
+        button.setAttribute('aria-haspopup', 'listbox');
+        button.setAttribute('aria-expanded', 'false');
+        list.className = 'dd-list';
+        list.id = `${select.id}-list`;
+        list.setAttribute('role', 'listbox');
+        const label = select.parentElement.querySelector(`label[for="${select.id}"]`);
+        label.id ||= `${select.id}-label`;
+        label.htmlFor = button.id;
+        list.setAttribute('aria-labelledby', label.id);
+        list.hidden = true;
+        button.setAttribute('aria-controls', list.id);
+        select.classList.add('select-native');
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+        select.before(wrap);
+        wrap.append(select, button, list);
+        const options = () => [...select.options];
+        const render = () => {
+          button.innerHTML = `<span></span><span aria-hidden="true">▾</span>`;
+          button.firstChild.textContent = select.selectedOptions[0]?.text ?? '';
+          button.disabled = select.disabled;
+          list.replaceChildren(...options().map((option, index) => {
+            const item = document.createElement('li');
+            item.className = `dd-option${index === active ? ' active' : ''}`;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(option.value === select.value));
+            item.textContent = option.text;
+            item.onmousedown = (event) => { event.preventDefault(); choose(index); };
+            return item;
+          }));
+        };
+        const close = () => { list.hidden = true; button.setAttribute('aria-expanded', 'false'); };
+        const open = () => {
+          const box = button.getBoundingClientRect();
+          active = Math.max(0, select.selectedIndex);
+          render();
+          list.hidden = false;
+          const gap = 4;
+          const below = innerHeight - box.bottom - gap * 2;
+          const above = box.top - gap * 2;
+          const flip = list.scrollHeight > below && above > below;
+          const room = Math.max(flip ? above : below, 0);
+          const vertical = flip ? `bottom:${innerHeight - box.top + gap}px` : `top:${box.bottom + gap}px`;
+          list.style.cssText = `${vertical};left:${box.left}px;width:${box.width}px;max-height:min(${room}px, calc(var(--size-menu) * 2))`;
+          list.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+          button.setAttribute('aria-expanded', 'true');
+        };
+        const choose = (index) => {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          close();
+          render();
+        };
+        button.onclick = () => (list.hidden ? open() : close());
+        button.onblur = close;
+        button.onkeydown = (event) => {
+          const last = options().length - 1;
+          const moves = { ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last };
+          if (event.key in moves) {
+            event.preventDefault();
+            if (list.hidden) { open(); } else { active = moves[event.key]; render(); }
+          } else if ((event.key === 'Enter' || event.key === ' ') && !list.hidden) {
+            event.preventDefault();
+            choose(active);
+          } else if (event.key === 'Escape' && !list.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          }
+        };
+        select.sync = render;
+        render();
+      }
+      enhanceSelect($('mode'));
+      enhanceSelect($('required'));
+      $('mode').onchange = syncMode;
+      $('add-val').onclick = () => { collect(); draft.push({ label: '', price: 0, def: false, off: false, fresh: true }); drawVals(); $('vals').querySelector('.val:last-child input')?.focus(); };
+      $('vals').onclick = (e) => {
+        const t = e.target.closest('button');
+        if (!t) { return; }
+        collect();
+        const d = t.dataset;
+        if (d.voff !== undefined) {
+          const i = Number(d.voff);
+          if (draft[i].fresh) { draft.splice(i, 1); } else { draft[i].off = !draft[i].off; if (draft[i].off) { draft[i].def = false; } }
+        }
+        const dir = d.vup !== undefined ? -1 : d.vdown !== undefined ? 1 : 0;
+        if (dir) { const i = Number(d.vup ?? d.vdown); [draft[i], draft[i + dir]] = [draft[i + dir], draft[i]]; }
+        drawVals();
+      };
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        collect();
+        const name = $('name').value.trim();
+        const key = $('key').value.trim();
+        const multi = $('mode').value === 'multi';
+        const live = draft.filter((v) => !v.off);
+        const labels = live.map((v) => norm(v.label));
+        let bad = false;
+        setErr('name-err', name ? '' : 'Nhập tên nhóm.');
+        setErr('key-err', !editing && !KEY_PATTERN.test(key) ? 'Khóa chỉ gồm chữ thường, số, gạch dưới, bắt đầu bằng chữ.' : !editing && groups.some((g) => g.key === key) ? 'Khóa này đã có. Chọn khóa khác.' : '');
+        const min = Number($('min').value);
+        const max = Number($('max').value);
+        setErr('mm-err', multi && (min > max || max > live.length || min < 0) ? 'Tối thiểu không được lớn hơn tối đa, tối đa không quá số giá trị đang dùng.' : '');
+        setErr('val-err', !live.length ? 'Cần ít nhất một giá trị đang dùng.' : live.some((v) => !v.label.trim()) ? 'Mỗi giá trị cần có tên.' : new Set(labels).size !== labels.length ? 'Tên giá trị không được trùng nhau.' : !multi && live.filter((v) => v.def).length > 1 ? 'Nhóm chọn một chỉ có một giá trị chọn sẵn.' : '');
+        bad = ['name-err', 'key-err', 'mm-err', 'val-err'].some((id) => !$(id).hidden);
+        if (bad) { return; }
+        const data = { name, mode: $('mode').value, required: multi ? min > 0 : $('required').value === '1', min: multi ? min : Number($('required').value), max: multi ? max : 1, values: draft.map(({ fresh, ...v }) => v) };
+        if (editing) { Object.assign(editing, data); } else { groups.push({ id: 'n' + Date.now(), key, uses: 0, ...data }); }
+        $('detail').close();
+        toast(editing ? 'Đã lưu nhóm tùy chọn.' : 'Đã thêm nhóm tùy chọn.');
+        draw();
+      };
+      $('remove').onclick = () => {
+        if (editing.uses > 0) { setErr('conflict', `Không xóa được: nhóm đang gắn với ${editing.uses} sản phẩm. Hãy gỡ khỏi sản phẩm trước hoặc ngừng dùng từng giá trị.`); return; }
+        groups.splice(groups.indexOf(editing), 1);
+        $('detail').close();
+        toast('Đã xóa nhóm.');
+        draw();
+      };
+      $('rows').onclick = (e) => {
+        const t = e.target.closest('button');
+        if (!t) { return; }
+        if (t.dataset.edit) { openDialog(byId(t.dataset.edit)); }
+        const dir = t.dataset.up ? -1 : t.dataset.down ? 1 : 0;
+        if (dir) {
+          const g = byId(t.dataset.up ?? t.dataset.down);
+          const i = groups.indexOf(g);
+          [groups[i], groups[i + dir]] = [groups[i + dir], groups[i]];
+          draw();
+          $('rows').querySelector(`[data-${dir < 0 ? 'up' : 'down'}="${g.id}"]`)?.focus();
+        }
+      };
+      $('add').onclick = () => openDialog(null);
+      $('cancel').onclick = $('close').onclick = () => $('detail').close();
+      $('reload').onclick = () => { location.hash = ''; location.reload(); };
+      $('q').oninput = draw;
+      $('kind-filter').onclick = (e) => {
+        const f = e.target.closest('button')?.dataset.filter;
+        if (!f) { return; }
+        filter = f;
+        $('kind-filter').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+        draw();
+      };
+      document.querySelector('.review').onclick = (e) => {
+        const next = e.target.closest('button')?.dataset.state;
+        if (next) { location.hash = next === 'ok' ? '' : next; location.reload(); }
+      };
+      $('theme').onclick = () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      function toggleMenu(compact) {
+        $('app').classList.toggle('compact', compact);
+        $('menu').setAttribute('aria-expanded', String(!compact));
+      }
+      const narrow = matchMedia('(max-width: 54rem)');
+      toggleMenu(narrow.matches);
+      narrow.onchange = () => toggleMenu(narrow.matches);
+      $('menu').onclick = () => toggleMenu(!$('app').classList.contains('compact'));
+      setState(location.hash.slice(1) || 'ok');
+    </script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

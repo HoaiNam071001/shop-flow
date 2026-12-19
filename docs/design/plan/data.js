@@ -296,10 +296,10 @@ window.PLAN = (() => {
       'A14',
       'Nhóm tùy chọn và topping',
       'MVP',
-      'none',
+      'approved',
       'old',
-      'Làm mock',
-      { routes: ['#/option-groups', '#/modifier-groups'], docs: ['catalog'] },
+      'Dựng lại theo mock',
+      { mocks: ['a14-option-groups.html'], routes: ['#/option-groups', '#/modifier-groups'], docs: ['catalog'] },
     ],
     [
       'A15',
