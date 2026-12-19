@@ -491,6 +491,16 @@
         add.disabled = list.children.length >= MAX_OPTIONS;
         return row.querySelector('.option-label');
       }
+      function closeDropdowns(event) {
+        for (const list of document.querySelectorAll('.dd-list:not([hidden])')) {
+          if (event?.target !== list) {
+            list.hidden = true;
+            list.previousElementSibling.setAttribute('aria-expanded', 'false');
+          }
+        }
+      }
+      addEventListener('scroll', closeDropdowns, true);
+      addEventListener('resize', closeDropdowns);
       function enhanceSelect(select) {
         const wrap = document.createElement('div');
         const button = document.createElement('button');
@@ -555,8 +565,6 @@
         };
         button.onclick = () => (list.hidden ? open() : close());
         button.onblur = close;
-        addEventListener('scroll', (event) => { if (event.target !== list) { close(); } }, true);
-        addEventListener('resize', close);
         button.onkeydown = (event) => {
           const last = options().length - 1;
           const moves = { ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last };
@@ -733,6 +741,7 @@
         input.dataset.kind = attr.dataType;
         if (old?.dataset.kind === attr.dataType && 'value' in input && input.type !== 'file') { input.value = old.value; }
         field.append(label, input);
+        if (input.localName === 'select') { enhanceSelect(input); }
         return field;
       }
       function refresh() {
