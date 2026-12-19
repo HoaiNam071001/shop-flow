@@ -27,7 +27,7 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react",
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
     "tokens:build": "tsx src/tokens/cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
