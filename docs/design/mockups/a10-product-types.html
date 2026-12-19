@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A10 Loại mặt hàng và thuộc tính · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <style>
+      #theme { position: static; z-index: auto; }
+      .admin { grid-template-rows: var(--size-chrome) minmax(0, 1fr) var(--size-statusbar); }
+      .admin.compact { grid-template-columns: 0 minmax(0, 1fr); }
+      .compact aside, .modal-open .review { display: none; }
+      .admin ~ .review { left: calc(var(--size-sidebar) + var(--space-4)); right: auto; flex-wrap: wrap; margin-right: var(--space-3); }
+      .compact ~ .review { left: var(--space-4); }
+      .toast { bottom: calc(var(--size-rail) + var(--space-8)); z-index: var(--layer-toast); }
+      .content { padding: var(--space-5); padding-bottom: calc(var(--size-rail) + var(--space-5)); display: grid; gap: var(--space-4); min-width: 0; }
+      .filters, .line, .check { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+      .filters .input { width: min(var(--size-keypad), 100%); gap: var(--space-2); }
+      .filters .segmented { flex: none; max-width: 100%; flex-wrap: wrap; }
+      .filters svg, .sub, #count { color: var(--text-secondary); }
+      .sub, #count, .err { font: var(--type-caption); }
+      .sub { display: block; margin-top: var(--space-1); }
+      .panel { border: var(--size-border) solid var(--border); border-radius: var(--radius-md); overflow: auto; background: var(--bg-content); }
+      table { width: 100%; border-collapse: separate; border-spacing: 0; }
+      th, td { text-align: left; padding: var(--space-3) var(--space-4); vertical-align: middle; }
+      th { font: var(--type-label); background: var(--bg-subtle); color: var(--text-secondary); }
+      tbody :is(th, td) { border-top: var(--size-border) solid var(--border); }
+      tbody tr:hover { background: var(--bg-hover); }
+      .row-btn { text-align: left; padding: 0; font: var(--type-body-strong); overflow-wrap: anywhere; }
+      .row-btn:hover, tr:hover .row-btn { color: var(--accent-text); }
+      .badge { display: inline-flex; gap: var(--space-1); align-items: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); font: var(--type-label); background: var(--bg-subtle); color: var(--text-secondary); white-space: nowrap; }
+      .badge.on { background: var(--success-subtle); color: var(--success-text); }
+      .badge.accent { background: var(--accent-subtle); color: var(--accent-subtle-text); }
+      .skel { height: var(--size-icon-sm); margin: var(--space-5); background: var(--bg-subtle); border-radius: var(--radius-xs); }
+      .empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); background: var(--bg-content); border: var(--size-border) dashed var(--border-strong); border-radius: var(--radius-md); }
+      dialog { margin: auto; padding: 0; border: 0; color: var(--text); background: var(--bg-content); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); max-height: calc(100dvh - var(--space-8)); }
+      dialog::backdrop { background: var(--overlay); }
+      .detail[open] { width: min(var(--size-card-wide), calc(100vw - var(--space-8))); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+      .detail :is(header, footer), .actions, .order { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+      .detail :is(header, footer) { padding: var(--space-4) var(--space-5); }
+      .detail header { border-bottom: var(--size-border) solid var(--border); }
+      .detail footer { border-top: var(--size-border) solid var(--border); }
+      .detail footer .alert { flex: 0 0 100%; align-items: center; flex-wrap: wrap; }
+      h2 { margin: 0; font: var(--type-headline); overflow-wrap: anywhere; }
+      .body, .dialog[open] { display: grid; gap: var(--space-5); padding: var(--space-5); overflow-y: auto; align-content: start; }
+      .dialog[open] { width: min(var(--size-modal), 94vw); overflow-wrap: anywhere; }
+      .actions, .pagination { justify-content: flex-end; }
+      .pagination { display: flex; }
+      .field, .input, .body > *, .pair > *, .filters > * { min-width: 0; }
+      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+      fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); min-width: 0; }
+      legend { margin-bottom: var(--space-2); padding: 0; font: var(--type-body-strong); }
+      select, input:not([type=checkbox], [type=search]) { min-width: 0; height: var(--size-control-lg); padding: 0 var(--space-2); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); font: inherit; color: inherit; }
+      .field :is(select, input) { width: 100%; }
+      .field :is(input[readonly], select:disabled) { background: var(--bg-subtle); color: var(--text-secondary); opacity: 1; }
+      input[type=checkbox] { width: var(--space-4); height: var(--space-4); accent-color: var(--accent); margin: 0; flex: none; }
+      .check { flex-wrap: nowrap; gap: var(--space-2); cursor: pointer; }
+      .behavior { align-items: flex-start; }
+      .behavior .hint { display: block; }
+      .order .icon-btn:disabled { opacity: 0.5; }
+      .err, .danger-ghost { color: var(--danger-text); }
+      .danger-ghost:hover { background: var(--danger-subtle); }
+      .field [aria-invalid=true] { border-color: var(--danger); }
+      .btn.danger { color: var(--on-accent); background: var(--danger); }
+      @media (max-width: 54rem) {
+        .admin ~ .review { left: var(--space-3); }
+        .admin:not(.compact) aside { position: fixed; inset: var(--size-chrome) auto var(--size-statusbar) 0; width: var(--size-sidebar); z-index: var(--layer-popover); }
+        .admin { grid-template-columns: 0 minmax(0, 1fr); }
+        .me div, .status span:last-child { display: none; }
+        .toolbar { flex-wrap: wrap; height: auto; flex: none; padding: var(--space-3); }
+        .content { padding: var(--space-3); padding-bottom: var(--size-product-tile); }
+      }
+      @media (max-width: 34rem) {
+        .pair { grid-template-columns: 1fr; }
+        .chrome .branch-btn { display: none; }
+        .detail footer { padding: var(--space-3); }
+      }
+      #rows tr { cursor: pointer; }
+      td { overflow-wrap: anywhere; }
+      td:first-child { min-width: var(--size-product-tile); }
+      td .line { gap: var(--space-1); }
+      .body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+      .stack, #attributes, #preview, #behaviors { display: grid; gap: var(--space-4); }
+      .preview { position: sticky; top: 0; background: var(--bg-sidebar); border-radius: var(--radius-md); padding: var(--space-4); max-height: calc(100dvh - var(--size-sidebar)); overflow: auto; overflow-wrap: anywhere; }
+      .preview h3 { margin: 0; font: var(--type-headline); }
+      .attribute { padding: var(--space-3); display: grid; gap: var(--space-3); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-md); min-width: 0; }
+      .attribute.retired { background: var(--bg-subtle); }
+      .attribute .line { gap: var(--space-4); }
+      .definition, .option { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-items: start; }
+      .definition > :last-child { grid-column: 1 / -1; }
+      .options, .choices { display: grid; gap: var(--space-2); }
+      .options { background: var(--bg-panel); padding: var(--space-3); border-radius: var(--radius-sm); }
+      .option:has(.icon-btn) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+      .option .icon-btn { align-self: end; }
+      .option .field label { font: var(--type-caption); color: var(--text-secondary); }
+      .retired :is(.definition, .options, .check) { display: none; }
+      .attribute-title { overflow-wrap: anywhere; }
+      .required { color: var(--danger-text); }
+      @media (max-width: 40rem) {
+        .body { grid-template-columns: minmax(0, 1fr); }
+        .preview { position: static; max-height: none; }
+        .body { padding: var(--space-3); }
+      }
+      @media (max-width: 26rem) {
+        .definition, .option:has(.icon-btn), .option { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <button type="button" class="branch-btn" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm <span aria-hidden="true">▾</span>
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me">
+          <span class="avatar">L</span>
+          <div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div>
+        </div>
+      </header>
+
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a00-admin-shell.html">Sản phẩm</a>
+        <a href="a10-product-types.html" aria-current="page">Loại mặt hàng</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn và QR</a>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <div>
+            <div class="crumbs">Hàng hóa / Loại mặt hàng</div>
+            <h1>Loại mặt hàng và thuộc tính</h1>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="add">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm loại mặt hàng
+          </button>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <label class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" id="q" aria-label="Tìm loại hoặc thuộc tính" placeholder="Tìm loại hoặc thuộc tính" />
+            </label>
+            <div class="segmented" id="status" role="group" aria-label="Trạng thái">
+              <button type="button" data-filter="active" aria-pressed="false">Đang dùng</button>
+              <button type="button" data-filter="off" aria-pressed="false">Ngừng dùng</button>
+              <button type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+            </div>
+            <span class="hint">Áp dụng toàn chuỗi</span>
+            <span class="spacer"></span>
+            <span class="count" id="count" role="status"></span>
+          </div>
+
+          <div class="alert danger" id="load-error" role="alert" hidden>
+            Không tải được danh sách loại mặt hàng.
+            <span class="spacer"></span>
+            <button class="btn sm secondary" id="reload">Thử lại</button>
+          </div>
+          <div class="panel" id="loading" role="status" aria-label="Đang tải" hidden>
+            <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+          </div>
+          <div class="panel" id="panel">
+            <table aria-label="Loại mặt hàng và thuộc tính">
+              <thead><tr><th>Loại mặt hàng</th><th>Thuộc tính đang dùng</th><th>Hành vi</th><th>Trạng thái</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pagination" hidden>
+            <button class="btn sm secondary" type="button" id="load-more" aria-controls="rows">Tải thêm</button>
+          </div>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </main>
+
+      <footer class="status">
+        <span><span class="dot"></span>Đã kết nối</span>
+        <span>CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span>Giờ Việt Nam (UTC+7)</span>
+      </footer>
+    </div>
+
+    <dialog class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header>
+        <h2 id="detail-title">Thêm loại mặt hàng</h2>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="form" novalidate autocomplete="off">
+        <div class="stack">
+          <div class="pair">
+            <div class="field"><label for="name">Tên loại mặt hàng</label><input id="name" required maxlength="120" /></div>
+            <div class="field">
+              <label for="key">Khóa loại mặt hàng</label>
+              <input id="key" required maxlength="40" spellcheck="false" aria-describedby="key-hint" />
+              <span class="hint" id="key-hint">Bắt đầu bằng chữ thường a–z, chỉ gồm chữ thường a–z, số và dấu gạch dưới. Tối đa 40 ký tự.</span>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Hành vi</legend>
+            <div id="behaviors"></div>
+          </fieldset>
+          <div class="line">
+            <b id="total"></b><span class="spacer"></span>
+            <button class="btn sm secondary" type="button" id="add-attribute">+ Thêm thuộc tính</button>
+          </div>
+          <span class="hint">Sau khi lưu, không thể đổi khóa, kiểu và danh sách lựa chọn. Ngừng dùng thuộc tính vẫn giữ giá trị trên sản phẩm cũ.</span>
+          <div id="attributes"></div>
+        </div>
+        <section class="preview stack" aria-labelledby="preview-heading">
+          <h3 id="preview-heading">Xem trước biểu mẫu sản phẩm</h3>
+          <div class="field">
+            <label for="product">Tên sản phẩm</label>
+            <input id="product" placeholder="Nhập tên sản phẩm" />
+          </div>
+          <div id="preview"></div>
+          <span class="hint"><span class="required">*</span> Bắt buộc nhập. Dữ liệu nhập thử sẽ không được lưu.</span>
+        </section>
+      </form>
+      <footer>
+        <div class="alert danger" id="attribute-error" hidden>
+          <span id="attribute-error-message" role="alert"></span>
+          <span class="spacer"></span>
+          <button class="btn sm secondary" id="retry-attributes" type="button">Thử lại</button>
+        </div>
+        <button class="btn sm danger-ghost" id="toggle">Ngừng dùng</button>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="cancel">Hủy</button>
+        <button class="btn sm primary" type="submit" form="form" id="save">Lưu</button>
+      </footer>
+    </dialog>
+
+    <dialog class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+
+      <div class="actions">
+        <button class="btn sm secondary" id="back" autofocus>Hủy</button>
+        <button class="btn sm primary" id="confirm">Xác nhận</button>
+      </div>
+    </dialog>
+
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="ok">Bình thường</button>
+      <button aria-pressed="false" data-state="loading">Đang tải</button>
+      <button aria-pressed="false" data-state="error">Lỗi tải</button>
+      <button aria-pressed="false" data-state="empty">Rỗng</button>
+      <button aria-pressed="false" data-state="duplicate">Trùng khóa loại</button>
+      <button aria-pressed="false" data-state="invalid">Trùng khóa thuộc tính</button>
+      <button aria-pressed="false" data-state="partial">Lỗi lưu thuộc tính</button>
+      <button aria-pressed="false" data-state="builder">Thêm thuộc tính</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const TOAST_MS = 2400;
+      const SAVE_DELAY_MS = 450;
+      const PAGE_SIZE = 2;
+      const CONFLICT = 409;
+      let state = 'ok';
+      let statusFilter = 'all';
+      let nextCursor = null;
+      let resultCount = 0;
+      let editing = null;
+      let saving = false;
+      let pendingAttributes = [];
+      let failAttributeKey = null;
+      let toastTimer;
+
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      function normalize(text) {
+        return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      }
+      function esc(text) {
+        return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+      }
+      function render() {
+        const loading = state === 'loading';
+        const failed = state === 'error';
+        $('loading').hidden = !loading;
+        $('load-error').hidden = !failed;
+        $('add').disabled = loading || failed;
+        $('panel').hidden = loading || failed || !resultCount;
+        $('pagination').hidden = $('panel').hidden || nextCursor === null;
+        $('empty').hidden = loading || failed || resultCount > 0;
+        $('empty').textContent = state === 'empty' ? 'Chưa có loại mặt hàng. Chọn “Thêm loại mặt hàng” để bắt đầu.' : 'Không có kết quả phù hợp. Hãy thử thay đổi bộ lọc hoặc từ khóa.';
+        $('count').textContent = loading || failed ? '' : `${nextCursor ? 'Đã tải ' : ''}${resultCount} loại mặt hàng`;
+      }
+      function loadPage(cursor = null) {
+        const { items, nextCursor: following } = listTypes(cursor);
+        if (cursor === null) { $('rows').replaceChildren(); }
+        resultCount = $('rows').children.length + items.length;
+        nextCursor = following;
+        draw(items);
+        render();
+        if (cursor && following === null) {
+          $('rows').querySelectorAll('.row-btn')[$('rows').children.length - items.length]?.focus();
+        }
+      }
+      function clearError() {
+        for (const field of document.querySelectorAll('[aria-invalid=true]')) {
+          field.removeAttribute('aria-invalid');
+          field.removeAttribute('aria-errormessage');
+        }
+        $('issue')?.remove();
+      }
+      function invalid(field, message) {
+        clearError();
+        const issue = document.createElement('span');
+        issue.className = 'err';
+        issue.id = 'issue';
+        issue.setAttribute('role', 'alert');
+        issue.textContent = message;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-errormessage', issue.id);
+        field.after(issue);
+        field.focus();
+        issue.scrollIntoView({ block: 'nearest' });
+      }
+      function ask(title, message, label, accept) {
+        $('dialog-title').textContent = title;
+        $('dialog-body').textContent = message;
+        $('confirm').textContent = label;
+        $('confirm').onclick = accept;
+        $('dialog').showModal();
+      }
+      function show(item, focus) {
+        clearError();
+        editing = item;
+        $('detail-title').textContent = item ? `Sửa ${item.name}` : 'Thêm loại mặt hàng';
+        document.body.classList.add('modal-open');
+        $('detail').showModal();
+        $('form').scrollTop = 0;
+        focus.focus();
+      }
+      function finish(message) {
+        if ($('dialog').open) { $('dialog').close(); }
+        $('detail').close();
+        setState('ok');
+        toast(message);
+      }
+      function setState(next) {
+        state = next;
+        for (const button of document.querySelectorAll('.review button')) {
+          button.setAttribute('aria-pressed', String(button.dataset.state === state));
+        }
+        loadPage();
+      }
+      const DATA_TYPES = { string: 'Văn bản', number: 'Số', boolean: 'Có hoặc không', enum: 'Danh sách chọn', date: 'Ngày' };
+      const behaviors = [
+        { key: 'has_recipe', label: 'Công thức', description: 'Dùng công thức để theo dõi nguyên liệu tiêu hao.' },
+        { key: 'track_lot', label: 'Theo lô', description: 'Theo dõi tồn kho và hạn dùng theo từng lô.' },
+        { key: 'track_serial', label: 'Theo số sê-ri', description: 'Theo dõi từng đơn vị hàng bằng số sê-ri.' },
+      ];
+      const KEY = /^[a-z][a-z0-9_]{0,39}$/;
+      const MAX_ATTRIBUTES = 50;
+      const MAX_OPTIONS = 100;
+      const types = [
+        { key: 'drink', name: 'Đồ uống', isActive: true, behaviors: { has_recipe: true, has_options: true }, attributes: [
+          { key: 'temperature', label: 'Nhiệt độ', dataType: 'enum', sort: 0, required: true, filterable: true,
+            options: [{ value: 'hot', label: 'Nóng' }, { value: 'iced', label: 'Đá' }, { value: 'room', label: 'Thường' }] },
+          { key: 'caffeine', label: 'Có caffeine', dataType: 'boolean', sort: 1, filterable: true },
+        ] },
+        { key: 'food', name: 'Đồ ăn', isActive: true, behaviors: { has_recipe: true, track_lot: true },
+          attributes: [{ key: 'vegetarian', label: 'Món chay', dataType: 'boolean', sort: 0, filterable: true }] },
+        { key: 'merch', name: 'Hàng bán lẻ', isActive: true, behaviors: { track_serial: true },
+          attributes: [{ key: 'material', label: 'Chất liệu', dataType: 'string', sort: 0, filterable: true }] },
+        { key: 'service', name: 'Dịch vụ', isActive: true, behaviors: { is_service: true },
+          attributes: [{ key: 'duration_minutes', label: 'Thời lượng (phút)', dataType: 'number', sort: 0, required: true }] },
+      ];
+      function setFilter(filter) {
+        statusFilter = filter;
+        for (const button of $('status').querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+        }
+      }
+      function filtered(query) {
+        return types.filter((type) => {
+          const terms = [type.name, type.key, ...type.attributes.flatMap((attr) => [attr.label, attr.key])];
+          return (statusFilter === 'all' || type.isActive === (statusFilter === 'active')) &&
+            terms.some((text) => normalize(text).includes(query));
+        });
+      }
+      function listTypes(cursor) {
+        const results = state === 'empty' ? [] : filtered(normalize($('q').value));
+        const start = cursor === null ? 0 : results.findIndex((type) => type.key === cursor) + 1;
+        const items = results.slice(start, start + PAGE_SIZE);
+        return { items, nextCursor: start + items.length < results.length ? items.at(-1).key : null };
+      }
+      function draw(results) {
+        for (const type of results) {
+          const row = document.createElement('tr');
+          const labels = type.attributes.filter((attr) => !attr.deprecated).map((attr) => attr.label);
+          const enabled = behaviors.filter(({ key }) => type.behaviors[key]);
+          const badges = enabled.map(({ label }) => `<span class="badge accent">${label}</span>`);
+          row.innerHTML = `<td><button class="row-btn">${esc(type.name)}</button><span class="sub num">${esc(type.key)}</span></td>
+            <td>${labels.length ? esc(labels.join(', ')) : 'Chưa có'}</td>
+            <td><div class="line">${enabled.length ? badges.join('') : '—'}</div></td>
+            <td><span class="badge ${type.isActive ? 'on' : ''}">${type.isActive ? 'Đang dùng' : 'Ngừng dùng'}</span></td>`;
+          row.onclick = () => openDetail(type);
+          $('rows').append(row);
+        }
+      }
+      function openDetail(type) {
+        pendingAttributes = [];
+        failAttributeKey = null;
+        updateSaveControls(false);
+        $('name').value = type?.name ?? '';
+        $('key').value = type?.key ?? '';
+        $('key').readOnly = Boolean(type);
+        $('product').value = '';
+        $('toggle').hidden = !type;
+        $('toggle').textContent = type?.isActive ? 'Ngừng dùng' : 'Dùng lại';
+        $('behaviors').innerHTML = behaviors.map(({ key, label, description }) =>
+          `<label class="check behavior">
+            <input type="checkbox" role="switch" value="${key}" ${type?.behaviors[key] ? 'checked' : ''} aria-labelledby="behavior-label-${key}" aria-describedby="behavior-help-${key}" />
+            <span><span id="behavior-label-${key}">${label}</span><span class="hint" id="behavior-help-${key}">${description}</span></span>
+          </label>`).join('');
+        $('attributes').replaceChildren();
+        $('preview').replaceChildren();
+        for (const attr of type?.attributes ?? []) { appendAttribute(attr); }
+        refresh();
+        show(type, $('name'));
+      }
+
+      let sequence = 0;
+      function textField(name, label, max, value = '', fixed = false) {
+        const id = `field-${++sequence}`;
+        return `<div class="field"><label for="${id}">${label}</label>
+          <input id="${id}" class="${name}" maxlength="${max}" required value="${esc(value)}" ${fixed ? 'readonly' : ''} /></div>`;
+      }
+      function addOption(card, option) {
+        const list = card.querySelector('.choices');
+        const add = card.querySelector('.add-option');
+        const row = document.createElement('div');
+        row.className = 'option';
+        row.innerHTML = textField('option-label', 'Tên lựa chọn', 120, option?.label) +
+          textField('value', 'Khóa lựa chọn', 40, option?.value, Boolean(option));
+        if (option) {
+          row.querySelector('.option-label').readOnly = true;
+        } else {
+          const remove = document.createElement('button');
+          remove.className = 'icon-btn danger-ghost';
+          remove.type = 'button';
+          remove.textContent = '✕';
+          remove.setAttribute('aria-label', 'Bỏ lựa chọn');
+          remove.onclick = () => {
+            row.remove();
+            add.disabled = false;
+            refresh();
+            add.focus();
+          };
+          row.append(remove);
+        }
+        list.append(row);
+        add.disabled = list.children.length >= MAX_OPTIONS;
+        return row.querySelector('.option-label');
+      }
+      function configureOptions(card, attr) {
+        const select = card.querySelector('select');
+        const options = card.querySelector('.options');
+        const add = card.querySelector('.add-option');
+        for (const [key, label] of Object.entries(DATA_TYPES)) { select.add(new Option(label, key)); }
+        select.value = attr?.dataType ?? 'string';
+        select.disabled = Boolean(attr);
+        options.hidden = select.value !== 'enum';
+        for (const option of attr?.options ?? []) { addOption(card, option); }
+        add.hidden = Boolean(attr);
+        add.onclick = () => addOption(card).focus();
+        select.onchange = () => {
+          options.hidden = select.value !== 'enum';
+          if (!options.hidden && !card.querySelector('.option')) { addOption(card); }
+          refresh();
+        };
+      }
+      function appendAttribute(attr) {
+        const card = document.createElement('section');
+        const id = `type-${++sequence}`;
+        card.className = 'attribute';
+        card.dataset.id = id;
+        card.classList.toggle('retired', Boolean(attr?.deprecated));
+        card.innerHTML = `<div class="definition">
+            ${textField('label', 'Tên thuộc tính', 120, attr?.label)}
+            ${textField('attribute-key', 'Khóa thuộc tính', 40, attr?.key, Boolean(attr))}
+            <div class="field"><label for="${id}">Kiểu dữ liệu</label><select id="${id}"></select></div>
+          </div>
+          <div class="options" hidden>
+            <div class="choices"></div>
+            <div><button class="btn sm secondary add-option" type="button">+ Thêm lựa chọn</button></div>
+          </div>
+          <div class="line">
+            <b class="attribute-title muted" hidden></b>
+            <label class="check"><input class="required-flag" type="checkbox" ${attr?.required ? 'checked' : ''} /> Bắt buộc</label>
+            <label class="check"><input class="filterable" type="checkbox" ${attr?.filterable ? 'checked' : ''} /> Lọc được</label>
+            <span class="spacer"></span>
+            <div class="order" role="group" aria-label="Thứ tự thuộc tính">
+              <button type="button" class="icon-btn move-up" aria-label="Đưa lên" title="Đưa lên">↑</button>
+              <button type="button" class="icon-btn move-down" aria-label="Đưa xuống" title="Đưa xuống">↓</button>
+            </div>
+            <button type="button" class="btn sm danger-ghost retire"></button>
+          </div>`;
+        configureOptions(card, attr);
+        configureRetirement(card, Boolean(attr));
+        card.querySelector('.move-up').onclick = () => moveAttribute(card, 'up');
+        card.querySelector('.move-down').onclick = () => moveAttribute(card, 'down');
+        $('attributes').append(card);
+        return card;
+      }
+      function moveAttribute(card, direction) {
+        const up = direction === 'up';
+        const neighbor = up ? card.previousElementSibling : card.nextElementSibling;
+        if (!neighbor) { return; }
+        if (up) { neighbor.before(card); }
+        else { neighbor.after(card); }
+        refresh();
+        const button = card.querySelector(`.move-${direction}`);
+        const other = card.querySelector(up ? '.move-down' : '.move-up');
+        (button.disabled ? other : button).focus();
+      }
+      function configureRetirement(card, saved) {
+        const button = card.querySelector('.retire');
+        const title = card.querySelector('.attribute-title');
+        function update() {
+          title.hidden = !card.classList.contains('retired');
+          title.textContent = `${card.querySelector('.label').value} · Ngừng dùng`;
+          button.textContent = title.hidden ? 'Ngừng dùng' : 'Dùng lại';
+          if (!saved) { button.textContent = 'Bỏ thuộc tính'; }
+        }
+        update();
+        button.onclick = () => {
+          if (!saved) {
+            card.remove();
+            $('add-attribute').focus();
+          } else {
+            const label = card.querySelector('.label');
+            if (!label.value.trim()) { return invalid(label, 'Nhập tên thuộc tính.'); }
+            card.classList.toggle('retired');
+            update();
+          }
+          refresh();
+        };
+      }
+      function readAttribute(card) {
+        const dataType = card.querySelector('select').value;
+        const attr = {
+          label: card.querySelector('.label').value.trim(),
+          key: card.querySelector('.attribute-key').value.trim(),
+          dataType,
+          required: card.querySelector('.required-flag').checked,
+          filterable: card.querySelector('.filterable').checked,
+          deprecated: card.classList.contains('retired'),
+        };
+        if (dataType === 'enum') {
+          attr.options = Array.from(card.querySelectorAll('.option'), (row) => ({
+            value: row.querySelector('.value').value.trim(),
+            label: row.querySelector('.option-label').value.trim(),
+          }));
+        }
+        return attr;
+      }
+
+      function previewField(id, attr) {
+        const old = $(id);
+        const field = document.createElement('div');
+        field.className = 'field';
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = attr.label || 'Thuộc tính mới';
+        if (attr.required) { label.insertAdjacentHTML('beforeend', ' <span class="required">*</span>'); }
+        const choices = attr.dataType === 'boolean' ? [{ label: 'Có', value: 'true' }, { label: 'Không', value: 'false' }] : attr.options;
+        const input = document.createElement(choices ? 'select' : 'input');
+        if (choices) {
+          input.add(new Option('Chọn giá trị', ''));
+          for (const option of choices) { input.add(new Option(option.label, option.value)); }
+        } else {
+          input.type = attr.dataType === 'string' ? 'text' : attr.dataType;
+          if (attr.dataType === 'string') { input.maxLength = 500; }
+          if (attr.dataType === 'number') { input.step = 'any'; }
+        }
+        input.required = attr.required;
+        input.id = id;
+        input.dataset.kind = attr.dataType;
+        if (old?.dataset.kind === attr.dataType) { input.value = old.value; }
+        field.append(label, input);
+        return field;
+      }
+      function refresh() {
+        const cards = [...$('attributes').children];
+        const visible = cards.filter((card) => !card.classList.contains('retired'));
+        for (const card of cards) {
+          card.querySelector('.move-up').disabled = card === cards[0];
+          card.querySelector('.move-down').disabled = card === cards.at(-1);
+        }
+        $('total').textContent = `Thuộc tính (${cards.length}/${MAX_ATTRIBUTES})`;
+        $('add-attribute').disabled = cards.length >= MAX_ATTRIBUTES;
+        const fields = visible.map((card) => previewField(`preview-${card.dataset.id}`, readAttribute(card)));
+        $('preview').replaceChildren(...fields);
+        if (!fields.length) { $('preview').textContent = 'Chưa có thuộc tính đang dùng.'; }
+      }
+      $('attributes').oninput = refresh;
+      $('add-attribute').onclick = () => {
+        const card = appendAttribute();
+        refresh();
+        card.querySelector('.label').focus();
+      };
+      function checkKey(input, keys = new Set()) {
+        const key = input.value.trim();
+        if (!KEY.test(key)) {
+          invalid(input, 'Bắt đầu bằng chữ a–z. Chỉ dùng chữ thường a–z, số và dấu gạch dưới, tối đa 40 ký tự.');
+          return false;
+        }
+        if (keys.has(key)) {
+          invalid(input, 'Khóa đã được dùng. Hãy chọn khóa khác.');
+          return false;
+        }
+        return true;
+      }
+      function checkOptions(card) {
+        const options = card.querySelectorAll('.option');
+        if (!options.length) {
+          invalid(card.querySelector('.add-option'), 'Thêm ít nhất một lựa chọn.');
+          return false;
+        }
+        const keys = new Set();
+        for (const row of options) {
+          const label = row.querySelector('.option-label');
+          const key = row.querySelector('.value');
+          if (!label.value.trim()) {
+            invalid(label, 'Nhập tên lựa chọn.');
+            return false;
+          }
+          if (!checkKey(key, keys)) { return false; }
+          keys.add(key.value.trim());
+        }
+        return true;
+      }
+      function readDraftAttributes() {
+        const attributes = [];
+        const keys = new Set();
+        for (const card of $('attributes').children) {
+          const attr = readAttribute(card);
+          if (!attr.label) {
+            invalid(card.querySelector('.label'), 'Nhập tên thuộc tính.');
+            return null;
+          }
+          if (!checkKey(card.querySelector('.attribute-key'), keys)) { return null; }
+          if (attr.dataType === 'enum' && !checkOptions(card)) { return null; }
+          keys.add(attr.key);
+          attributes.push({ ...attr, sort: attributes.length });
+        }
+        return attributes;
+      }
+      function updateSaveControls(pending) {
+        saving = pending;
+        const partial = pendingAttributes.length > 0;
+        $('form').inert = saving || partial;
+        $('form').setAttribute('aria-busy', String(saving));
+        $('save').disabled = saving || partial;
+        $('save').textContent = saving && !partial ? 'Đang lưu…' : 'Lưu';
+        $('save').hidden = partial;
+        $('cancel').textContent = partial ? 'Đóng' : 'Hủy';
+        $('cancel').disabled = $('close').disabled = $('toggle').disabled = saving;
+        $('toggle').hidden = !editing || partial;
+        $('retry-attributes').disabled = saving;
+        $('retry-attributes').textContent = saving ? 'Đang lưu…' : 'Thử lại';
+        $('attribute-error').hidden = !partial;
+        const names = pendingAttributes.map(({ label, key }) => `“${label}” (${key})`).join(', ');
+        $('attribute-error-message').textContent = partial ? `Đã lưu loại mặt hàng. Chưa lưu được thuộc tính ${names}.` : '';
+      }
+      function waitForSave() {
+        return new Promise((resolve) => setTimeout(resolve, SAVE_DELAY_MS));
+      }
+      async function mockSaveType({ key, name, flags }) {
+        await waitForSave();
+        if (!editing && types.some((type) => type.key === key)) { return { status: CONFLICT }; }
+        const type = editing ?? { key, isActive: true, attributes: [], behaviors: {} };
+        type.name = name;
+        type.behaviors = { ...type.behaviors, ...flags };
+        if (!editing) { types.push(type); }
+        return { type };
+      }
+      function mockSaveAttribute(type, attribute) {
+        if (attribute.key === failAttributeKey) {
+          failAttributeKey = null;
+          return false;
+        }
+        const index = type.attributes.findIndex(({ key }) => key === attribute.key);
+        if (index === -1) { type.attributes.push(attribute); }
+        else { type.attributes[index] = attribute; }
+        return true;
+      }
+      async function saveAttributes(attributes, message) {
+        if (attributes.length) { await waitForSave(); }
+        pendingAttributes = attributes.filter((attribute) => !mockSaveAttribute(editing, attribute));
+        editing.attributes.sort((first, second) => first.sort - second.sort);
+        updateSaveControls(false);
+        if (!pendingAttributes.length) {
+          finish(message);
+          return;
+        }
+        $('detail-title').textContent = `Sửa ${editing.name}`;
+        $('retry-attributes').focus();
+        loadPage();
+      }
+      async function save() {
+        if (saving || pendingAttributes.length) { return; }
+        const key = $('key').value.trim();
+        const name = $('name').value.trim();
+        if (!name) { return invalid($('name'), 'Nhập tên loại mặt hàng.'); }
+        if (!checkKey($('key'))) { return; }
+        const attributes = readDraftAttributes();
+        if (!attributes) { return; }
+        const flags = Object.fromEntries(behaviors.map(({ key }) => [
+          key, $('behaviors').querySelector(`[value="${key}"]`).checked,
+        ]));
+        const message = editing ? 'Đã lưu loại mặt hàng.' : 'Đã thêm loại mặt hàng.';
+        updateSaveControls(true);
+        const result = await mockSaveType({ key, name, flags });
+        if (result.status === CONFLICT) {
+          updateSaveControls(false);
+          invalid($('key'), 'Khóa loại mặt hàng đã được dùng. Hãy chọn khóa khác.');
+          return;
+        }
+        editing = result.type;
+        await saveAttributes(attributes, message);
+      }
+      $('toggle').onclick = () => {
+        const action = editing.isActive ? 'Ngừng dùng' : 'Dùng lại';
+        ask(`${action} loại “${editing.name}”?`, 'Chỉ trạng thái của loại mặt hàng thay đổi. Các chỉnh sửa chưa lưu sẽ bị bỏ qua.', action, () => {
+          editing.isActive = !editing.isActive;
+          finish('Đã cập nhật trạng thái loại mặt hàng.');
+        });
+      };
+      function previewState(next) {
+        const example = types[0];
+        if (next === 'duplicate') {
+          openDetail(null);
+          $('name').value = example.name;
+          $('key').value = example.key;
+          return;
+        }
+        if (!['invalid', 'builder', 'partial'].includes(next)) { return; }
+        openDetail(example);
+        const existing = [...$('attributes').children].find((card) => card.querySelector('.attribute-key').value === 'production_date');
+        if (next !== 'invalid' && existing) {
+          if (next === 'partial') { failAttributeKey = 'production_date'; }
+          existing.querySelector('.label').focus();
+          return;
+        }
+        const card = appendAttribute();
+        card.querySelector('.label').value = 'Ngày sản xuất';
+        card.querySelector('.attribute-key').value = next === 'invalid' ? example.attributes[0].key : 'production_date';
+        card.querySelector('select').value = 'date';
+        if (next === 'partial') { failAttributeKey = 'production_date'; }
+        refresh();
+        card.querySelector('.label').focus();
+        if (next === 'invalid') { readDraftAttributes(); }
+      }
+
+      $('add').onclick = () => openDetail(null);
+      $('close').onclick = $('cancel').onclick = () => $('detail').close();
+      $('back').onclick = () => $('dialog').close();
+      $('detail').oncancel = (event) => {
+        if (saving) { event.preventDefault(); }
+      };
+      $('detail').onclose = () => {
+        document.body.classList.remove('modal-open');
+        if (!['ok', 'empty'].includes(state)) { setState('ok'); }
+        if (document.activeElement === document.body) { $('add').focus(); }
+      };
+      $('form').oninput = (event) => {
+        if (event.target.matches('[aria-invalid=true]')) { clearError(); }
+      };
+      $('form').onsubmit = async (event) => {
+        event.preventDefault();
+        clearError();
+        await save();
+      };
+      $('retry-attributes').onclick = async () => {
+        if (saving || !pendingAttributes.length) { return; }
+        updateSaveControls(true);
+        await saveAttributes(pendingAttributes, 'Đã lưu các thuộc tính còn lại.');
+      };
+      $('reload').onclick = () => setState('ok');
+      $('q').oninput = () => loadPage();
+      $('load-more').onclick = () => {
+        if (nextCursor !== null) { loadPage(nextCursor); }
+      };
+      $('status').onclick = (event) => {
+        const filter = event.target.closest('button')?.dataset.filter;
+        if (!filter) { return; }
+        setFilter(filter);
+        loadPage();
+      };
+      document.querySelector('.review').onclick = (event) => {
+        const next = event.target.closest('button')?.dataset.state;
+        if (!next) { return; }
+        $('q').value = '';
+        setFilter('all');
+        setState(next);
+        previewState(next);
+      };
+      $('theme').onclick = () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      function toggleMenu(compact) {
+        $('app').classList.toggle('compact', compact);
+        $('menu').setAttribute('aria-expanded', String(!compact));
+      }
+      const narrow = matchMedia('(max-width: 54rem)');
+      toggleMenu(narrow.matches);
+      narrow.onchange = () => toggleMenu(narrow.matches);
+      $('menu').onclick = () => toggleMenu(!$('app').classList.contains('compact'));
+      loadPage();
+      if (location.hash === '#edit') { openDetail(types[0]); }
+      if (location.hash === '#new') { openDetail(null); }
+    </script>
+    <script src="back-to-index.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>
