@@ -505,13 +505,15 @@
         list.className = 'dd-list';
         list.id = `${select.id}-list`;
         list.setAttribute('role', 'listbox');
-        list.setAttribute('aria-labelledby', select.labels[0].id || (select.labels[0].id = `${select.id}-label`));
+        const label = select.parentElement.querySelector(`label[for="${select.id}"]`);
+        label.id ||= `${select.id}-label`;
+        label.htmlFor = button.id;
+        list.setAttribute('aria-labelledby', label.id);
         list.hidden = true;
         button.setAttribute('aria-controls', list.id);
         select.classList.add('select-native');
         select.tabIndex = -1;
         select.setAttribute('aria-hidden', 'true');
-        select.labels[0].htmlFor = button.id;
         select.before(wrap);
         wrap.append(select, button, list);
         const options = () => [...select.options];
