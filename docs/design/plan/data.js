@@ -252,7 +252,7 @@ window.PLAN = (() => {
         mocks: ['a10-product-types.html'],
         routes: ['#/product-types'],
         docs: ['catalog'],
-        note: 'Màn web dùng 5 kiểu dữ liệu hiện có. 5 kiểu trong mock (văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh) chờ mở rộng contract, API và form A13.',
+        note: 'Đủ 10 kiểu thuộc tính (thêm văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh) ở contract, API, A10 và form A13. Ảnh chỉ lưu địa chỉ, chưa upload.',
       },
     ],
     [
@@ -472,7 +472,7 @@ window.PLAN = (() => {
           '4',
           'Loại mặt hàng và thuộc tính',
           'Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm.',
-          'Đã code màn web theo mock (5 kiểu dữ liệu hiện có); 5 kiểu mới chờ contract/API.',
+          'Đã code màn web theo mock với đủ 10 kiểu thuộc tính.',
           'done',
           ['A10'],
         ),
@@ -732,7 +732,6 @@ window.PLAN = (() => {
       left: [
         'Upload ảnh thật',
         'Bật/ẩn theo chi nhánh',
-        '5 kiểu thuộc tính mới (văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh): contract, API, form A13',
       ],
       docs: ['catalog'],
     },

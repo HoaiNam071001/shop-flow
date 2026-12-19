@@ -19,6 +19,13 @@ type Owned = Product & { organizationId: string };
 
 const withoutOwner = ({ organizationId: _owner, ...product }: Owned): Product => product;
 
+function containsValue(stored: unknown, filter: unknown): boolean {
+  if (Array.isArray(filter)) {
+    return Array.isArray(stored) && filter.every((value: unknown) => stored.includes(value));
+  }
+  return stored === filter;
+}
+
 /** In-memory stand-in for the database, with the same org scoping and unique sku / barcode. */
 export class MemoryProductStore implements ProductStore {
   private readonly products: Owned[] = [];
@@ -58,8 +65,8 @@ export class MemoryProductStore implements ProductStore {
           (product) => !filter.productTypeId || product.productTypeId === filter.productTypeId,
         )
         .filter((product) =>
-          Object.entries(filter.attributes ?? {}).every(
-            ([key, value]) => product.attributes[key] === value,
+          Object.entries(filter.attributes ?? {}).every(([key, value]) =>
+            containsValue(product.attributes[key], value),
           ),
         )
         .sort((a, b) => a.id.localeCompare(b.id))

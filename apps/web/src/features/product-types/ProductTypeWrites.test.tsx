@@ -10,9 +10,11 @@ import {
   conflict,
   fillNewType,
   mount,
+  MULTISELECT_ATTRIBUTE,
   openType,
   page,
   SECOND_ATTRIBUTE_ID,
+  selectAttributeType,
   TYPE,
   writes,
 } from './product-types-test-support';
@@ -22,54 +24,102 @@ afterEach(() => {
 });
 
 describe('A10 lưu loại mặt hàng và thuộc tính', () => {
-  it('tạo loại trước, gửi lựa chọn thuộc tính riêng và cập nhật bản xem trước', async () => {
+  it.each([ATTRIBUTE, MULTISELECT_ATTRIBUTE])(
+    'tạo thuộc tính $dataType với lựa chọn và bản xem trước',
+    async (attribute) => {
+      const request = mount((url, init) => {
+        if (init.method === 'POST') {
+          return Response.json(url.pathname.endsWith('/attributes') ? attribute : TYPE);
+        }
+        return page();
+      });
+      const dialog = await fillNewType();
+      await userEvent.click(dialog.getByRole('switch', { name: t('productTypes.recipe') }));
+      const card = await addDraft(attribute.label, attribute.key);
+      await selectAttributeType(card, attribute.dataType);
+      await userEvent.click(card.getByRole('button', { name: t('productTypes.addOption') }));
+      await userEvent.type(card.getByLabelText(t('productTypes.optionName')), 'Nóng');
+      await userEvent.type(card.getByLabelText(t('productTypes.optionKey')), 'hot');
+      await userEvent.click(card.getByRole('checkbox', { name: t('productTypes.required') }));
+      await userEvent.click(card.getByRole('checkbox', { name: t('productTypes.filterable') }));
+      const preview = dialog.getByRole('region', { name: t('productTypes.preview') });
+      if (attribute.dataType === 'multiselect') {
+        const checkbox = within(preview).getByRole('checkbox', { name: 'Nóng' });
+        await userEvent.click(checkbox);
+      } else {
+        await userEvent.click(within(preview).getByRole('combobox', { name: /Nhiệt độ \*/ }));
+        await userEvent.click(screen.getByRole('option', { name: 'Nóng' }));
+      }
+      expect(
+        within(preview).queryByRole('checkbox', { name: 'Nóng', checked: true }) !== null,
+      ).toBe(attribute.dataType === 'multiselect');
+      await userEvent.click(dialog.getByRole('button', { name: t('productTypes.save') }));
+      expect(await screen.findByText(t('productTypes.created'))).toBeVisible();
+      expect(writes(request.mock.calls)).toEqual([
+        {
+          path: '',
+          method: 'POST',
+          body: {
+            name: TYPE.name,
+            key: TYPE.key,
+            behaviors: { has_recipe: true, track_lot: false, track_serial: false },
+            attributes: [],
+          },
+        },
+        {
+          path: `/${TYPE.id}/attributes`,
+          method: 'POST',
+          body: {
+            key: attribute.key,
+            label: attribute.label,
+            dataType: attribute.dataType,
+            options: attribute.options,
+            required: true,
+            filterable: true,
+          },
+        },
+      ]);
+    },
+  );
+
+  it.each(['text', 'image'] as const)('tắt cờ lọc khi đổi sang kiểu %s', async (dataType) => {
+    const attribute = {
+      ...ATTRIBUTE,
+      dataType,
+      required: false,
+      options: undefined,
+      filterable: false,
+    };
     const request = mount((url, init) => {
       if (init.method === 'POST') {
-        return Response.json(url.pathname.endsWith('/attributes') ? ATTRIBUTE : TYPE);
+        return Response.json(url.pathname.endsWith('/attributes') ? attribute : TYPE);
       }
       return page();
     });
     const dialog = await fillNewType();
-    await userEvent.click(dialog.getByRole('switch', { name: t('productTypes.recipe') }));
-    const card = await addDraft(ATTRIBUTE.label, ATTRIBUTE.key);
-    await userEvent.click(
-      card.getByRole('combobox', { name: new RegExp(t('productTypes.dataType')) }),
+    const card = await addDraft(attribute.label, attribute.key);
+    const filter = card.getByRole('checkbox', { name: t('productTypes.filterable') });
+    await userEvent.click(filter);
+    await selectAttributeType(card, dataType);
+    expect(filter).toBeDisabled();
+    expect(filter).not.toBeChecked();
+    const preview = within(dialog.getByRole('region', { name: t('productTypes.preview') }));
+    const field = preview.getByRole('textbox', { name: attribute.label });
+    const image = '/demo/item.webp';
+    expect(field.tagName).toBe(dataType === 'text' ? 'TEXTAREA' : 'INPUT');
+    await userEvent.type(field, image);
+    expect(preview.queryAllByRole('img').map((element) => element.getAttribute('src'))).toEqual(
+      dataType === 'image' ? [image] : [],
     );
-    await userEvent.click(screen.getByRole('option', { name: t('productTypes.enum') }));
-    await userEvent.click(card.getByRole('button', { name: t('productTypes.addOption') }));
-    await userEvent.type(card.getByLabelText(t('productTypes.optionName')), 'Nóng');
-    await userEvent.type(card.getByLabelText(t('productTypes.optionKey')), 'hot');
-    await userEvent.click(card.getByRole('checkbox', { name: t('productTypes.required') }));
-    await userEvent.click(card.getByRole('checkbox', { name: t('productTypes.filterable') }));
-    const preview = dialog.getByRole('region', { name: t('productTypes.preview') });
-    await userEvent.click(within(preview).getByRole('combobox', { name: /Nhiệt độ \*/ }));
-    await userEvent.click(screen.getByRole('option', { name: 'Nóng' }));
     await userEvent.click(dialog.getByRole('button', { name: t('productTypes.save') }));
     expect(await screen.findByText(t('productTypes.created'))).toBeVisible();
-    expect(writes(request.mock.calls)).toEqual([
-      {
-        path: '',
-        method: 'POST',
-        body: {
-          name: TYPE.name,
-          key: TYPE.key,
-          behaviors: { has_recipe: true, track_lot: false, track_serial: false },
-          attributes: [],
-        },
-      },
-      {
-        path: `/${TYPE.id}/attributes`,
-        method: 'POST',
-        body: {
-          key: ATTRIBUTE.key,
-          label: ATTRIBUTE.label,
-          dataType: 'enum',
-          options: ATTRIBUTE.options,
-          required: true,
-          filterable: true,
-        },
-      },
-    ]);
+    expect(writes(request.mock.calls)[1]?.body).toEqual({
+      key: attribute.key,
+      label: attribute.label,
+      dataType,
+      filterable: false,
+      required: false,
+    });
   });
 
   it('gắn lỗi 409 vào ô khóa loại', async () => {

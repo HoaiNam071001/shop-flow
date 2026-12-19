@@ -31,6 +31,11 @@ enum AttributeDataType {
   boolean
   enum
   date
+  text
+  money
+  multiselect
+  url
+  image
 
   @@map("attribute_data_type")
 }

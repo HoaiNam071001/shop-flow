@@ -3,8 +3,29 @@ import { z } from 'zod';
 import { pageSchema } from './pagination';
 
 /** Kinds of value an attribute can hold. Adding a kind is a code change on purpose: it needs a validator. */
-export const ATTRIBUTE_DATA_TYPES = ['string', 'number', 'boolean', 'enum', 'date'] as const;
+export const ATTRIBUTE_DATA_TYPES = [
+  'string',
+  'text',
+  'number',
+  'money',
+  'boolean',
+  'enum',
+  'multiselect',
+  'date',
+  'url',
+  'image',
+] as const;
 export type AttributeDataType = (typeof ATTRIBUTE_DATA_TYPES)[number];
+
+export function attributeTypeHasOptions(dataType: AttributeDataType): boolean {
+  return dataType === 'enum' || dataType === 'multiselect';
+}
+
+export function attributeTypeCanFilter(dataType: AttributeDataType): boolean {
+  return dataType !== 'text' && dataType !== 'image';
+}
+
+export const ATTRIBUTE_NOT_FILTERABLE = 'This attribute cannot be used as a filter';
 
 export const CATALOG_KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 export const CATALOG_NAME_MAX_LENGTH = 120;
@@ -23,25 +44,29 @@ const attributeFields = {
   key: keySchema,
   label: nameSchema,
   dataType: z.enum(ATTRIBUTE_DATA_TYPES),
-  /** Allowed values. Required for `enum`, forbidden for every other kind. */
+  /** Allowed values for `enum` and `multiselect`. */
   options: z.array(enumOptionSchema).min(1).max(ENUM_OPTIONS_MAX).optional(),
   required: z.boolean().default(false),
-  /** Marks attributes the UI may offer as filters. Reserved for the GIN index work. */
+  /** Marks attributes that can be used as product filters. */
   filterable: z.boolean().default(false),
 };
 
-type OptionsRule = { dataType: AttributeDataType; options?: unknown[] | undefined };
+type OptionsRule = Pick<z.output<z.ZodObject<typeof attributeFields>>, 'dataType' | 'options'>;
 
 function optionsMatchType(value: OptionsRule, context: z.RefinementCtx): void {
-  const isEnum = value.dataType === 'enum';
-  if (isEnum && value.options === undefined) {
-    context.addIssue({ code: 'custom', path: ['options'], message: 'Enum needs options' });
+  const hasOptions = attributeTypeHasOptions(value.dataType);
+  if (hasOptions && value.options === undefined) {
+    context.addIssue({ code: 'custom', path: ['options'], message: 'This type needs options' });
   }
-  if (!isEnum && value.options !== undefined) {
-    context.addIssue({ code: 'custom', path: ['options'], message: 'Only enum has options' });
+  if (!hasOptions && value.options !== undefined) {
+    context.addIssue({
+      code: 'custom',
+      path: ['options'],
+      message: 'This type cannot have options',
+    });
   }
-  const values = (value.options ?? []) as { value: string }[];
-  if (new Set(values.map((option) => option.value)).size !== values.length) {
+  const values = value.options?.map((option) => option.value) ?? [];
+  if (new Set(values).size !== values.length) {
     context.addIssue({
       code: 'custom',
       path: ['options'],
@@ -53,7 +78,16 @@ function optionsMatchType(value: OptionsRule, context: z.RefinementCtx): void {
 export const attributeDefinitionInputSchema = z
   .object(attributeFields)
   .strict()
-  .superRefine(optionsMatchType);
+  .superRefine((value, context) => {
+    optionsMatchType(value, context);
+    if (value.filterable && !attributeTypeCanFilter(value.dataType)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['filterable'],
+        message: ATTRIBUTE_NOT_FILTERABLE,
+      });
+    }
+  });
 
 export const attributeDefinitionSchema = z.object({
   id: idSchema,

@@ -139,6 +139,9 @@ export const vi = {
   'catalog.retired': 'đã ngừng dùng',
   'catalog.required': '{label} *',
   'catalog.invalid': 'Vui lòng nhập giá trị hợp lệ.',
+  'catalog.vnd': '₫',
+  'catalog.attributeImageHint':
+    'Nhập URL HTTPS hoặc đường dẫn bắt đầu bằng /. Chưa hỗ trợ tải ảnh lên.',
   'catalog.empty': 'Không có thuộc tính.',
   'app.name': 'ShopFlow',
   'app.tagline': 'Nền tảng bán hàng và quản lý cho cửa hàng nhiều chi nhánh.',

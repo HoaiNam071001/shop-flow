@@ -1,14 +1,31 @@
-import type { AttributeDefinition } from '@shopflow/contracts';
+import type { AttributeDataType, AttributeDefinition } from '@shopflow/contracts';
 
-const controls = {
+type Control =
+  | 'text'
+  | 'textarea'
+  | 'number'
+  | 'money'
+  | 'date'
+  | 'checkbox'
+  | 'select'
+  | 'checkbox-group'
+  | 'url'
+  | 'image';
+
+const controls: Record<AttributeDataType, Control> = {
   string: 'text',
+  text: 'textarea',
   number: 'number',
+  money: 'money',
   date: 'date',
   boolean: 'checkbox',
   enum: 'select',
+  multiselect: 'checkbox-group',
+  url: 'url',
+  image: 'image',
 };
 
-export type AttributeFieldDescriptor = AttributeDefinition & { control: string };
+export type AttributeFieldDescriptor = AttributeDefinition & { control: Control };
 export type Attributes = Record<string, unknown>;
 
 export function attributeFields(

@@ -32,8 +32,8 @@ const ORIGIN: AttributeRule = {
 };
 
 describe('attribute definitions', () => {
-  it('when a type is enum then options are required', () => {
-    const input = { key: 'size', label: 'Size', dataType: 'enum' };
+  it.each(['enum', 'multiselect'])('when a type is %s then options are required', (dataType) => {
+    const input = { key: 'size', label: 'Size', dataType };
     expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
     expect(
       attributeDefinitionInputSchema.safeParse({ ...input, options: [{ value: 's', label: 'S' }] })
@@ -41,23 +41,37 @@ describe('attribute definitions', () => {
     ).toBe(true);
   });
 
-  it('when a type is not enum then options are refused', () => {
-    const input = {
-      key: 'weight',
-      label: 'Weight',
-      dataType: 'number',
-      options: [{ value: 'a', label: 'A' }],
-    };
-    expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
-  });
+  it.each(['string', 'text', 'number', 'money', 'boolean', 'date', 'url', 'image'])(
+    'when a type is %s then options are refused',
+    (dataType) => {
+      const input = {
+        key: 'weight',
+        label: 'Weight',
+        dataType,
+        options: [{ value: 'a', label: 'A' }],
+      };
+      expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+    },
+  );
 
-  it('when option values repeat then the definition is refused', () => {
-    const options = [
-      { value: 's', label: 'S' },
-      { value: 's', label: 'Small' },
-    ];
-    const input = { key: 'size', label: 'Size', dataType: 'enum', options };
-    expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+  it.each(['enum', 'multiselect'])(
+    'when %s option values repeat then the definition is refused',
+    (dataType) => {
+      const options = [
+        { value: 's', label: 'S' },
+        { value: 's', label: 'Small' },
+      ];
+      const input = { key: 'size', label: 'Size', dataType, options };
+      expect(attributeDefinitionInputSchema.safeParse(input).success).toBe(false);
+    },
+  );
+
+  it.each(['text', 'image'])('when %s is filterable then the definition is refused', (dataType) => {
+    const input = { key: 'detail', label: 'Detail', dataType };
+    expect(attributeDefinitionInputSchema.parse(input).filterable).toBe(false);
+    expect(attributeDefinitionInputSchema.safeParse({ ...input, filterable: true }).success).toBe(
+      false,
+    );
   });
 
   it.each(['Size', '1size', 'size-x', '', 'a'.repeat(41)])(

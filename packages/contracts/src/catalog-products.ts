@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
 import { CATALOG_KEY_PATTERN } from './catalog';
+import { ATTRIBUTE_URL_MAX_LENGTH, imageUrlSchema } from './catalog-links';
 import { nonNegativeMoneySchema } from './money';
 import { cursorQuerySchema, pageSchema } from './pagination';
+
+export { IMAGE_URL_MAX_LENGTH, imageUrlSchema } from './catalog-links';
 
 export const PRODUCT_STATUSES = ['draft', 'active', 'discontinued'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
@@ -109,17 +112,6 @@ export const variantSchema = z.object({
 
 // ---- products ----
 
-export const IMAGE_URL_MAX_LENGTH = 2048;
-
-/**
- * A product picture: an absolute https URL (object storage, CDN) or a path on the web app itself
- * (`/demo/products/banh-mi.webp`). Uploading is not built yet; this only stores where it lives.
- */
-export const imageUrlSchema = z
-  .string()
-  .max(IMAGE_URL_MAX_LENGTH)
-  .regex(/^(https:\/\/[^\s]+|\/[^/\s][^\s]*)$/, 'Use an https URL or a path starting with /');
-
 export const createProductSchema = z
   .object({
     productTypeId: idSchema,
@@ -160,7 +152,7 @@ export const productSchema = z.object({
   variants: z.array(variantSchema),
 });
 
-export const ATTRIBUTE_FILTER_VALUE_MAX = 200;
+export const ATTRIBUTE_FILTER_VALUE_MAX = ATTRIBUTE_URL_MAX_LENGTH;
 
 /**
  * `attributeKey` + `attributeValue` filter on one attribute of one product type, so the value can
@@ -171,7 +163,7 @@ export const productListQuerySchema = cursorQuerySchema
     categoryId: idSchema.optional(),
     status: z.enum(PRODUCT_STATUSES).optional(),
     productTypeId: idSchema.optional(),
-    attributeKey: z.string().min(1).max(ATTRIBUTE_FILTER_VALUE_MAX).optional(),
+    attributeKey: z.string().regex(CATALOG_KEY_PATTERN).optional(),
     attributeValue: z.string().min(1).max(ATTRIBUTE_FILTER_VALUE_MAX).optional(),
   })
   .superRefine((query, ctx) => {

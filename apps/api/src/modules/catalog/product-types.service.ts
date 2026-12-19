@@ -1,7 +1,9 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
+  ATTRIBUTE_NOT_FILTERABLE,
   ATTRIBUTES_PER_TYPE_MAX,
   ERROR_CODES,
+  attributeTypeCanFilter,
   type AttributeDefinition,
   type AttributeDefinitionInput,
   type CreateProductType,
@@ -74,6 +76,19 @@ export class ProductTypesService {
     attributeId: string,
     input: UpdateAttributeDefinition,
   ): Promise<AttributeDefinition> {
+    if (input.filterable === true) {
+      const type = await this.store.findProductType(organizationId, productTypeId);
+      const definition = type?.attributes.find(({ id }) => id === attributeId);
+      if (!definition) {
+        throw notFound('Attribute');
+      }
+      if (!attributeTypeCanFilter(definition.dataType)) {
+        throw new AppError(ERROR_CODES.VALIDATION_FAILED, 'Request validation failed', {
+          status: HttpStatus.BAD_REQUEST,
+          details: [{ path: 'filterable', message: ATTRIBUTE_NOT_FILTERABLE }],
+        });
+      }
+    }
     const updated = await this.store.updateAttribute(
       organizationId,
       productTypeId,

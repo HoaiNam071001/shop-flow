@@ -4,13 +4,30 @@ Kế hoạch: [04-data-model.md](04-data-model.md) mục 3.2 và [ADR-0004](adr/
 
 ## 1. Đã có
 
-| Thứ                   | Bảng / file                                                                | Ghi chú                                                                      |
-| --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Loại mặt hàng         | `product_types` (`key` duy nhất theo tổ chức, `behaviors` jsonb)           | `behaviors` là công tắc cho module khác (công thức, lô, serial...)           |
-| Định nghĩa thuộc tính | `attribute_definitions` (`data_type`: string, number, boolean, enum, date) | Không xóa, chỉ `deprecated`; `key` và `data_type` không đổi được sau khi tạo |
-| Danh mục              | `categories` (cây theo `parent_id`)                                        | Tối đa 5 cấp, 500 danh mục                                                   |
-| Validate thuộc tính   | `packages/contracts/src/catalog-attributes.ts` (`buildAttributesSchema`)   | Dùng chung API và form web: sinh Zod từ định nghĩa, từ chối khóa lạ          |
-| API                   | `apps/api/src/modules/catalog`                                             | Xem mục 2                                                                    |
+| Thứ                   | Bảng / file                                                              | Ghi chú                                                                      |
+| --------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Loại mặt hàng         | `product_types` (`key` duy nhất theo tổ chức, `behaviors` jsonb)         | `behaviors` là công tắc cho module khác (công thức, lô, serial...)           |
+| Định nghĩa thuộc tính | `attribute_definitions` (`data_type` có 10 kiểu)                         | Không xóa, chỉ `deprecated`; `key` và `data_type` không đổi được sau khi tạo |
+| Danh mục              | `categories` (cây theo `parent_id`)                                      | Tối đa 5 cấp, 500 danh mục                                                   |
+| Validate thuộc tính   | `packages/contracts/src/catalog-attributes.ts` (`buildAttributesSchema`) | Dùng chung API và form web: sinh Zod từ định nghĩa, từ chối khóa lạ          |
+| API                   | `apps/api/src/modules/catalog`                                           | Xem mục 2                                                                    |
+
+### Kiểu dữ liệu thuộc tính
+
+| Khóa          | Nhãn          | Giá trị trong `products.attributes`                                 | Cần `options` | Lọc được |
+| ------------- | ------------- | ------------------------------------------------------------------- | ------------- | -------- |
+| `string`      | Văn bản ngắn  | Chuỗi đã trim, 1–500 ký tự                                          | Không         | Có       |
+| `text`        | Văn bản dài   | Chuỗi đã trim, 1–2000 ký tự                                         | Không         | Không    |
+| `number`      | Số            | Số hữu hạn                                                          | Không         | Có       |
+| `money`       | Tiền (VND)    | Số nguyên an toàn không âm, tính theo đồng                          | Không         | Có       |
+| `boolean`     | Có hoặc không | `true` hoặc `false`                                                 | Không         | Có       |
+| `enum`        | Chọn một      | Một khóa trong `options[].value`                                    | Có            | Có       |
+| `multiselect` | Chọn nhiều    | Mảng 1–100 khóa trong `options[].value`, không trùng                | Có            | Có       |
+| `date`        | Ngày          | Chuỗi ngày dạng `YYYY-MM-DD`                                        | Không         | Có       |
+| `url`         | Đường dẫn     | URL HTTPS hợp lệ, tối đa 2000 ký tự                                 | Không         | Có       |
+| `image`       | Ảnh           | URL HTTPS hoặc đường dẫn nội bộ bắt đầu bằng `/`, tối đa 2048 ký tự | Không         | Không    |
+
+`enum` và `multiselect` cần 1–100 lựa chọn với khóa duy nhất. Các kiểu còn lại không nhận `options`. A10 xem trước cả 10 kiểu, A13 cho nhập giá trị theo định nghĩa. Với `image`, form nhập địa chỉ và hiển thị ảnh thu nhỏ khi địa chỉ hợp lệ. Chưa hỗ trợ tải ảnh lên.
 
 ## 2. API
 
@@ -35,7 +52,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - **Cây danh mục dùng `parent_id`, không dùng `ltree`.** Cây nhỏ (tối đa 500), luôn đọc cả cây, nên không cần extension. Chuyển sang `ltree` được nếu cần truy vấn con cháu trong SQL.
 - **Phân trang bằng cursor** (`cursor`, `limit`, cùng với mọi danh sách khác), không dùng `page`/`pageSize`.
 - **Catalog ở cấp tổ chức**, chưa có `branch_id`. Món riêng chi nhánh và bật/ẩn theo chi nhánh làm cùng sản phẩm (V2 theo kế hoạch).
-- Hai ràng buộc ở DB mà Prisma không diễn tả được, đặt trong migration: `enum` phải có `options` và ngược lại; danh mục không là cha của chính nó.
+- Migration đặt các CHECK ngoài Prisma: chỉ `enum` và `multiselect` phải có `options`, `text` và `image` không được bật `filterable`, và danh mục không là cha của chính nó.
 
 ## 4. Sản phẩm, biến thể, nhóm tùy chọn
 
@@ -63,7 +80,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 
 ## 6. Lọc theo thuộc tính, ảnh sản phẩm, dữ liệu demo
 
-- **Lọc theo thuộc tính**: `GET /catalog/products?productTypeId=…&attributeKey=…&attributeValue=…`. Chỉ thuộc tính có `filterable: true` mới lọc được; giá trị được đọc theo kiểu của thuộc tính (`true`/`false`, số, giá trị `enum` hợp lệ), sai kiểu trả 400. Truy vấn dùng `attributes @> {...}` trên GIN index `idx_products_attributes_gin` (`jsonb_path_ops`). Prisma không có toán tử `@>` nên trang id được chọn bằng SQL có tham số rồi nạp bằng Prisma.
+- **Lọc theo thuộc tính** với `GET /catalog/products?productTypeId=…&attributeKey=…&attributeValue=…`. Thuộc tính phải bật `filterable` và thuộc kiểu có thể lọc. Giá trị được đọc theo kiểu của thuộc tính rồi so khớp bằng, kể cả số nguyên `money` và chuỗi `url`. Với `multiselect`, gửi một khóa lựa chọn để tìm sản phẩm có chứa khóa đó, ví dụ `attributes @> '{"colors":["red"]}'`. Bộ lọc sai trả `400 VALIDATION_FAILED`. Truy vấn dùng `@>` trên GIN index `idx_products_attributes_gin` (`jsonb_path_ops`). Prisma không có toán tử `@>` nên trang id được chọn bằng SQL có tham số rồi nạp bằng Prisma.
 - **Ảnh sản phẩm**: cột `products.image_url` (URL https hoặc đường dẫn trong web app, ví dụ `/demo/products/banh-mi.webp`). Danh sách sản phẩm hiện ảnh thu nhỏ; danh sách trống hiện hình minh họa. Chưa có upload: cột này chỉ lưu ảnh nằm ở đâu.
 - **Dữ liệu demo**: `pnpm db:seed:demo` (sau `pnpm db:seed`) tạo 4 loại mặt hàng, 4 danh mục, nhóm size và 12 sản phẩm có ảnh. Chạy lại an toàn: sản phẩm có SKU đã tồn tại được bỏ qua; loại có sẵn được bổ sung thuộc tính còn thiếu, và nếu dữ liệu demo không khớp định nghĩa đang lưu thì dừng, không ghi gì. Chỉ dùng cho máy dev và ảnh chụp màn hình.
 - **Schema Prisma tách file**: `prisma/schema.prisma` (nền tảng, auth, audit) và `prisma/catalog.prisma`; `prisma.config.mts` trỏ Prisma vào cả thư mục `prisma/`.

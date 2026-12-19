@@ -15,7 +15,11 @@ function setup(
 ) {
   const onSubmit = vi.fn();
   render(<AttributesForm {...{ definitions, initialValues, submitting, onSubmit }} />);
-  return { user: userEvent.setup(), onSubmit, save: screen.getByRole('button') };
+  return {
+    user: userEvent.setup(),
+    onSubmit,
+    save: screen.getByRole('button', { name: t('catalog.save') }),
+  };
 }
 
 it('when required text is missing then blur shows an error and submit is blocked', async () => {
@@ -37,7 +41,8 @@ it('when valid attributes are submitted then values have contract types', async 
     definition('flag', { dataType: 'boolean' }),
     definition('day', { dataType: 'date' }),
   ]);
-  await user.selectOptions(screen.getByRole('combobox'), 'large');
+  await user.click(screen.getByRole('combobox'));
+  await user.click(screen.getByRole('option', { name: 'L' }));
   await user.type(screen.getByRole('spinbutton'), '12');
   await user.click(screen.getByRole('checkbox'));
   fireEvent.change(screen.getByLabelText('day'), { target: { value: '2026-01-01' } });
@@ -85,4 +90,78 @@ it('when attributes are retired then only stored values appear read-only and are
 
 it('when submitting then save is disabled', () => {
   expect(setup([definition('note')], {}, true).save).toBeDisabled();
+});
+
+const COLORS = [
+  { value: 'red', label: 'Đỏ' },
+  { value: 'blue', label: 'Xanh' },
+];
+
+it('submits normalized long text, integer money, multiple options, URL and internal image path', async () => {
+  const { user, onSubmit, save } = setup(
+    [
+      definition('note', { dataType: 'text' }),
+      definition('fee', { dataType: 'money' }),
+      definition('colors', { dataType: 'multiselect', required: true, options: COLORS }),
+      definition('link', { dataType: 'url' }),
+      definition('photo', { dataType: 'image' }),
+    ],
+    { colors: ['red'] },
+  );
+  const note = screen.getByRole('textbox', { name: 'note' });
+  expect(note.tagName).toBe('TEXTAREA');
+  await user.type(note, '  First{enter}Second  ');
+  const fee = screen.getByRole('spinbutton', { name: 'fee' });
+  expect(fee).toHaveAttribute('step', '1');
+  expect(fee).toHaveAttribute('min', '0');
+  expect(screen.getByText(t('catalog.vnd'))).toBeVisible();
+  await user.type(fee, '0');
+  expect(screen.getByRole('checkbox', { name: 'Đỏ' })).toBeChecked();
+  await user.click(screen.getByRole('checkbox', { name: 'Xanh' }));
+  const link = screen.getByRole('textbox', { name: 'link' });
+  expect(link).toHaveAttribute('type', 'url');
+  await user.type(link, 'https://example.com');
+  await user.type(screen.getByRole('textbox', { name: 'photo' }), '/demo/item.webp');
+  expect(screen.getByRole('img', { name: 'photo' })).toHaveAttribute('src', '/demo/item.webp');
+  await user.click(save);
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledWith({
+      note: 'First\nSecond',
+      fee: 0,
+      colors: ['red', 'blue'],
+      link: 'https://example.com',
+      photo: '/demo/item.webp',
+    });
+  });
+});
+
+it('blocks fractional money and an invalid image that has no preview', async () => {
+  const { user, onSubmit, save } = setup(
+    [definition('fee', { dataType: 'money' }), definition('photo', { dataType: 'image' })],
+    { fee: 1.5, photo: '//example.com/image.webp' },
+  );
+  expect(screen.queryByRole('img')).toBeNull();
+  await user.click(save);
+  expect(await screen.findAllByText(t('catalog.invalid'))).toHaveLength(2);
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+it('omits cleared optional selections and keeps a retired selection read-only', async () => {
+  const { user, onSubmit, save } = setup(
+    [
+      definition('colors', { dataType: 'multiselect', options: COLORS }),
+      definition('old', {
+        dataType: 'multiselect',
+        deprecated: true,
+        options: [{ value: 'gold', label: 'Vàng' }],
+      }),
+    ],
+    { colors: ['red'], old: ['gold'] },
+  );
+  await user.click(screen.getByRole('checkbox', { name: 'Đỏ' }));
+  expect(screen.getByRole('checkbox', { name: 'Vàng' })).toBeDisabled();
+  await user.click(save);
+  await waitFor(() => {
+    expect(onSubmit).toHaveBeenCalledWith({ old: ['gold'] });
+  });
 });

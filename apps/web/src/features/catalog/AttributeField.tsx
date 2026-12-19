@@ -1,12 +1,19 @@
-import { TextField } from '@shopflow/ui';
-import { useId, type ReactNode } from 'react';
+import { Dropdown } from '@shopflow/ui';
+import { type ReactNode } from 'react';
 import { useController, type Control } from 'react-hook-form';
+import { z } from 'zod';
 
-import { t } from '@/i18n';
+import { CheckboxGroup } from '@/components/CheckboxGroup';
+import { t, tf } from '@/i18n';
 
+import { BooleanAttribute } from './BooleanAttribute';
+import { ScalarAttribute } from './ScalarAttribute';
 import type { AttributeFieldDescriptor, Attributes } from './attribute-fields';
 
 type Props = { definition: AttributeFieldDescriptor; control: Control<Attributes> };
+
+const selectionSchema = z.array(z.string());
+const EMPTY_CHOICE = '';
 
 function useBinding({ definition, control }: Props) {
   const { key, required, deprecated } = definition;
@@ -14,54 +21,54 @@ function useBinding({ definition, control }: Props) {
     field: { value, ...input },
     fieldState,
   } = useController({ name: key, control });
-  const label = required
-    ? t('catalog.required').replace('{label}', () => definition.label)
-    : definition.label;
+  const label = required ? tf('catalog.required', { label: definition.label }) : definition.label;
   const error = fieldState.invalid ? t('catalog.invalid') : undefined;
   const hint = deprecated ? t('catalog.retired') : undefined;
-  const current = typeof value === 'string' || typeof value === 'number' ? value : '';
-  return { input, value, label, error, hint, current };
+  return { input, value, label, error, hint };
 }
 
 export function AttributeField({ definition, control }: Props): ReactNode {
-  const id = useId();
-  const { required, deprecated, options, control: type } = definition;
-  const { input, value, label, error, hint, current } = useBinding({ definition, control });
-  if (type !== 'select' && type !== 'checkbox') {
-    const textProps = { ...input, type, label, value: current, required, error, hint };
-    return <TextField {...textProps} readOnly={deprecated} />;
+  const { input, value, label, error, hint } = useBinding({ definition, control });
+  const { required, deprecated, options = [], control: kind } = definition;
+  const common = { label, error, hint, disabled: deprecated, onChange: input.onChange };
+  if (kind === 'checkbox') {
+    return (
+      <BooleanAttribute {...input} {...common} checked={value === true} aria-required={required} />
+    );
   }
-  const message = error ?? hint;
-  const messageId = `${id}-message`;
-  const props = {
-    ...input,
-    id,
-    disabled: deprecated,
-    'aria-invalid': error !== undefined,
-    'aria-describedby': message ? messageId : undefined,
-  };
+  if (kind === 'select') {
+    return (
+      <div onBlur={input.onBlur}>
+        <Dropdown
+          {...common}
+          value={typeof value === 'string' ? value : EMPTY_CHOICE}
+          options={
+            required ? options : [{ value: EMPTY_CHOICE, label: t('catalog.choose') }, ...options]
+          }
+          placeholder={t('catalog.choose')}
+        />
+      </div>
+    );
+  }
+  if (kind === 'checkbox-group') {
+    return (
+      <CheckboxGroup
+        {...common}
+        options={options}
+        value={selectionSchema.safeParse(value).data ?? []}
+        onBlur={input.onBlur}
+      />
+    );
+  }
+  const current = typeof value === 'string' || typeof value === 'number' ? value : '';
   return (
-    <div className="sf-field">
-      <label className="sf-label" htmlFor={id}>
-        {label}
-      </label>
-      {type === 'checkbox' ? (
-        <input {...props} type="checkbox" checked={value === true} aria-required={required} />
-      ) : (
-        <select {...props} className="sf-control" required={required} value={current}>
-          <option value="">{t('catalog.choose')}</option>
-          {options?.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      )}
-      {message ? (
-        <span id={messageId} className={error ? 'sf-error' : 'sf-hint'}>
-          {message}
-        </span>
-      ) : null}
-    </div>
+    <ScalarAttribute
+      {...input}
+      {...{ label, error, hint }}
+      kind={kind}
+      value={current}
+      required={required}
+      readOnly={deprecated}
+    />
   );
 }

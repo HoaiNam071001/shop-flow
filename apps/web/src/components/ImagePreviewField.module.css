@@ -1,0 +1,6 @@
+.thumbnail {
+  width: var(--size-touch-lg);
+  height: var(--size-touch-lg);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}

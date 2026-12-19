@@ -7,6 +7,9 @@ export function formDefaults(fields: AttributeFieldDescriptor[], initial: Attrib
       if (dataType === 'boolean') {
         return [key, value ?? (required ? false : null)];
       }
+      if (dataType === 'multiselect') {
+        return [key, value ?? []];
+      }
       return [key, value ?? ''];
     }),
   );
@@ -16,15 +19,18 @@ export function toAttributes(fields: AttributeFieldDescriptor[], values: Attribu
   const result: Attributes = {};
   for (const { key, dataType } of fields) {
     const value = values[key];
-    if (
-      value === undefined ||
-      value === null ||
-      (typeof value === 'string' && value.trim() === '') ||
-      Number.isNaN(value)
-    ) {
+    if (isBlank(value)) {
       continue;
     }
-    result[key] = dataType === 'number' && typeof value === 'string' ? Number(value) : value;
+    if (dataType === 'multiselect' && Array.isArray(value) && value.length === 0) {
+      continue;
+    }
+    const numeric = dataType === 'number' || dataType === 'money';
+    result[key] = numeric && typeof value === 'string' ? Number(value) : value;
   }
   return result;
+}
+
+function isBlank(value: unknown): boolean {
+  return value == null || Number.isNaN(value) || (typeof value === 'string' && value.trim() === '');
 }

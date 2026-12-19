@@ -31,7 +31,12 @@ export {
 } from './auth';
 export { PERMISSIONS, permissionKeySchema, type PermissionKey } from './permissions';
 export * from './catalog';
-export { buildAttributesSchema, type AttributeRule } from './catalog-attributes';
+export * from './catalog-attributes';
+export {
+  ATTRIBUTE_URL_MAX_LENGTH,
+  attributeImageSchema,
+  attributeUrlSchema,
+} from './catalog-links';
 export * from './catalog-products';
 export * from './catalog-prices';
 export * from './catalog-modifiers';

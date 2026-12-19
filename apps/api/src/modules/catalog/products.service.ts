@@ -80,28 +80,26 @@ export class ProductsService {
   async create(organizationId: string, userId: string, input: CreateProduct): Promise<Product> {
     const type = await this.activeType(organizationId, input.productTypeId);
     await this.assertCategory(organizationId, input.categoryId);
-    this.assertAttributes(type, input.attributes);
+    const attributes = this.parseAttributes(type, input.attributes);
     const groups = await this.groupsFor(organizationId, input.optionGroupIds);
     const problem = variantProblem(groups, input.variants);
     if (problem) {
       throw invalid(problem);
     }
-    return this.products.create(organizationId, userId, input);
+    return this.products.create(organizationId, userId, { ...input, attributes });
   }
 
   async update(organizationId: string, id: string, input: UpdateProduct): Promise<Product> {
     const product = await this.get(organizationId, id);
-    if (input.attributes !== undefined) {
-      const type = await this.catalog.findProductType(organizationId, product.productTypeId);
-      this.assertAttributes(type, input.attributes);
-    }
+    const attributes = await this.updatedAttributes(organizationId, product, input.attributes);
     if (input.categoryId !== undefined) {
       await this.assertCategory(organizationId, input.categoryId);
     }
     if (input.status !== undefined && input.status !== product.status) {
       this.assertCanChangeStatus(product, input.status);
     }
-    const updated = await this.products.update(organizationId, id, input);
+    const patch = attributes === undefined ? input : { ...input, attributes };
+    const updated = await this.products.update(organizationId, id, patch);
     if (!updated) {
       throw notFound('Product');
     }
@@ -190,7 +188,22 @@ export class ProductsService {
     return result.match;
   }
 
-  private assertAttributes(type: ProductType | null, attributes: Record<string, unknown>): void {
+  private async updatedAttributes(
+    organizationId: string,
+    product: Product,
+    attributes: UpdateProduct['attributes'],
+  ): Promise<UpdateProduct['attributes']> {
+    if (attributes === undefined) {
+      return undefined;
+    }
+    const type = await this.catalog.findProductType(organizationId, product.productTypeId);
+    return this.parseAttributes(type, attributes);
+  }
+
+  private parseAttributes(
+    type: ProductType | null,
+    attributes: Record<string, unknown>,
+  ): Record<string, unknown> {
     if (!type) {
       throw notFound('Product type');
     }
@@ -198,6 +211,7 @@ export class ProductsService {
     if (!result.success) {
       throw invalid('Attributes do not match the product type', result.error.issues);
     }
+    return result.data;
   }
 
   private async groupsFor(organizationId: string, ids: readonly string[]): Promise<OptionGroup[]> {

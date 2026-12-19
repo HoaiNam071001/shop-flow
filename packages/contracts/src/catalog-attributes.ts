@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-import { type AttributeDefinition } from './catalog';
+import { ENUM_OPTIONS_MAX, type AttributeDefinition } from './catalog';
+import { attributeImageSchema, attributeUrlSchema } from './catalog-links';
+import { nonNegativeMoneySchema } from './money';
 
 /** The part of a definition that decides how a value is validated. */
 export type AttributeRule = Pick<
@@ -8,28 +10,59 @@ export type AttributeRule = Pick<
   'key' | 'dataType' | 'options' | 'required' | 'deprecated'
 >;
 
-const ATTRIBUTE_TEXT_MAX_LENGTH = 500;
+export const ATTRIBUTE_STRING_MAX_LENGTH = 500;
+export const ATTRIBUTE_TEXT_MAX_LENGTH = 2000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+export function attributeOptionSchema(options: AttributeRule['options']): z.ZodType<string> {
+  const allowed = new Set(options?.map(({ value }) => value));
+  return z
+    .string()
+    .min(1)
+    .refine((value) => allowed.has(value), 'Not an allowed option');
+}
+
 function valueSchemaFor(rule: AttributeRule): z.ZodType {
-  switch (rule.dataType) {
-    case 'string':
-      return z.string().trim().min(1).max(ATTRIBUTE_TEXT_MAX_LENGTH);
-    case 'number':
-      return z.number().finite();
-    case 'boolean':
-      return z.boolean();
-    case 'date':
+  const { dataType, options } = rule;
+  if (dataType === 'enum' || dataType === 'multiselect') {
+    return selectionSchemaFor(dataType, options);
+  }
+  return scalarSchemas[dataType];
+}
+
+const scalarSchemas: Record<
+  Exclude<AttributeRule['dataType'], 'enum' | 'multiselect'>,
+  z.ZodType
+> = {
+  string: z.string().trim().min(1).max(ATTRIBUTE_STRING_MAX_LENGTH),
+  text: z.string().trim().min(1).max(ATTRIBUTE_TEXT_MAX_LENGTH),
+  number: z.number().finite(),
+  money: nonNegativeMoneySchema,
+  boolean: z.boolean(),
+  date: z
+    .string()
+    .regex(ISO_DATE)
+    .refine((text) => !Number.isNaN(Date.parse(text))),
+  url: attributeUrlSchema,
+  image: attributeImageSchema,
+};
+
+function selectionSchemaFor(
+  dataType: 'enum' | 'multiselect',
+  options: AttributeRule['options'],
+): z.ZodType {
+  const option = attributeOptionSchema(options);
+  switch (dataType) {
+    case 'enum':
+      return option;
+    case 'multiselect':
       return z
-        .string()
-        .regex(ISO_DATE)
-        .refine((text) => !Number.isNaN(Date.parse(text)));
-    case 'enum': {
-      const allowed = (rule.options ?? []).map((option) => option.value);
-      return z.string().refine((text) => allowed.includes(text), 'Not an allowed option');
-    }
+        .array(option)
+        .min(1)
+        .max(ENUM_OPTIONS_MAX)
+        .refine((values) => new Set(values).size === values.length, 'Selections must be unique');
     default: {
-      const unreachable: never = rule.dataType;
+      const unreachable: never = dataType;
       throw new Error(`Unhandled attribute type ${String(unreachable)}`);
     }
   }

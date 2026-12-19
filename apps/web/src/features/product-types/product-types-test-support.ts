@@ -1,4 +1,4 @@
-import type { AttributeDefinition, ProductType } from '@shopflow/contracts';
+import type { AttributeDataType, AttributeDefinition, ProductType } from '@shopflow/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within, type queries } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -35,6 +35,21 @@ export const ATTRIBUTE: AttributeDefinition = {
   deprecated: false,
   sort: 0,
 };
+
+export const MULTISELECT_ATTRIBUTE: AttributeDefinition = {
+  ...ATTRIBUTE,
+  dataType: 'multiselect',
+};
+
+export async function selectAttributeType(
+  card: ReturnType<typeof within<typeof queries>>,
+  dataType: AttributeDataType,
+): Promise<void> {
+  await userEvent.click(
+    card.getByRole('combobox', { name: new RegExp(t('productTypes.dataType')) }),
+  );
+  await userEvent.click(screen.getByRole('option', { name: t(`productTypes.${dataType}`) }));
+}
 
 type Respond = (url: URL, init: RequestInit) => Response;
 type Request = [url: string, init: RequestInit];
