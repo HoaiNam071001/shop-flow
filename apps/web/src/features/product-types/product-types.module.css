@@ -6,6 +6,10 @@
   min-width: 0;
 }
 
+.page {
+  gap: var(--space-5);
+}
+
 .filters,
 .line,
 .footer,
@@ -17,7 +21,12 @@
 }
 
 .filters {
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-4);
+}
+
+.filters > :global(.sf-seg) {
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .search {
@@ -30,6 +39,7 @@
 }
 
 .hint,
+.attributeCount,
 .error {
   display: block;
   color: var(--text-secondary);
@@ -45,6 +55,11 @@
   display: block;
   color: var(--text-secondary);
   font: var(--type-mono);
+}
+
+.key,
+.attributeCount {
+  margin-block-start: var(--space-1);
 }
 
 .page tbody tr {

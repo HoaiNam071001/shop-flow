@@ -20,7 +20,7 @@ function attributeSummary({ attributes }: ProductType): ReactNode {
   return labels.length ? (
     <>
       {labels.join(', ')}
-      <span className={styles.hint}>
+      <span className={styles.attributeCount}>
         {tf('productTypes.attributeSummary', { count: labels.length })}
       </span>
     </>
