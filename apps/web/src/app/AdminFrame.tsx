@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 import { AdminShell } from '@/features/admin-shell';
 import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
+import { CategoriesScreen } from '@/features/categories';
 import { HealthBadge } from '@/features/health';
 import { ProductTypesScreen } from '@/features/product-types';
 import { RolesScreen } from '@/features/roles';
@@ -87,6 +88,15 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       return <RolesScreen token={token} userId={user.id} frame={frame} />;
     case 'productTypes':
       return <ProductTypesScreen token={token} userId={user.id} frame={frame} />;
+    case 'categories':
+      return (
+        <CategoriesScreen
+          token={token}
+          userId={user.id}
+          manage={permissions.has(PERMISSIONS.CATALOG_MANAGE)}
+          frame={frame}
+        />
+      );
     case 'catalog':
       return frame(
         null,

@@ -22,7 +22,7 @@ export type AdminScreen = {
   page: AdminPage;
 };
 
-export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes';
+export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes' | 'categories';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -52,8 +52,8 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         label: 'nav.categories',
         icon: 'layers',
         href: ROUTES.categories,
-        permission: PERMISSIONS.CATALOG_MANAGE,
-        page: 'catalog',
+        permission: PERMISSIONS.MENU_VIEW,
+        page: 'categories',
       },
       {
         id: 'A14-options',
@@ -120,6 +120,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
 /** Name of each permission a screen in this table can require, for the C05 403 page. */
 export const PERMISSION_LABELS: Partial<Record<PermissionKey, MessageKey>> = {
   [PERMISSIONS.CATALOG_MANAGE]: 'permission.catalog.manage',
+  [PERMISSIONS.MENU_VIEW]: 'categories.permission',
   [PERMISSIONS.TABLE_VIEW]: 'permission.table.view',
   [PERMISSIONS.BRANCH_MANAGE]: 'permission.branch.manage',
   [PERMISSIONS.USER_MANAGE]: 'permission.user.manage',

@@ -260,13 +260,13 @@ window.PLAN = (() => {
       'Danh mục',
       'MVP',
       'approved',
-      'old',
-      'Dựng lại theo mock (Codex đang làm)',
+      'yes',
+      'Xong',
       {
         mocks: ['a11-categories.html'],
         routes: ['#/categories'],
         docs: ['catalog'],
-        note: 'Mock đã duyệt. Màn code hiện tại là giao diện cũ, chưa theo mock.',
+        note: 'Cây danh mục có kéo thả đổi thứ tự và chuyển cấp, nút ↑↓ cho bàn phím, cột số sản phẩm (cộng cả danh mục con).',
       },
     ],
     [
@@ -481,8 +481,8 @@ window.PLAN = (() => {
           '5',
           'Danh mục',
           'Sản phẩm xếp vào danh mục; POS lọc theo danh mục.',
-          'Làm mock → dựng lại.',
-          'todo',
+          'Đã code màn web theo mock, có kéo thả.',
+          'done',
           ['A11'],
         ),
         step(

@@ -5,11 +5,12 @@ import { useState, type ReactNode } from 'react';
 import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 import { getJson } from '@/lib/api-client';
+import { useCategories } from '@/lib/categories-query';
 
 import { ListFilters } from './ListFilters';
 import { ProductTable } from './ProductTable';
 import styles from './catalog.module.css';
-import { products, useCategories, type Access } from './data';
+import { products, type Access } from './data';
 function useProducts({ userId, token }: Access, status: string, categoryId: string) {
   return useInfiniteQuery({
     queryKey: [products, userId, status, categoryId],

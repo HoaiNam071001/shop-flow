@@ -79,6 +79,7 @@ let app: INestApplication | undefined;
 export async function startCatalog(): Promise<{ server: Server }> {
   const catalog = new MemoryCatalogStore();
   const products = new MemoryProductStore(catalog);
+  catalog.setProductCounter((org, id) => products.countInCategory(org, id));
   const moduleRef = await Test.createTestingModule({
     controllers: [
       CatalogController,

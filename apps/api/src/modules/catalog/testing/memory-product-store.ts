@@ -75,6 +75,12 @@ export class MemoryProductStore implements ProductStore {
     );
   }
 
+  countInCategory(organizationId: string, categoryId: string): number {
+    return this.products.filter(
+      (product) => product.organizationId === organizationId && product.categoryId === categoryId,
+    ).length;
+  }
+
   variants(org: string): Variant[] {
     return this.products.filter((p) => p.organizationId === org).flatMap((p) => p.variants);
   }

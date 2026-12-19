@@ -1,5 +1,4 @@
 import {
-  categorySchema,
   modifierGroupPageSchema,
   type ModifierGroup,
   optionGroupPageSchema,
@@ -15,7 +14,6 @@ export type Access = { token: string; userId: string; manage: boolean; branchIds
 export const products = `${CATALOG_API}/products`;
 export const productPath = (id: string): string => `${products}/${id}`;
 export const variantsPath = (id: string): string => `${productPath(id)}/variants`;
-export const categories = `${CATALOG_API}/categories`;
 export const groups = `${CATALOG_API}/option-groups`;
 type Request = { token: string; signal: AbortSignal };
 export async function all<T>(
@@ -34,15 +32,6 @@ export async function all<T>(
         : path + '?' + new URLSearchParams({ cursor: page.nextCursor }).toString();
   }
   return result;
-}
-export function useCategories({
-  token,
-  userId,
-}: Access): ReturnType<typeof useQuery<z.infer<typeof categorySchema>[]>> {
-  return useQuery({
-    queryKey: [categories, userId],
-    queryFn: ({ signal }) => getJson(categories, categorySchema.array(), { token, signal }),
-  });
 }
 export async function editorData(id: string | undefined, options: Request): Promise<EditorData> {
   const [product, definitions, optionsList] = await Promise.all([

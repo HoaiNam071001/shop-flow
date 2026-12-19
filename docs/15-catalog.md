@@ -44,7 +44,7 @@ Tất cả cần đăng nhập. Mọi truy vấn lọc theo `organization_id` c�
 | `POST /catalog/categories`                                    | `catalog.manage` |
 | `PATCH /catalog/categories/:id` (đổi tên, sắp xếp, di chuyển) | `catalog.manage` |
 
-Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng khóa, quá 50 thuộc tính, quá 5 cấp, di chuyển danh mục vào chính nó hoặc con cháu nó).
+Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng khóa, quá 50 thuộc tính, quá 5 cấp, di chuyển danh mục vào chính nó hoặc con cháu nó). Với danh mục, `409` mang mã riêng: `CATEGORY_DEPTH_EXCEEDED`, `CATEGORY_CYCLE`, `CATEGORY_LIMIT_REACHED`, `CATEGORY_DUPLICATE_NAME` (trùng tên trong cùng cấp cha). `GET /catalog/categories` trả thêm `productCount` (số sản phẩm gắn trực tiếp vào danh mục; màn A11 tự cộng cây con).
 
 ## 3. Khác với kế hoạch ban đầu
 

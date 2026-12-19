@@ -171,6 +171,7 @@ export const categorySchema = z.object({
   parentId: idSchema.nullable(),
   name: z.string(),
   sort: z.number().int(),
+  productCount: z.number().int().nonnegative().default(0),
 });
 
 export type AttributeDefinitionInput = z.infer<typeof attributeDefinitionInputSchema>;

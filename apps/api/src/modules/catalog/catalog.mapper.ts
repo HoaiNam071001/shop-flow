@@ -41,10 +41,11 @@ export function toProductType(row: ProductTypeRow): ProductType {
   });
 }
 
-export function toCategory(row: Prisma.CategoryGetPayload<object>): Category {
+export function toCategory(row: Prisma.CategoryGetPayload<object>, productCount: number): Category {
   return categorySchema.parse({
     id: row.id,
     parentId: row.parentId,
+    productCount,
     isActive: row.isActive,
     name: row.name,
     sort: row.sort,

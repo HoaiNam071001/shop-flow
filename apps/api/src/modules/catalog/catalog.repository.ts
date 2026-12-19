@@ -17,6 +17,10 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { PRODUCT_TYPE_INCLUDE, toAttribute, toCategory, toProductType } from './catalog.mapper';
 import { type CatalogStore } from './catalog.types';
 
+function categoryProductCount(organizationId: string) {
+  return { _count: { select: { products: { where: { organizationId } } } } };
+}
+
 @Injectable()
 export class CatalogRepository implements CatalogStore {
   constructor(private readonly prisma: PrismaService) {}
@@ -131,14 +135,27 @@ export class CatalogRepository implements CatalogStore {
       orderBy: [{ sort: 'asc' }, { name: 'asc' }, { id: 'asc' }],
       take: CATEGORY_MAX_COUNT,
     });
-    return rows.map(toCategory);
+    if (rows.length === 0) {
+      return [];
+    }
+    const grouped = await this.prisma.product.groupBy({
+      by: ['categoryId'],
+      where: { organizationId, categoryId: { in: rows.map(({ id }) => id) } },
+      _count: { _all: true },
+    });
+    const counts = new Map(grouped.map(({ categoryId, _count }) => [categoryId, _count._all]));
+    return rows.map((row) => toCategory(row, counts.get(row.id) ?? 0));
   }
 
   async createCategory(
     organizationId: string,
     input: { name: string; parentId: string | null; sort: number },
   ): Promise<Category> {
-    return toCategory(await this.prisma.category.create({ data: { organizationId, ...input } }));
+    const row = await this.prisma.category.create({
+      data: { organizationId, ...input },
+      include: categoryProductCount(organizationId),
+    });
+    return toCategory(row, row._count.products);
   }
 
   async updateCategory(
@@ -153,6 +170,10 @@ export class CatalogRepository implements CatalogStore {
     if (changed.count === 0) {
       return null;
     }
-    return toCategory(await this.prisma.category.findUniqueOrThrow({ where: { id } }));
+    const row = await this.prisma.category.findUniqueOrThrow({
+      where: { id, organizationId },
+      include: categoryProductCount(organizationId),
+    });
+    return toCategory(row, row._count.products);
   }
 }

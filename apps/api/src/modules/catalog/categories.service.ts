@@ -5,6 +5,7 @@ import {
   ERROR_CODES,
   type Category,
   type CreateCategory,
+  type ErrorCode,
   type UpdateCategory,
 } from '@shopflow/contracts';
 
@@ -14,13 +15,27 @@ import { CATALOG_STORE } from './catalog.constants';
 import { type CatalogStore } from './catalog.types';
 import { indexCategories, isInSubtree, levelOf, subtreeHeight } from './category-tree';
 
-const rejected = (
-  code: typeof ERROR_CODES.NOT_FOUND | typeof ERROR_CODES.CONFLICT,
-  message: string,
-): AppError =>
-  new AppError(code, message, {
-    status: code === ERROR_CODES.NOT_FOUND ? HttpStatus.NOT_FOUND : HttpStatus.CONFLICT,
-  });
+const notFound = (message: string): AppError =>
+  new AppError(ERROR_CODES.NOT_FOUND, message, { status: HttpStatus.NOT_FOUND });
+
+const conflict = (code: ErrorCode, message: string): AppError =>
+  new AppError(code, message, { status: HttpStatus.CONFLICT });
+
+const tooDeep = (): AppError =>
+  conflict(ERROR_CODES.CATEGORY_DEPTH_EXCEEDED, 'Categories are nested too deeply');
+
+function assertNameAvailable(
+  all: readonly Category[],
+  candidate: { id?: string; name: string; parentId: string | null },
+): void {
+  const duplicate = all.some(
+    (row) =>
+      row.id !== candidate.id && row.parentId === candidate.parentId && row.name === candidate.name,
+  );
+  if (duplicate) {
+    throw conflict(ERROR_CODES.CATEGORY_DUPLICATE_NAME, 'A sibling category already has this name');
+  }
+}
 
 @Injectable()
 export class CategoriesService {
@@ -34,31 +49,37 @@ export class CategoriesService {
   async create(organizationId: string, input: CreateCategory): Promise<Category> {
     const all = await this.store.listCategories(organizationId);
     if (all.length >= CATEGORY_MAX_COUNT) {
-      throw rejected(ERROR_CODES.CONFLICT, 'Too many categories');
+      throw conflict(ERROR_CODES.CATEGORY_LIMIT_REACHED, 'Too many categories');
     }
     if (input.parentId !== null) {
       const index = indexCategories(all);
       if (!index.has(input.parentId)) {
-        throw rejected(ERROR_CODES.NOT_FOUND, 'Parent category not found');
+        throw notFound('Parent category not found');
       }
       if (levelOf(index, input.parentId) + 1 > CATEGORY_MAX_DEPTH) {
-        throw rejected(ERROR_CODES.CONFLICT, 'Categories are nested too deeply');
+        throw tooDeep();
       }
     }
+    assertNameAvailable(all, input);
     return this.store.createCategory(organizationId, input);
   }
 
   async update(organizationId: string, id: string, input: UpdateCategory): Promise<Category> {
     const all = await this.store.listCategories(organizationId);
-    if (!all.some((category) => category.id === id)) {
-      throw rejected(ERROR_CODES.NOT_FOUND, 'Category not found');
+    const current = all.find((category) => category.id === id);
+    if (!current) {
+      throw notFound('Category not found');
     }
     if (input.parentId !== undefined) {
       this.assertCanMove(all, id, input.parentId);
     }
+    const { name = current.name, parentId = current.parentId } = input;
+    if (name !== current.name || parentId !== current.parentId) {
+      assertNameAvailable(all, { id, name, parentId });
+    }
     const updated = await this.store.updateCategory(organizationId, id, input);
     if (!updated) {
-      throw rejected(ERROR_CODES.NOT_FOUND, 'Category not found');
+      throw notFound('Category not found');
     }
     return updated;
   }
@@ -69,13 +90,13 @@ export class CategoriesService {
     }
     const index = indexCategories(all);
     if (!index.has(parentId)) {
-      throw rejected(ERROR_CODES.NOT_FOUND, 'Parent category not found');
+      throw notFound('Parent category not found');
     }
     if (isInSubtree(index, id, parentId)) {
-      throw rejected(ERROR_CODES.CONFLICT, 'A category cannot be moved under itself');
+      throw conflict(ERROR_CODES.CATEGORY_CYCLE, 'A category cannot be moved under itself');
     }
     if (levelOf(index, parentId) + 1 + subtreeHeight(all, id) > CATEGORY_MAX_DEPTH) {
-      throw rejected(ERROR_CODES.CONFLICT, 'Categories are nested too deeply');
+      throw tooDeep();
     }
   }
 }

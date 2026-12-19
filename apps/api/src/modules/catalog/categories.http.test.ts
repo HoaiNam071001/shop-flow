@@ -1,19 +1,23 @@
-import { CATEGORY_MAX_DEPTH } from '@shopflow/contracts';
+import type { Server } from 'node:http';
+
+import { CATEGORY_MAX_DEPTH, ERROR_CODES, categorySchema } from '@shopflow/contracts';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
 import { CASHIER, ORG_B, startCatalog } from './testing/catalog-fixtures';
-
-type Server = Parameters<typeof request>[0];
+import { createCoffeeType } from './testing/catalog-seed';
 
 async function category(
   server: Server,
   name: string,
   parentId: string | null = null,
+  org?: string,
 ): Promise<string> {
-  const response = await request(server).post('/catalog/categories').send({ name, parentId });
+  const call = request(server).post('/catalog/categories');
+  const response = await (org ? call.set('x-test-org', org) : call).send({ name, parentId });
   expect(response.status).toBe(201);
-  return (response.body as { id: string }).id;
+  expect(response.body).toHaveProperty('productCount', 0);
+  return categorySchema.parse(response.body).id;
 }
 
 async function chain(server: Server, length: number): Promise<string[]> {
@@ -22,6 +26,19 @@ async function chain(server: Server, length: number): Promise<string[]> {
     ids.push(await category(server, `level ${String(level)}`, ids.at(-1) ?? null));
   }
   return ids;
+}
+
+async function addCountedProduct(server: Server, categoryId: string, org?: string): Promise<void> {
+  const type = await createCoffeeType(server, org);
+  const call = request(server).post('/catalog/products');
+  const response = await (org ? call.set('x-test-org', org) : call).send({
+    productTypeId: type.id,
+    categoryId,
+    name: 'Cà phê sữa',
+    attributes: { grade: 'a' },
+    variants: [{ sku: 'CF-01', basePrice: 25000 }],
+  });
+  expect(response.status).toBe(201);
 }
 
 describe('categories', () => {
@@ -39,6 +56,45 @@ describe('categories', () => {
         expect.objectContaining({ id: iced, parentId: coffee }),
       ]),
     );
+  });
+
+  it('when products belong to categories then counts are direct and scoped to the organization', async () => {
+    const { server } = await startCatalog();
+    const parent = await category(server, 'Đồ uống');
+    const child = await category(server, 'Cà phê', parent);
+    const foreign = await category(server, 'Cà phê', null, ORG_B);
+    await addCountedProduct(server, child);
+    await addCountedProduct(server, foreign, ORG_B);
+
+    const own = await request(server).get('/catalog/categories');
+    const other = await request(server).get('/catalog/categories').set('x-test-org', ORG_B);
+    const updated = await request(server).patch(`/catalog/categories/${child}`).send({ sort: 1 });
+
+    expect(own.status).toBe(200);
+    expect(own.body).toHaveLength(2);
+    expect(own.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: parent, productCount: 0 }),
+        expect.objectContaining({ id: child, productCount: 1 }),
+      ]),
+    );
+    expect(other.status).toBe(200);
+    expect(other.body).toEqual([expect.objectContaining({ id: foreign, productCount: 1 })]);
+    expect(updated.status).toBe(200);
+    expect(updated.body).toMatchObject({ id: child, productCount: 1 });
+  });
+
+  it('when a sibling already has the name then the API returns a name conflict', async () => {
+    const { server } = await startCatalog();
+    await category(server, 'Đồ uống');
+    const sibling = await category(server, 'Đồ ăn');
+
+    const response = await request(server)
+      .patch(`/catalog/categories/${sibling}`)
+      .send({ name: 'Đồ uống' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ error: { code: ERROR_CODES.CATEGORY_DUPLICATE_NAME } });
   });
 
   it('when a cashier reads the categories then it is allowed, but creating one is not', async () => {
@@ -75,6 +131,7 @@ describe('categories', () => {
       .send({ name: 'too deep', parentId: ids.at(-1) });
 
     expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ error: { code: ERROR_CODES.CATEGORY_DEPTH_EXCEEDED } });
   });
 
   it('when a category is moved under its own descendant then it answers 409 and nothing moves', async () => {
@@ -87,6 +144,7 @@ describe('categories', () => {
     const list = await request(server).get('/catalog/categories');
 
     expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ error: { code: ERROR_CODES.CATEGORY_CYCLE } });
     expect(list.body).toContainEqual(expect.objectContaining({ id: top, parentId: null }));
     expect(list.body).toContainEqual(expect.objectContaining({ id: middle, parentId: top }));
   });

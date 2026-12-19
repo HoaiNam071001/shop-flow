@@ -15,7 +15,7 @@ Cập nhật: 2026-12-19. Bản xem dạng cây có mock và màn thật: [plan/
 ## Tóm tắt
 
 - Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A40, A41, A50, P02, P02b, P03, P04, P05, P06, P07, P16, A13 (phần tùy chọn). Tất cả các màn khác **chưa có mock**.
-- Những màn đã có code nhưng chưa có mock (A11, A12, A13 phần còn lại, A14, A15): **không sửa giao diện** cho tới khi mock được duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 chờ mock ở bước 7.
+- Những màn đã có code nhưng chưa có mock (A12, A13 phần còn lại, A14, A15): **không sửa giao diện** cho tới khi mock được duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 chờ mock ở bước 7.
 
 ## Lộ trình theo thứ tự vận hành
 
@@ -30,7 +30,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 2    | A50 Chi nhánh                                                                              | Mọi dữ liệu nghiệp vụ gắn `branch_id`                                             | Đã duyệt (`a50-branches.html`)                                                               | Đã code ([17-branches.md](../17-branches.md))         |
 | 3    | A41 Role và permission · A40 Nhân viên                                                     | Cần có người và quyền trước khi giao việc                                         | Đã duyệt (`a41-roles.html`, `a40-staff.html`)                                                | Đã code ([18-staff-roles.md](../18-staff-roles.md))   |
 | 4    | A10 Loại mặt hàng và thuộc tính                                                            | Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm                 | Đã duyệt (`a10-product-types.html`)                                                          | Đã code màn web với đủ 10 kiểu thuộc tính             |
-| 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                                  | Đã duyệt (`a11-categories.html`)                                                             | Dựng lại theo mock                                    |
+| 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                                  | Đã duyệt (`a11-categories.html`)                                                             | Đã code màn web theo mock, có kéo thả                 |
 | 6    | A14 Nhóm tùy chọn và topping                                                               | Sản phẩm gắn nhóm tùy chọn (size, đường, đá, topping)                             | Chưa có                                                                                      | Làm mock → dựng lại                                   |
 | 7    | A12 Danh sách sản phẩm · A13 Chi tiết sản phẩm                                             | Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6                      | A12 chưa có; A13 một phần (`a13-*.html`)                                                     | Làm mock A12, các tab A13 → dựng lại                  |
 | 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                              | Chưa có                                                                                      | Làm mock → dựng lại                                   |
@@ -165,7 +165,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 | Mã  | Màn                         | Đợt | Mock                                                                                               | Code                               | Bước                     |
 | --- | --------------------------- | --- | -------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------ |
 | A10 | Loại mặt hàng và thuộc tính | MVP | Đã duyệt (`a10-product-types.html`)                                                                | Có (đủ 10 kiểu thuộc tính)         | Xong                     |
-| A11 | Danh mục                    | MVP | Đã duyệt (`a11-categories.html`)                                                                   | Có                                 | Dựng lại theo mock       |
+| A11 | Danh mục                    | MVP | Đã duyệt (`a11-categories.html`)                                                                   | Có                                 | Xong                     |
 | A12 | Danh sách sản phẩm          | MVP | Chưa có                                                                                            | Có (giao diện cũ, trong khung mới) | Làm mock                 |
 | A13 | Chi tiết sản phẩm           | MVP | Một phần: tùy chọn và giao diện chọn món (`a13-product-options.html`, `a13-controls-gallery.html`) | Có                                 | Làm mock các tab còn lại |
 | A14 | Nhóm tùy chọn và topping    | MVP | Chưa có                                                                                            | Có                                 | Làm mock                 |

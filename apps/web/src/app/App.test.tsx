@@ -5,8 +5,10 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthProvider, type AuthState } from '@/features/auth';
+import { CATEGORIES_PATH } from '@/lib/catalog-api';
 
 import { App } from './App';
+import { ROUTES } from './routes';
 
 const ORG = '0198a000-0000-7000-8000-000000000001';
 const CENTER = { id: '0198a000-0000-7000-8000-0000000000b1', name: 'CN Trung tâm' };
@@ -28,7 +30,7 @@ function userWith(...grants: Grant[]): AuthUser {
 const OWNER = userWith({
   roleKey: 'owner',
   branchId: null,
-  permissions: [PERMISSIONS.TABLE_VIEW, PERMISSIONS.CATALOG_MANAGE],
+  permissions: [PERMISSIONS.TABLE_VIEW, PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW],
 });
 
 function branch({ id, name }: { id: string; name: string }) {
@@ -50,7 +52,9 @@ function stubApi({ branches = [CENTER, DISTRICT], healthy = true }: Api = {}): v
       if (path === '/api/v1/branches') {
         return Promise.resolve(Response.json({ items: branches.map(branch), nextCursor: null }));
       }
-      return Promise.resolve(new Response(null, { status: 404 }));
+      const reply =
+        path === CATEGORIES_PATH ? Response.json([]) : new Response(null, { status: 404 });
+      return Promise.resolve(reply);
     }),
   );
 }
@@ -157,8 +161,7 @@ describe('admin shell', () => {
   it('when an admin screen opens then the shell shows its section, title and status', async () => {
     stubApi();
     rememberChoice(CENTER.id, 'admin');
-    renderApp({ route: '#/categories' });
-
+    renderApp({ route: ROUTES.categories });
     const nav = await screen.findByRole('navigation', { name: 'Điều hướng quản trị' });
     expect(within(nav).getByRole('link', { name: 'Danh mục' })).toHaveAttribute(
       'aria-current',
@@ -180,11 +183,23 @@ describe('admin shell', () => {
       { roleKey: 'cashier', branchId: DISTRICT.id, permissions: [PERMISSIONS.TABLE_VIEW] },
     );
     rememberChoice(DISTRICT.id, 'pos', cashier);
-    renderApp({ user: cashier, route: '#/categories' });
-
+    renderApp({ user: cashier, route: ROUTES.categories });
     expect(await screen.findByRole('heading', { name: 'Không có quyền' })).toBeInTheDocument();
-    expect(screen.getByText('Quản lý catalog')).toBeInTheDocument();
+    expect(screen.getByText('Xem thực đơn')).toBeInTheDocument();
     expect(screen.getByText('FORBIDDEN')).toBeInTheDocument();
+  });
+
+  it('when the user only has menu.view then A11 opens with read-only controls', async () => {
+    stubApi({ branches: [CENTER] });
+    const reader = userWith({
+      roleKey: 'reader',
+      branchId: CENTER.id,
+      permissions: [PERMISSIONS.MENU_VIEW],
+    });
+    rememberChoice(CENTER.id, 'admin', reader);
+    renderApp({ user: reader, route: ROUTES.categories });
+    expect(await screen.findByText('Chưa có danh mục.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Thêm danh mục' })).not.toBeInTheDocument();
   });
 
   it('when the address matches no screen then the 404 page shows', async () => {
@@ -244,17 +259,15 @@ describe('workspace choice over time', () => {
       {
         roleKey: 'manager',
         branchId: CENTER.id,
-        permissions: [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.TABLE_VIEW],
+        permissions: [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.TABLE_VIEW, PERMISSIONS.MENU_VIEW],
       },
       { roleKey: 'manager', branchId: DISTRICT.id, permissions: [PERMISSIONS.TABLE_VIEW] },
     );
     rememberChoice(CENTER.id, 'pos', mixed);
-    renderApp({ user: mixed, route: '#/categories' });
+    renderApp({ user: mixed, route: ROUTES.categories });
     const user = userEvent.setup();
-
     await user.click(await screen.findByRole('button', { name: 'Chi nhánh: CN Trung tâm' }));
     await user.click(screen.getByRole('menuitem', { name: 'CN Quận 7' }));
-
     expect(await screen.findByRole('heading', { name: 'Không có quyền' })).toBeInTheDocument();
     expect(JSON.parse(sessionStorage.getItem(WORKSPACE_KEY) ?? 'null')).toMatchObject({
       branchId: DISTRICT.id,

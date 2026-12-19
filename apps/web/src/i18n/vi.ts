@@ -1,4 +1,5 @@
 import { viBranches } from './vi-branches';
+import { viCategories } from './vi-categories';
 import { viProductTypes } from './vi-product-types';
 import { viRoles } from './vi-roles';
 import { viStaff } from './vi-staff';
@@ -6,6 +7,7 @@ import { viStaff } from './vi-staff';
 /** Vietnamese UI strings. Every user-visible text goes through `t()`. */
 export const vi = {
   ...viBranches,
+  ...viCategories,
   ...viProductTypes,
   ...viStaff,
   ...viRoles,
@@ -61,16 +63,12 @@ export const vi = {
   tableBusy: 'Bàn vừa có khách. Vui lòng chọn bàn khác.',
   books: 'Bảng giá',
   newBook: 'Thêm bảng giá',
-  newCategory: 'Thêm danh mục',
-  parent: 'Danh mục cha',
-  rootCategory: 'Cấp cao nhất',
   enabled: 'Đang dùng',
   inactive: 'Ngừng dùng',
   recordName: 'Tên',
   saveChanges: 'Lưu',
   saved: 'Đã lưu',
   noRecords: 'Chưa có dữ liệu.',
-  categoryConflict: 'Tên bị trùng, cây có vòng lặp hoặc đã vượt giới hạn danh mục.',
   keyConflict: 'Mã đã tồn tại hoặc nhóm đã đủ giá trị.',
   newGroup: 'Thêm nhóm',
   groupKey: 'Mã nhóm',

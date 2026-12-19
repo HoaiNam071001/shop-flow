@@ -55,6 +55,17 @@ describe('screen table', () => {
     ).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'A10' })]));
   });
 
+  it('when menu.view is granted then A11 is available with its own frame', () => {
+    expect(findAdminScreen(ROUTES.categories)?.screen).toMatchObject({
+      id: 'A11',
+      page: 'categories',
+      permission: PERMISSIONS.MENU_VIEW,
+    });
+    expect(spacesFor(new Set([PERMISSIONS.MENU_VIEW]))).toMatchObject([
+      { id: 'admin', href: ROUTES.categories },
+    ]);
+  });
+
   it('when a route is an edit form under a list then it belongs to the list screen', () => {
     expect(findAdminScreen(ROUTES.create)?.screen.href).toBe(ROUTES.products);
     expect(findAdminScreen(ROUTES.categories)?.screen.href).toBe(ROUTES.categories);

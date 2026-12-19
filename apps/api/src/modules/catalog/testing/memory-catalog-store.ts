@@ -18,6 +18,8 @@ import { nextTestId } from './test-ids';
 
 type Owned<T> = T & { organizationId: string };
 
+type CountProducts = (organizationId: string, categoryId: string) => number;
+
 const conflict = (message: string): AppError =>
   new AppError(ERROR_CODES.CONFLICT, message, { status: HttpStatus.CONFLICT });
 
@@ -25,6 +27,12 @@ const conflict = (message: string): AppError =>
 export class MemoryCatalogStore implements CatalogStore {
   private readonly types: Owned<ProductType>[] = [];
   private readonly categories: Owned<Category>[] = [];
+  private countProducts: CountProducts = () => 0;
+
+  setProductCounter(countProducts: CountProducts): void {
+    this.countProducts = countProducts;
+  }
+
   private nextId(): string {
     return nextTestId();
   }
@@ -125,18 +133,22 @@ export class MemoryCatalogStore implements CatalogStore {
     return Promise.resolve(attribute);
   }
 
+  private categoryOf({ organizationId, ...category }: Owned<Category>): Category {
+    return { ...category, productCount: this.countProducts(organizationId, category.id) };
+  }
+
   listCategories(organizationId: string): Promise<Category[]> {
     const rows = this.categories
       .filter((category) => category.organizationId === organizationId)
       .sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
-    return Promise.resolve(rows.map(({ organizationId: _org, ...category }) => category));
+    return Promise.resolve(rows.map((row) => this.categoryOf(row)));
   }
 
   createCategory(
     organizationId: string,
     input: { name: string; parentId: string | null; sort: number },
   ): Promise<Category> {
-    const category = { id: this.nextId(), isActive: true, ...input };
+    const category = { id: this.nextId(), isActive: true, productCount: 0, ...input };
     this.categories.push({ ...category, organizationId });
     return Promise.resolve(category);
   }
@@ -153,7 +165,6 @@ export class MemoryCatalogStore implements CatalogStore {
       return Promise.resolve(null);
     }
     Object.assign(found, input);
-    const { organizationId: _org, ...category } = found;
-    return Promise.resolve(category);
+    return Promise.resolve(this.categoryOf(found));
   }
 }

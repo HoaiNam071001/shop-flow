@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { t } from '@/i18n';
+import { useCategories } from '@/lib/categories-query';
 
 import { ModifierPicker } from './ModifierPicker';
 import { ProductForm } from './ProductForm';
 import { VariantForm } from './VariantForm';
-import { products, useCategories, editorData, type Access } from './data';
+import { products, editorData, type Access } from './data';
 export function ProductEditPage(access: Access & { id: string | undefined }): ReactNode {
   const { id, userId, token } = access;
   const categories = useCategories(access);

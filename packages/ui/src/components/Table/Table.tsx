@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
 import { EmptyState, type EmptyStateProps } from '@/components/EmptyState/EmptyState';
 import { Icon } from '@/components/Icon/Icon';
@@ -20,6 +20,7 @@ export type TableProps<T extends object = Record<string, unknown>> = {
   /** Omit to sort locally. For server-side sorting pass the current order or null. */
   sort?: TableSort | null;
   onSort?: (sort: TableSort) => void;
+  getRowProps?: (row: T & Row) => HTMLAttributes<HTMLTableRowElement>;
 };
 
 function fallback<T extends object>({ columns, loading, emptyState }: TableProps<T>): ReactNode {
@@ -43,9 +44,12 @@ function fallback<T extends object>({ columns, loading, emptyState }: TableProps
   );
 }
 
-function renderRow<T extends object>(row: T & Row, columns: readonly TableColumn<T>[]): ReactNode {
+function renderRow<T extends object>(
+  row: T & Row,
+  { columns, getRowProps }: TableProps<T>,
+): ReactNode {
   return (
-    <tr key={row.id} aria-selected={row.selected}>
+    <tr {...getRowProps?.(row)} key={row.id} aria-selected={row.selected}>
       {columns.map(({ key, align, render }) => (
         <td key={key} data-align={align}>
           {render ? render(row) : cellValue(row, key)}
@@ -98,7 +102,7 @@ export function Table<T extends object>(props: TableProps<T>): ReactNode {
           <tr>{columns.map(header)}</tr>
         </thead>
         <tbody>
-          {rows.length > 0 ? rows.map((row) => renderRow<T>(row, columns)) : fallback(props)}
+          {rows.length > 0 ? rows.map((row) => renderRow<T>(row, props)) : fallback(props)}
         </tbody>
       </table>
     </div>

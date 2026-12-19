@@ -2,7 +2,7 @@ import { useState, type ReactNode, isValidElement } from 'react';
 
 export type TableColumn<T> = {
   key: string;
-  label: string;
+  label: ReactNode;
   align?: 'left' | 'right';
   width?: number | string;
   render?: (row: T) => ReactNode;

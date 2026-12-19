@@ -7,7 +7,7 @@ import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
 import { Catalog } from './Catalog';
-import { categories, groups } from './data';
+import { groups } from './data';
 import { books } from './prices';
 import { catalogApi } from './testing/api-fetch';
 
@@ -23,7 +23,6 @@ const book = {
   priority: 0,
   isActive: true,
 };
-const category = { id, name: 'Tea', parentId: null, sort: 0, isActive: true };
 const group = { key: 'size', name: 'Size', values: [{ key: 's', label: 'Small' }] };
 function mount(
   route: string,
@@ -43,50 +42,20 @@ function mount(
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const routes = [ROUTES.categories, ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks];
+const routes = [ROUTES.optionGroups, ROUTES.modifierGroups, ROUTES.priceBooks];
 it.each(routes)('blocks direct access to %s without permission', (route) => {
   const request = mount(route, () => Response.error(), false);
   expect(screen.getByText(t('denied'))).toBeVisible();
   expect(request).not.toHaveBeenCalled();
 });
 it.each(routes)('loads an empty %s', async (route) => {
-  mount(route, () => Response.json(route === ROUTES.categories ? [] : page([])));
+  mount(route, () => Response.json(page([])));
   expect(screen.getByText(t('loading'))).toBeVisible();
   expect(await screen.findByText(t('noRecords'))).toBeVisible();
 });
 it.each(routes)('reports a failed read on %s', async (route) => {
   mount(route, () => new Response(null, { status: 500 }));
   expect(await screen.findByRole('alert')).toHaveTextContent(t('failed'));
-});
-it('orders children under parents and deactivates a category', async () => {
-  const user = userEvent.setup();
-  const child = { ...category, id: other, parentId: id, name: 'Green' };
-  const request = mount(ROUTES.categories, (_, init) =>
-    Response.json(init.method === 'PATCH' ? { ...child, isActive: false } : [child, category]),
-  );
-  const parent = await screen.findByRole('button', { name: category.name });
-  const button = screen.getByRole('button', { name: child.name });
-  expect(parent.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  await user.click(button);
-  await user.click(screen.getByLabelText(t('enabled')));
-  await user.click(screen.getByText(t('saveChanges')));
-  expect(await screen.findByText(t('saved'))).toBeVisible();
-  expect(request).toHaveBeenCalledWith(
-    expect.stringContaining(categories + '/' + other),
-    expect.objectContaining({
-      method: 'PATCH',
-      body: JSON.stringify({ isActive: false, name: child.name, parentId: id }),
-    }),
-  );
-});
-it('surfaces a category conflict', async () => {
-  const user = userEvent.setup();
-  mount(ROUTES.categories, (_, init) =>
-    init.method === 'POST' ? new Response(null, { status: 409 }) : Response.json([]),
-  );
-  await user.type(await screen.findByLabelText(t('recordName')), category.name);
-  await user.click(screen.getByText(t('newCategory')));
-  expect(await screen.findByRole('alert')).toHaveTextContent(t('categoryConflict'));
 });
 it('creates an option group with its first value', async () => {
   const user = userEvent.setup();
