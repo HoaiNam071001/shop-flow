@@ -38,8 +38,17 @@
       .skel { height: var(--size-icon-sm); margin: var(--space-5); background: var(--bg-subtle); border-radius: var(--radius-xs); }
       .empty { padding: var(--space-8); text-align: center; color: var(--text-secondary); background: var(--bg-content); border: var(--size-border) dashed var(--border-strong); border-radius: var(--radius-md); }
       dialog { margin: auto; padding: 0; border: 0; color: var(--text); background: var(--bg-content); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); max-height: calc(100dvh - var(--space-8)); }
+      .select-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      .dd { position: relative; }
+      .dd-button { width: 100%; height: var(--size-control-lg); padding: 0 var(--space-2) 0 var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font: inherit; color: var(--text); text-align: start; background: var(--bg-content); border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+      .dd-button:focus-visible { border-color: var(--focus); outline: var(--size-border) solid var(--focus); }
+      .dd-button:disabled { opacity: .55; cursor: not-allowed; background: var(--bg-subtle); }
+      .dd-list { position: fixed; z-index: calc(var(--layer-modal) + 1); margin: 0; padding: var(--space-1); list-style: none; max-height: calc(var(--size-menu) * 2); overflow: auto; background: var(--bg-content); border: var(--size-border) solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-popover); }
+      .dd-option { display: flex; align-items: center; justify-content: space-between; min-height: var(--size-control-lg); padding: 0 var(--space-2); border-radius: var(--radius-sm); cursor: pointer; }
+      .dd-option.active { background: var(--bg-hover); }
+      .dd-option[aria-selected=true] { color: var(--accent); font-weight: 600; }
       dialog::backdrop { background: var(--overlay); }
-      .detail[open] { width: min(var(--size-card-wide), calc(100vw - var(--space-8))); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+      .detail[open] { width: min(calc(var(--size-card-wide) * 1.75), calc(100vw - var(--space-8))); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
       .detail :is(header, footer), .actions, .order { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
       .detail :is(header, footer) { padding: var(--space-4) var(--space-5); }
       .detail header { border-bottom: var(--size-border) solid var(--border); }
@@ -476,6 +485,79 @@
         add.disabled = list.children.length >= MAX_OPTIONS;
         return row.querySelector('.option-label');
       }
+      function enhanceSelect(select) {
+        const wrap = document.createElement('div');
+        const button = document.createElement('button');
+        const list = document.createElement('ul');
+        let active = 0;
+        wrap.className = 'dd';
+        button.type = 'button';
+        button.className = 'dd-button';
+        button.id = `${select.id}-button`;
+        button.setAttribute('aria-haspopup', 'listbox');
+        button.setAttribute('aria-expanded', 'false');
+        list.className = 'dd-list';
+        list.id = `${select.id}-list`;
+        list.setAttribute('role', 'listbox');
+        list.setAttribute('aria-labelledby', select.labels[0].id || (select.labels[0].id = `${select.id}-label`));
+        list.hidden = true;
+        button.setAttribute('aria-controls', list.id);
+        select.classList.add('select-native');
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+        select.labels[0].htmlFor = button.id;
+        select.before(wrap);
+        wrap.append(select, button, list);
+        const options = () => [...select.options];
+        const render = () => {
+          button.innerHTML = `<span></span><span aria-hidden="true">▾</span>`;
+          button.firstChild.textContent = select.selectedOptions[0]?.text ?? '';
+          button.disabled = select.disabled;
+          list.replaceChildren(...options().map((option, index) => {
+            const item = document.createElement('li');
+            item.className = `dd-option${index === active ? ' active' : ''}`;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(option.value === select.value));
+            item.textContent = option.text;
+            item.onmousedown = (event) => { event.preventDefault(); choose(index); };
+            return item;
+          }));
+        };
+        const close = () => { list.hidden = true; button.setAttribute('aria-expanded', 'false'); };
+        const open = () => {
+          const box = button.getBoundingClientRect();
+          active = Math.max(0, select.selectedIndex);
+          list.style.cssText = `top:${box.bottom + 4}px;left:${box.left}px;width:${box.width}px`;
+          render();
+          list.hidden = false;
+          button.setAttribute('aria-expanded', 'true');
+        };
+        const choose = (index) => {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          close();
+          render();
+        };
+        button.onclick = () => (list.hidden ? open() : close());
+        button.onblur = close;
+        button.onkeydown = (event) => {
+          const last = options().length - 1;
+          const moves = { ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last };
+          if (event.key in moves) {
+            event.preventDefault();
+            if (list.hidden) { open(); } else { active = moves[event.key]; render(); }
+          } else if ((event.key === 'Enter' || event.key === ' ') && !list.hidden) {
+            event.preventDefault();
+            choose(active);
+          } else if (event.key === 'Escape' && !list.hidden) {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+          }
+        };
+        select.sync = render;
+        render();
+      }
       function configureOptions(card, attr) {
         const select = card.querySelector('select');
         const options = card.querySelector('.options');
@@ -483,6 +565,7 @@
         for (const [key, label] of Object.entries(DATA_TYPES)) { select.add(new Option(label, key)); }
         select.value = attr?.dataType ?? 'string';
         select.disabled = Boolean(attr);
+        enhanceSelect(select);
         options.hidden = select.value !== 'enum';
         for (const option of attr?.options ?? []) { addOption(card, option); }
         add.hidden = Boolean(attr);
