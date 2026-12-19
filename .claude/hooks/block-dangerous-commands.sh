@@ -18,12 +18,9 @@ if printf '%s' "$LOWER" | grep -Eq 'rm[[:space:]]+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]
   block "recursive delete of a root/home/parent path. Delete specific files inside the project instead."
 fi
 
-# Force push (mọi nhánh) và push thẳng lên main/master
+# Force push (mọi nhánh); push thẳng lên main được phép theo yêu cầu của chủ repo
 if printf '%s' "$LOWER" | grep -Eq 'git[[:space:]]+push.*(--force|[[:space:]]-f([[:space:]]|$)|--force-with-lease)'; then
   block "force push is not allowed. Ask the user to do it manually if truly needed."
-fi
-if printf '%s' "$LOWER" | grep -Eq 'git[[:space:]]+push[[:space:]]+[^[:space:]]+[[:space:]]+(main|master)([[:space:]]|$)'; then
-  block "pushing directly to main/master. Push a feature branch and open a PR."
 fi
 
 # Viết lại lịch sử / xoá thay đổi chưa commit
