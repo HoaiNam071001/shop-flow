@@ -535,9 +535,16 @@
         const open = () => {
           const box = button.getBoundingClientRect();
           active = Math.max(0, select.selectedIndex);
-          list.style.cssText = `top:${box.bottom + 4}px;left:${box.left}px;width:${box.width}px`;
           render();
           list.hidden = false;
+          const gap = 4;
+          const below = innerHeight - box.bottom - gap * 2;
+          const above = box.top - gap * 2;
+          const flip = list.scrollHeight > below && above > below;
+          const room = Math.max(flip ? above : below, 0);
+          const vertical = flip ? `bottom:${innerHeight - box.top + gap}px` : `top:${box.bottom + gap}px`;
+          list.style.cssText = `${vertical};left:${box.left}px;width:${box.width}px;max-height:min(${room}px, calc(var(--size-menu) * 2))`;
+          list.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
           button.setAttribute('aria-expanded', 'true');
         };
         const choose = (index) => {
@@ -548,6 +555,8 @@
         };
         button.onclick = () => (list.hidden ? open() : close());
         button.onblur = close;
+        addEventListener('scroll', (event) => { if (event.target !== list) { close(); } }, true);
+        addEventListener('resize', close);
         button.onkeydown = (event) => {
           const last = options().length - 1;
           const moves = { ArrowDown: Math.min(active + 1, last), ArrowUp: Math.max(active - 1, 0), Home: 0, End: last };
