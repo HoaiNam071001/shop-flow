@@ -15,7 +15,7 @@ export const roleSchema = z.object({
   id,
   key: z.string(),
   name: z.string(),
-  /** Default roles (`isSystem`) are read-only; copy one to customize. */
+  /** Default roles (`isSystem`) can change permissions but not name, and cannot be deleted. */
   isSystem: z.boolean(),
   /** People holding the role in at least one scope. */
   userCount: z.number().int(),
@@ -48,6 +48,8 @@ export const updateRoleSchema = z
 export const roleConflictSchema = z.discriminatedUnion('reason', [
   z.object({ reason: z.literal('name_taken') }),
   z.object({ reason: z.literal('system_role') }),
+  /** The owner role must keep the permissions that manage staff and roles. */
+  z.object({ reason: z.literal('owner_locked') }),
   z.object({ reason: z.literal('in_use'), userCount: z.number().int() }),
 ]);
 

@@ -1,5 +1,5 @@
 import { STAFF_STATUS_FILTERS, type Branch, type StaffStatusFilter } from '@shopflow/contracts';
-import { SearchField, SegmentedControl, Select } from '@shopflow/ui';
+import { Dropdown, SearchField, SegmentedControl } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
 import { t } from '@/i18n';
@@ -39,16 +39,15 @@ export function StaffFilters(props: StaffFiltersProps): ReactNode {
         />
       </div>
       <div className={styles.branchFilter}>
-        <Select
+        <Dropdown
           label={t('staff.branchFilter')}
+          hideLabel
           value={branchId}
           options={[
             { value: '', label: t('staff.allBranches') },
             ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
           ]}
-          onChange={(event) => {
-            onBranch(event.target.value);
-          }}
+          onChange={onBranch}
         />
       </div>
       <SegmentedControl

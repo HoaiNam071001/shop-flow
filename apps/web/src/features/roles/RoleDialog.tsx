@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type Role } from '@shopflow/contracts';
-import { Alert, Button, Modal, Select, TextField } from '@shopflow/ui';
+import { Alert, Button, Dropdown, Modal, TextField } from '@shopflow/ui';
 import { useId, useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import { t, tf } from '@/i18n';
 
@@ -112,14 +112,21 @@ function Fields({ form, roles, role, nameProblem }: FieldsProps): ReactNode {
         {...form.register('name')}
       />
       {role ? null : (
-        <Select
-          label={t('roles.field.copy')}
-          hint={t('roles.copyHint')}
-          options={[
-            { value: '', label: t('roles.copyNone') },
-            ...roles.map((item) => ({ value: item.id, label: item.name })),
-          ]}
-          {...form.register('copyFrom')}
+        <Controller
+          control={form.control}
+          name="copyFrom"
+          render={({ field }) => (
+            <Dropdown
+              label={t('roles.field.copy')}
+              hint={t('roles.copyHint')}
+              value={field.value}
+              onChange={field.onChange}
+              options={[
+                { value: '', label: t('roles.copyNone') },
+                ...roles.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+          )}
         />
       )}
     </>

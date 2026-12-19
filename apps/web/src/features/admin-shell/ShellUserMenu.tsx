@@ -12,6 +12,7 @@ export function ShellUserMenu({ name, onSwitchWorkspace, onSignOut }: ShellUser)
       label={name}
       variant="ghost"
       size="sm"
+      align="end"
       items={[
         { label: t('shell.switchWorkspace'), icon: 'store', onSelect: onSwitchWorkspace },
         { divider: true },

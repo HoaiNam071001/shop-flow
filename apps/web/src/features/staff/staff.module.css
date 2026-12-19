@@ -28,6 +28,31 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The whole row opens the account: the name button stretches over it. */
+.page tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .name {
@@ -127,13 +152,6 @@
   font: var(--type-caption);
 }
 
-/* The labels of these selects name them for screen readers; the row layout shows no caption. */
-.grant :global(.sf-label),
-.branchFilter :global(.sf-label) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.branchFilter {
+  min-width: var(--size-menu);
 }

@@ -26,6 +26,8 @@ export type MenuProps = Pick<ButtonProps, 'variant' | 'size'> & {
   label: string;
   items: readonly (Action | { divider: true })[];
   defaultOpen?: boolean;
+  /** Which edge of the button the list lines up with; `end` for a menu near the right edge. */
+  align?: 'start' | 'end';
 };
 
 function useMenu(defaultOpen: boolean) {
@@ -111,7 +113,33 @@ function renderItem(
   );
 }
 
-export function Menu({ label, items, defaultOpen = false, variant, size }: MenuProps): ReactNode {
+type MenuListProps = Pick<MenuProps, 'label' | 'items' | 'align'> & {
+  id: string;
+  close: () => void;
+};
+
+function MenuList({ id, label, items, align, close }: MenuListProps): ReactNode {
+  return (
+    <ul
+      className={cx('sf-menu', align === 'end' && 'is-end')}
+      role="menu"
+      id={id}
+      aria-label={label}
+      onKeyDown={moveFocus}
+    >
+      {items.map((item, index) => renderItem(item, items[index - 1], close, index))}
+    </ul>
+  );
+}
+
+export function Menu({
+  label,
+  items,
+  defaultOpen = false,
+  align = 'start',
+  variant,
+  size,
+}: MenuProps): ReactNode {
   const id = useId();
   const { open, root, close, show, setOpen, onKeyDown } = useMenu(defaultOpen);
   return (
@@ -142,11 +170,7 @@ export function Menu({ label, items, defaultOpen = false, variant, size }: MenuP
         {label}
         <Icon name="chevron-down" />
       </Button>
-      {open ? (
-        <ul className="sf-menu" role="menu" id={id} aria-label={label} onKeyDown={moveFocus}>
-          {items.map((item, index) => renderItem(item, items[index - 1], close, index))}
-        </ul>
-      ) : null}
+      {open ? <MenuList id={id} label={label} align={align} items={items} close={close} /> : null}
     </div>
   );
 }

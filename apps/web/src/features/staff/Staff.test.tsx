@@ -170,10 +170,12 @@ describe('A40 Nhân viên', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Trần Văn Minh' }));
     await userEvent.click(screen.getByRole('button', { name: t('staff.grantAdd') }));
     const dialog = screen.getByRole('dialog');
-    await userEvent.selectOptions(
-      within(dialog).getByLabelText(tf('staff.grantScope', { index: 2 })),
-      'CN Trung tâm',
+    await userEvent.click(
+      within(dialog).getByRole('combobox', {
+        name: new RegExp(tf('staff.grantScope', { index: 2 })),
+      }),
     );
+    await userEvent.click(screen.getByRole('option', { name: 'CN Trung tâm' }));
     await userEvent.click(within(dialog).getByRole('button', { name: t('staff.save') }));
     expect(await within(dialog).findByText(t('staff.grantsDuplicate'))).toBeVisible();
     expect(request.mock.calls.some(([, init]) => init.method === 'PATCH')).toBe(false);

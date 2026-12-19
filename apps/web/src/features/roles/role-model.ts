@@ -1,30 +1,14 @@
 import { type PermissionKey, type Role } from '@shopflow/contracts';
 
-/** Edits not saved yet: the permission set each custom role is being given. */
+/** Edits not saved yet: the permission set each role is being given. */
 export type Draft = ReadonlyMap<string, readonly PermissionKey[]>;
 
-export type Source = { kind: 'none' } | { kind: 'own' } | { kind: 'inherited'; from: string };
-
-/**
- * Where a default role gets a permission from. `role.permissions` already holds the inherited
- * ones, so a permission is "inherited" when a role it inherits from has it too.
- */
-export function sourceOf(role: Role, permission: PermissionKey, roles: readonly Role[]): Source {
-  if (!role.permissions.includes(permission)) {
-    return { kind: 'none' };
-  }
-  const parent = role.inherits
-    .map((key) => roles.find((candidate) => candidate.key === key))
-    .find((candidate) => candidate?.permissions.includes(permission));
-  return parent ? { kind: 'inherited', from: parent.name } : { kind: 'own' };
-}
-
-/** The permissions a custom role has now, with unsaved edits applied. */
+/** The permissions a role has now, with unsaved edits applied. */
 export function currentPermissions(role: Role, draft: Draft): readonly PermissionKey[] {
   return draft.get(role.id) ?? role.permissions;
 }
 
-/** Ticks or unticks one permission of a custom role. Back to the saved set drops the draft. */
+/** Ticks or unticks one permission of a role. Back to the saved set drops the draft. */
 export function toggled(
   draft: Draft,
   role: Role,

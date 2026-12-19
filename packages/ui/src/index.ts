@@ -20,6 +20,7 @@ export {
 } from './components/SegmentedControl/SegmentedControl';
 export { Stepper, type StepperProps } from './components/Stepper/Stepper';
 export { Select, type SelectProps } from './components/Select/Select';
+export { Dropdown, type DropdownOption, type DropdownProps } from './components/Dropdown/Dropdown';
 export { Textarea, type TextareaProps } from './components/Textarea/Textarea';
 export { Checkbox, type CheckboxProps } from './components/Checkbox/Checkbox';
 export { Switch, type SwitchProps } from './components/Switch/Switch';

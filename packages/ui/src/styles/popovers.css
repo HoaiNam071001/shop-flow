@@ -17,6 +17,10 @@
   list-style: none;
   margin: 0;
 }
+.sf-menu.is-end {
+  left: auto;
+  right: 0;
+}
 .sf-menu-item {
   font: inherit;
   display: flex;
@@ -68,4 +72,74 @@
   position: absolute;
   inset: 100% 0 auto;
   height: var(--space-1);
+}
+
+.sf-dropdown {
+  position: relative;
+}
+.sf-dropdown-button {
+  width: 100%;
+  justify-content: space-between;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.sf-control.sf-dropdown-button {
+  color: var(--text);
+}
+.sf-dropdown-button:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+}
+.sf-dropdown-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sf-dropdown-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sf-dropdown .sf-chev {
+  color: var(--text-secondary);
+}
+.sf-dropdown-list {
+  position: fixed;
+  /* Above a modal: dropdowns open inside dialogs. */
+  z-index: calc(var(--layer-modal) + 1);
+  max-height: calc(var(--size-menu) * 2);
+  margin: 0;
+  padding: var(--space-1);
+  overflow: auto;
+  list-style: none;
+  background: var(--bg-content);
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.sf-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-lg);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.sf-dropdown-label {
+  flex: 1;
+}
+.sf-dropdown-option.is-active {
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-text);
+}
+.sf-dropdown-option.is-selected {
+  font-weight: var(--weight-semibold);
+}
+.sf-dropdown-option[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

@@ -2,7 +2,7 @@ import { ERROR_CODES, errorResponseSchema, rolePageSchema, roleSchema } from '@s
 import request from 'supertest';
 import { assert, describe, expect, it } from 'vitest';
 
-import { startRoles } from './testing/roles-fixtures';
+import { ORG_A, startRoles } from './testing/roles-fixtures';
 
 function firstId(rows: readonly { id: string }[]): string {
   const [first] = rows;
@@ -57,13 +57,32 @@ describe('A41 roles', () => {
     expect(reasonOf(res.body)).toEqual({ reason: 'name_taken' });
   });
 
-  it('when a default role is edited or deleted then it is refused', async () => {
+  it('when a default role is renamed or deleted then it is refused, but its permissions can change', async () => {
     const { server, store } = await startRoles();
     const id = firstId(store.rows);
-    const edit = await request(server).patch(`/roles/${id}`).send({ name: 'Khác' }).expect(409);
-    expect(reasonOf(edit.body)).toEqual({ reason: 'system_role' });
+    const rename = await request(server).patch(`/roles/${id}`).send({ name: 'Khác' }).expect(409);
+    expect(reasonOf(rename.body)).toEqual({ reason: 'system_role' });
     const removal = await request(server).delete(`/roles/${id}`);
     expect(removal.status).toBe(409);
+    const edit = await request(server)
+      .patch(`/roles/${id}`)
+      .send({ permissions: ['menu.view', 'payment.refund'] })
+      .expect(200);
+    expect(roleSchema.parse(edit.body).permissions).toEqual(['menu.view', 'payment.refund']);
+  });
+
+  it('when the owner role loses staff or role management then it is refused', async () => {
+    const { server, store } = await startRoles();
+    const owner = store.seed(ORG_A, { key: 'owner', name: 'Chủ / Admin', isSystem: true });
+    const res = await request(server)
+      .patch(`/roles/${owner.id}`)
+      .send({ permissions: ['user.manage'] })
+      .expect(409);
+    expect(reasonOf(res.body)).toEqual({ reason: 'owner_locked' });
+    const ok = await request(server)
+      .patch(`/roles/${owner.id}`)
+      .send({ permissions: ['user.manage', 'role.manage'] });
+    expect(ok.status).toBe(200);
   });
 
   it('when a custom role is renamed and given permissions then they are saved', async () => {

@@ -44,17 +44,19 @@ function WhoCell({
   return (
     <div className={cx(styles.who, staff.status === 'locked' && styles.inactive)}>
       <Avatar name={staff.name} />
-      <div>
-        <button
-          type="button"
-          className={styles.name}
-          onClick={() => {
-            onOpen(staff);
-          }}
-        >
-          {staff.name}
-        </button>{' '}
-        {you ? <Badge tone="info">{t('staff.you')}</Badge> : null}
+      <div className={styles.text}>
+        <span className={styles.nameLine}>
+          <button
+            type="button"
+            className={styles.name}
+            onClick={() => {
+              onOpen(staff);
+            }}
+          >
+            {staff.name}
+          </button>
+          {you ? <Badge tone="info">{t('staff.you')}</Badge> : null}
+        </span>
         <span className={styles.sub}>{staff.email}</span>
       </div>
     </div>

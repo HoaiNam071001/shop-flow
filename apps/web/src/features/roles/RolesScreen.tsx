@@ -18,15 +18,6 @@ export type RolesScreenProps = {
   frame: (actions: ReactNode, content: ReactNode) => ReactNode;
 };
 
-function Legend(): ReactNode {
-  return (
-    <span className={styles.legend}>
-      <span aria-hidden="true">✓</span> {t('roles.legendOwn')}
-      <span aria-hidden="true">✓</span> {t('roles.legendInherited')}
-    </span>
-  );
-}
-
 function Dialogs({
   token,
   roles,
@@ -102,8 +93,6 @@ function Body({ token, list, state }: BodyProps): ReactNode {
             }}
           />
         </div>
-        <span className={styles.spacer} />
-        <Legend />
       </div>
       {list.isPending ? <Skeleton /> : null}
       {list.isError ? <LoadError onRetry={() => void list.refetch()} /> : null}

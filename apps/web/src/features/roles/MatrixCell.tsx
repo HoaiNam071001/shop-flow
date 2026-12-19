@@ -2,59 +2,45 @@ import { type PermissionKey, type Role } from '@shopflow/contracts';
 import { Checkbox } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
-import { t, tf } from '@/i18n';
+import { tf } from '@/i18n';
 import { cx } from '@/lib/cx';
 
-import { sourceOf, type Source } from './role-model';
 import styles from './roles.module.css';
 
 type MatrixCellProps = {
   role: Role;
-  roles: readonly Role[];
   permission: PermissionKey;
   /** What the permission is called, for the checkbox name. */
   label: string;
-  /** Whether a custom role currently has it, with unsaved edits applied. */
+  /** Whether the role currently has it, with unsaved edits applied. */
   checked: boolean;
+  /** Differs from what is saved, so the cell is highlighted until saved or discarded. */
+  changed: boolean;
+  /** The permission cannot be taken away from this role. */
+  locked: boolean;
   onToggle: (checked: boolean) => void;
 };
 
-function Tick({ source }: { source: Source }): ReactNode {
-  if (source.kind === 'none') {
-    return null;
-  }
-  const own = source.kind === 'own';
-  const text = own ? t('roles.own') : tf('roles.inheritedFrom', { name: source.from });
-  return (
-    <span className={cx(styles.tick, own ? styles.own : styles.inherited)} title={text}>
-      <span aria-hidden="true">✓</span>
-      <span className="sf-visually-hidden">{text}</span>
-    </span>
-  );
-}
-
-/** Default roles show ticks (own or inherited); a custom role has a checkbox. */
+/** One checkbox: does this role have this permission. */
 export function MatrixCell({
   role,
-  roles,
   permission,
   label,
   checked,
+  changed,
+  locked,
   onToggle,
 }: MatrixCellProps): ReactNode {
   return (
-    <td>
-      {role.isSystem ? (
-        <Tick source={sourceOf(role, permission, roles)} />
-      ) : (
-        <Checkbox
-          aria-label={tf('roles.cell', { role: role.name, permission: label })}
-          checked={checked}
-          onChange={(event) => {
-            onToggle(event.target.checked);
-          }}
-        />
-      )}
+    <td data-permission={permission} className={cx(changed && styles.changed)}>
+      <Checkbox
+        aria-label={tf('roles.cell', { role: role.name, permission: label })}
+        checked={checked}
+        disabled={locked}
+        onChange={(event) => {
+          onToggle(event.target.checked);
+        }}
+      />
     </td>
   );
 }

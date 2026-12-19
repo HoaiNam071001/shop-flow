@@ -75,12 +75,47 @@ afterEach(() => {
 });
 
 describe('A41 Role và permission', () => {
-  it('when roles load then default roles show ticks and only custom roles have checkboxes', async () => {
+  it('when roles load then every role has a checkbox, and default roles carry a badge', async () => {
     mount([waiter, cashier, custom]);
     expect(await screen.findAllByText(t('roles.default'))).toHaveLength(2);
-    expect(screen.getAllByText(tf('roles.inheritedFrom', { name: 'Phục vụ' }))).not.toHaveLength(0);
-    const own = screen.getAllByRole('checkbox');
-    expect(own).toHaveLength(29);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(29 * 3);
+    expect(
+      screen.getByRole('checkbox', {
+        name: tf('roles.cell', { role: 'Thu ngân', permission: t('roles.perm.payment.take') }),
+      }),
+    ).toBeChecked();
+  });
+
+  it('when a default role is ticked then saving sends its new permission set', async () => {
+    const request = mount([waiter]);
+    await userEvent.click(
+      await screen.findByRole('checkbox', {
+        name: tf('roles.cell', { role: 'Phục vụ', permission: t('roles.perm.order.void') }),
+      }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: t('roles.saveChanges') }));
+    const patch = request.mock.calls.find(([, init]) => init.method === 'PATCH');
+    expect(JSON.parse(bodyText(patch?.[1].body))).toEqual({
+      permissions: [PERMISSIONS.MENU_VIEW, PERMISSIONS.ORDER_VOID],
+    });
+  });
+
+  it('when the owner role is shown then staff and role management cannot be unticked', async () => {
+    const owner = role({
+      id: '0198d000-0000-7000-8000-000000000020',
+      key: 'owner',
+      name: 'Chủ / Admin',
+      isSystem: true,
+      permissions: [PERMISSIONS.USER_MANAGE, PERMISSIONS.ROLE_MANAGE, PERMISSIONS.MENU_VIEW],
+    });
+    mount([owner]);
+    const box = (permission: string) =>
+      screen.findByRole('checkbox', {
+        name: tf('roles.cell', { role: 'Chủ / Admin', permission }),
+      });
+    expect(await box(t('roles.perm.user.manage'))).toBeDisabled();
+    expect(await box(t('roles.perm.role.manage'))).toBeDisabled();
+    expect(await box(t('roles.perm.menu.view'))).toBeEnabled();
   });
 
   it('when a permission is ticked then a save bar appears and saving sends the full set', async () => {
@@ -90,6 +125,7 @@ describe('A41 Role và permission', () => {
     });
     await userEvent.click(box);
     expect(screen.getByRole('status')).toHaveTextContent('“Ca tối”');
+    expect(box.closest('td')?.className).toMatch(/changed/);
     await userEvent.click(screen.getByRole('button', { name: t('roles.saveChanges') }));
     expect(
       await screen.findByText(tf('roles.savedPermissions', { names: '“Ca tối”' })),

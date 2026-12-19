@@ -1,5 +1,5 @@
 import { type Branch, type Role } from '@shopflow/contracts';
-import { Button, Icon, IconButton, Select } from '@shopflow/ui';
+import { Button, Dropdown, Icon, IconButton } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 import { useFieldArray, useFormContext, type UseFieldArrayReturn } from 'react-hook-form';
 
@@ -23,20 +23,22 @@ function GrantRow({ index, grant, roleOptions, scopeOptions, rows }: GrantRowPro
   const number = index + 1;
   return (
     <div className={styles.grant}>
-      <Select
+      <Dropdown
         label={tf('staff.grantRole', { index: number })}
+        hideLabel
         options={roleOptions}
         value={grant.roleId}
-        onChange={(event) => {
-          rows.update(index, { ...grant, roleId: event.target.value });
+        onChange={(roleId) => {
+          rows.update(index, { ...grant, roleId });
         }}
       />
-      <Select
+      <Dropdown
         label={tf('staff.grantScope', { index: number })}
+        hideLabel
         options={scopeOptions}
         value={grant.branchId}
-        onChange={(event) => {
-          rows.update(index, { ...grant, branchId: event.target.value });
+        onChange={(branchId) => {
+          rows.update(index, { ...grant, branchId });
         }}
       />
       <IconButton

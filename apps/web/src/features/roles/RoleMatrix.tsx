@@ -1,4 +1,4 @@
-import { type PermissionKey, type Role } from '@shopflow/contracts';
+import { PERMISSIONS, type PermissionKey, type Role } from '@shopflow/contracts';
 import { Badge } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
@@ -8,6 +8,9 @@ import { MatrixCell } from './MatrixCell';
 import { PERMISSION_GROUPS } from './permission-groups';
 import { currentPermissions, type Draft } from './role-model';
 import styles from './roles.module.css';
+
+const OWNER_ROLE_KEY = 'owner';
+const OWNER_REQUIRED = [PERMISSIONS.USER_MANAGE, PERMISSIONS.ROLE_MANAGE];
 
 type RoleMatrixProps = {
   roles: readonly Role[];
@@ -46,6 +49,10 @@ function RoleHead({ role, onEdit }: { role: Role; onEdit: (role: Role) => void }
     </th>
   );
 }
+
+/** The owner always keeps the permissions that manage staff and roles. */
+const isLocked = (role: Role, permission: PermissionKey): boolean =>
+  role.key === OWNER_ROLE_KEY && OWNER_REQUIRED.some((required) => required === permission);
 
 /** Permissions as rows in groups, roles as columns. */
 export function RoleMatrix({ roles, draft, query, onToggle, onEdit }: RoleMatrixProps): ReactNode {
@@ -105,10 +112,14 @@ function GroupRows({ group, roles, draft, onToggle }: GroupRowsProps): ReactNode
             <MatrixCell
               key={role.id}
               role={role}
-              roles={roles}
               permission={row.key}
+              locked={isLocked(role, row.key)}
               label={t(row.label)}
               checked={currentPermissions(role, draft).includes(row.key)}
+              changed={
+                currentPermissions(role, draft).includes(row.key) !==
+                role.permissions.includes(row.key)
+              }
               onToggle={(checked) => {
                 onToggle(role, row.key, checked);
               }}

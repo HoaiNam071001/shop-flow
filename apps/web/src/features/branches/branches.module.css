@@ -155,3 +155,15 @@
   font-family: var(--font-mono);
   text-transform: uppercase;
 }
+
+/* The whole row opens the branch: the name button stretches over it. */
+.page tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}

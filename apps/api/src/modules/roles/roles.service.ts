@@ -11,6 +11,7 @@ import {
 
 import { AUDIT_ACTIONS, AuditService, type AuditAction } from '@/modules/audit';
 import { assertOrganizationWide, isOrganizationWide, type AuthContext } from '@/modules/auth';
+import { OWNER_ROLE_KEY } from '@/seed/role-definitions';
 
 import { roleConflict, roleNotFound } from './role-errors';
 import { normalizeName, toRole } from './roles.mapper';
@@ -19,10 +20,11 @@ import { RoleStore, type RoleRecord } from './roles.types';
 export type RolePage = { items: Role[]; nextCursor: string | null };
 
 const KEY_ID_LENGTH = 12;
+const OWNER_REQUIRED = [PERMISSIONS.USER_MANAGE, PERMISSIONS.ROLE_MANAGE];
 
 /**
  * A41 Role và permission. Roles belong to the organization, so every action needs the permission
- * for the whole organization. Default roles are read-only: copy one to customize.
+ * for the whole organization. Default roles can change permissions, but not name, and stay.
  */
 @Injectable()
 export class RolesService {
@@ -58,7 +60,10 @@ export class RolesService {
   async update(auth: AuthContext, id: string, input: UpdateRole): Promise<Role> {
     assertOrganizationWide(auth, PERMISSIONS.ROLE_MANAGE);
     const before = await this.load(auth, id);
-    this.assertEditable(before);
+    if (before.isSystem && input.name !== undefined) {
+      throw roleConflict('A default role cannot be renamed', { reason: 'system_role' });
+    }
+    this.assertOwnerKeepsAdmin(before, input);
     if (input.name !== undefined) {
       await this.assertNameFree(auth.organizationId, input.name, id);
     }
@@ -87,6 +92,19 @@ export class RolesService {
       throw roleNotFound();
     }
     return role;
+  }
+
+  /** Without these two the owner could lock everyone out of staff and role management. */
+  private assertOwnerKeepsAdmin(role: RoleRecord, input: UpdateRole): void {
+    if (role.key !== OWNER_ROLE_KEY || input.permissions === undefined) {
+      return;
+    }
+    const kept = OWNER_REQUIRED.every((permission) => input.permissions?.includes(permission));
+    if (!kept) {
+      throw roleConflict('The owner role must keep staff and role management', {
+        reason: 'owner_locked',
+      });
+    }
   }
 
   private assertEditable(role: RoleRecord): void {
