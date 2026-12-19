@@ -88,7 +88,8 @@ it('creates a branch book with Vietnam validity', async () => {
     Response.json(init.method === 'POST' ? book : page([])),
   );
   await user.type(await screen.findByLabelText(t('recordName')), book.name);
-  await user.selectOptions(screen.getByLabelText(t('branch')), other);
+  await user.click(screen.getByRole('combobox', { name: new RegExp(t('branch')) }));
+  await user.click(screen.getByRole('option', { name: other }));
   await user.type(screen.getByLabelText(t('starts')), '2026-12-17T08:00');
   await user.click(screen.getByText(t('newBook')));
   expect(await screen.findByText(t('saved'))).toBeVisible();

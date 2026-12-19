@@ -1,4 +1,5 @@
 import { PRODUCT_STATUSES, type Category } from '@shopflow/contracts';
+import { Dropdown } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 
 import { t } from '@/i18n';
@@ -20,38 +21,24 @@ export function ListFilters({
 }: Props): ReactNode {
   return (
     <div className={styles.row}>
-      <label>
-        {t('status')}
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-          }}
-        >
-          <option value="">{t('all')}</option>
-          {PRODUCT_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {t(s)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t('category')}
-        <select
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-          }}
-        >
-          <option value="">{t('all')}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Dropdown
+        label={t('status')}
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: '', label: t('all') },
+          ...PRODUCT_STATUSES.map((s) => ({ value: s, label: t(s) })),
+        ]}
+      />
+      <Dropdown
+        label={t('category')}
+        value={category}
+        onChange={setCategory}
+        options={[
+          { value: '', label: t('all') },
+          ...categories.map((c) => ({ value: c.id, label: c.name })),
+        ]}
+      />
     </div>
   );
 }

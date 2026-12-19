@@ -1,8 +1,9 @@
 import { BRANCH_TIMEZONES, type BranchDetail } from '@shopflow/contracts';
-import { Select, Switch, TextField, Textarea } from '@shopflow/ui';
+import { Switch, TextField, Textarea } from '@shopflow/ui';
 import { type ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
+import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import { type BranchFormInput } from './branch-form';
@@ -48,11 +49,12 @@ function OperationFields(): ReactNode {
   return (
     <fieldset className={styles.fieldset}>
       <legend>{t('branches.section.ops')}</legend>
-      <Select
+      <FormDropdown
+        control={control}
+        name="timezone"
         label={t('branches.field.timezone')}
         hint={t('branches.timezoneHint')}
         options={BRANCH_TIMEZONES.map((zone) => ({ value: zone, label: timezoneOption(zone) }))}
-        {...register('timezone')}
       />
       <TextField
         type="time"

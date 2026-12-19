@@ -93,6 +93,11 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         {
+          selector: "JSXOpeningElement[name.name='select']",
+          message:
+            'Do not use a native <select>. Use Dropdown from @shopflow/ui (in react-hook-form forms: FormDropdown from @/components/FormDropdown). See AGENTS.md "Select controls".',
+        },
+        {
           selector: 'TSEnumDeclaration',
           message:
             'Do not use enum. Use a string-literal union or `as const`. See stacks/typescript/coding-style.md.',

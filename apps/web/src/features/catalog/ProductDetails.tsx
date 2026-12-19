@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import type { Fields } from './ProductForm';
@@ -19,30 +20,26 @@ export function ProductDetails({
         <input {...register('name')} />
         {errors.name ? t('catalog.invalid') : null}
       </label>
-      <label>
-        {t('type')}
-        <select disabled={Boolean(product)} {...register('productTypeId')}>
-          {definitions.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-        {errors.productTypeId ? t('catalog.invalid') : null}
-      </label>
-      <label>
-        {t('category')}
-        <select {...register('categoryId', { setValueAs: (v: unknown) => (v === '' ? null : v) })}>
-          <option value="">{t('none')}</option>
-          {categories
+      <FormDropdown
+        control={form.control}
+        name="productTypeId"
+        label={t('type')}
+        disabled={Boolean(product)}
+        error={errors.productTypeId ? t('catalog.invalid') : undefined}
+        options={definitions.map((d) => ({ value: d.id, label: d.name }))}
+      />
+      <FormDropdown
+        control={form.control}
+        name="categoryId"
+        label={t('category')}
+        nullable
+        options={[
+          { value: '', label: t('none') },
+          ...categories
             .filter((c) => c.isActive || c.id === product?.categoryId)
-            .map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-        </select>
-      </label>
+            .map((c) => ({ value: c.id, label: c.name })),
+        ]}
+      />
       <label>
         {t('tax')}
         <input inputMode="decimal" {...register('taxRateBps')} />

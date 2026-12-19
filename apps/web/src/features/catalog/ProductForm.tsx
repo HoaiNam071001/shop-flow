@@ -13,6 +13,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { ROUTES } from '@/app/routes';
+import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 import { patchJson, postJson } from '@/lib/api-client';
 
@@ -105,7 +106,7 @@ function useProduct(props: Props) {
 export function ProductForm(props: Props): ReactNode {
   const { product, definitions } = props;
   const { form, variant, save, submit } = useProduct(props);
-  const { register, watch } = form;
+  const { watch } = form;
   const selected = definitions.find((d) => d.id === watch('productTypeId'));
   if (!selected) {
     return <p>{t('noTypes')}</p>;
@@ -123,16 +124,15 @@ export function ProductForm(props: Props): ReactNode {
     >
       <ProductDetails {...{ props, form, variant }} />
       {product ? (
-        <label>
-          {t('status')}
-          <select {...register('status')}>
-            {[product.status, ...PRODUCT_STATUS_TRANSITIONS[product.status]].map((s) => (
-              <option key={s} value={s}>
-                {t(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FormDropdown
+          control={form.control}
+          name="status"
+          label={t('status')}
+          options={[product.status, ...PRODUCT_STATUS_TRANSITIONS[product.status]].map((s) => ({
+            value: s,
+            label: t(s),
+          }))}
+        />
       ) : null}
       {!product ? <FirstVariant {...{ props, form, variant, duplicate }} /> : null}
       {save.isError && !duplicate ? <p role="alert">{t('saveFailed')}</p> : null}

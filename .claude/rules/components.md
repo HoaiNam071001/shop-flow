@@ -14,4 +14,5 @@ paths:
 - Handle loading / error / empty states.
 - No hardcoding: text → i18n, routes → `ROUTES`, colors/spacing → tokens; no arbitrary Tailwind values.
 - With SSR/SSG: no `Date.now()`, `Math.random()`, `window` during render.
+- Select controls: only `Dropdown` (`@shopflow/ui`) or `FormDropdown` (react-hook-form); never a native `<select>` (ESLint blocks it).
 - a11y: semantic elements, labels on inputs, keyboard operable.

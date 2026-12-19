@@ -117,9 +117,9 @@ it('shows a duplicate SKU conflict in the variant fields', async () => {
 it('limits draft transitions and patches only editable product fields', async () => {
   const user = userEvent.setup();
   const bodies = mount(ROUTES.edit(id));
-  const status = await screen.findByLabelText(t('status'));
+  await user.click(await screen.findByRole('combobox', { name: new RegExp(t('status')) }));
   expect(screen.queryByRole('option', { name: t('discontinued') })).toBeNull();
-  await user.selectOptions(status, 'active');
+  await user.click(screen.getByRole('option', { name: t('active') }));
   await user.click(screen.getByText(t('save')));
   await waitFor(() => {
     expect(bodies).toEqual([

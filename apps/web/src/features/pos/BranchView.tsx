@@ -1,3 +1,4 @@
+import { Dropdown } from '@shopflow/ui';
 import { useState, type ReactNode } from 'react';
 
 import { t } from '@/i18n';
@@ -34,19 +35,13 @@ export function BranchView({ access, serving, branchId }: BranchViewProps): Reac
       <div className="pos-row">
         <h2>{t(serving ? 'serve' : 'tables')}</h2>
         {list.length > 1 && (
-          <select
-            aria-label={t('branch')}
+          <Dropdown
+            label={t('branch')}
+            hideLabel
             value={branch.id}
-            onChange={(e) => {
-              pick(e.target.value);
-            }}
-          >
-            {list.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+            onChange={pick}
+            options={list.map((b) => ({ value: b.id, label: b.name }))}
+          />
         )}
       </div>
       <View key={branch.id} branchId={branch.id} access={access} />

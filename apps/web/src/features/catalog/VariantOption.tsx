@@ -2,29 +2,29 @@ import type { OptionGroup } from '@shopflow/contracts';
 import type { ReactNode } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
+import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import type { Values } from './variant-form';
 type Props = { form: UseFormReturn<Values>; group: OptionGroup; editing: boolean };
 export function VariantOption({ form, group, editing }: Props): ReactNode {
   const {
-    register,
+    control,
     formState: { errors },
   } = form;
   return (
-    <label key={group.id}>
-      {group.name}
-      <select disabled={editing} {...register(`optionValues.${group.id}`)}>
-        <option value="">{t('catalog.choose')}</option>
-        {group.values
+    <FormDropdown
+      control={control}
+      name={`optionValues.${group.id}`}
+      label={group.name}
+      disabled={editing}
+      error={errors.optionValues?.[group.id] ? t('catalog.invalid') : undefined}
+      options={[
+        { value: '', label: t('catalog.choose') },
+        ...group.values
           .filter((v) => editing || !v.deprecated)
-          .map((value) => (
-            <option key={value.id} value={value.id}>
-              {value.label}
-            </option>
-          ))}
-      </select>
-      {errors.optionValues?.[group.id] ? t('catalog.invalid') : null}
-    </label>
+          .map((value) => ({ value: value.id, label: value.label })),
+      ]}
+    />
   );
 }

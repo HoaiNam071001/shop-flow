@@ -59,6 +59,10 @@ docs/            # kế hoạch, kiến trúc, ADR
 
 Luật phụ thuộc: `apps/*` không import lẫn nhau; `packages/*` không import từ `apps/*`; module chỉ gọi nhau qua `index.ts`.
 
+## Select controls
+
+Mọi ô chọn một giá trị trong danh sách đều dùng `Dropdown` của `@shopflow/ui` (hộp chọn do design system vẽ), KHÔNG dùng `<select>` native của trình duyệt (ESLint chặn). Trong form react-hook-form dùng `FormDropdown` (`apps/web/src/components/FormDropdown.tsx`); `nullable` khi ô trống lưu `null`. Nhãn luôn có (`hideLabel` nếu chỉ ẩn về mặt hiển thị). Chọn nhiều giá trị: `CheckboxGroup`.
+
 ## Non-goals
 
 - Không microservices, không microfrontend (xem ADR-0002).

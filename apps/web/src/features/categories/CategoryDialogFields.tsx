@@ -1,8 +1,8 @@
 import { CATALOG_NAME_MAX_LENGTH } from '@shopflow/contracts';
-import { Alert, Checkbox, Select, TextField } from '@shopflow/ui';
+import { Alert, Checkbox, TextField } from '@shopflow/ui';
 import type { ReactNode } from 'react';
-import { Controller } from 'react-hook-form';
 
+import { FormDropdown } from '@/components/FormDropdown';
 import { t, tf } from '@/i18n';
 
 import styles from './categories.module.css';
@@ -48,22 +48,13 @@ export function CategoryDialogFields({ tree, dialog, self, disabled }: Props): R
         required
         size="lg"
       />
-      <Controller
+      <FormDropdown
         control={form.control}
         name="parentId"
-        render={({ field }) => (
-          <Select
-            {...field}
-            label={t('categories.parent')}
-            hint={t('categories.parentHint')}
-            size="lg"
-            value={field.value ?? ''}
-            options={parentOptions(tree, self)}
-            onChange={(event) => {
-              field.onChange(event.currentTarget.value || null);
-            }}
-          />
-        )}
+        label={t('categories.parent')}
+        hint={t('categories.parentHint')}
+        nullable
+        options={parentOptions(tree, self)}
       />
       {error ? <Alert tone="danger">{error}</Alert> : null}
       <Checkbox {...form.register('isActive')} label={t('categories.activeHint')} />

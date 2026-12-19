@@ -12,14 +12,14 @@ export function BookEditor({ book, branches, token }: Props): ReactNode {
   const fields = (
     <>
       <Field name="name" label="recordName" />
-      <Field name="branchId" label="branch">
-        <option value="">{t('allBranches')}</option>
-        {branches.map((id) => (
-          <option key={id} value={id}>
-            {id}
-          </option>
-        ))}
-      </Field>
+      <Field
+        name="branchId"
+        label="branch"
+        options={[
+          { value: '', label: t('allBranches') },
+          ...branches.map((id) => ({ value: id, label: id })),
+        ]}
+      />
       <Field name="validFrom" label="starts" type="datetime-local" />
       <Field name="validTo" label="ends" type="datetime-local" />
       <Field name="priority" label="priority" type="number" />

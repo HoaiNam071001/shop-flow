@@ -48,7 +48,8 @@ it('when editing then saving updates the name and parent in one PATCH', async ()
 
   await user.clear(input);
   await user.type(input, 'Trà xanh');
-  await user.selectOptions(dialog.getByLabelText(t('categories.parent')), FOOD.id);
+  await user.click(dialog.getByRole('combobox', { name: new RegExp(t('categories.parent')) }));
+  await user.click(screen.getByRole('option', { name: FOOD.name }));
   await user.click(dialog.getByRole('button', { name: t('categories.save') }));
 
   expect(await screen.findByText(t('categories.saved'))).toBeVisible();
@@ -63,13 +64,16 @@ it('when the selected tree branch has descendants then illegal parents are disab
   const cake = category(8, 'Bánh kem', { parentId: sweets.id });
   mount(memoryApi([...FIXTURE, sweets, cake]));
   const dialog = await openDialog(DRINKS.name);
+  await userEvent.click(dialog.getByRole('combobox', { name: new RegExp(t('categories.parent')) }));
+  const option = (name: string): HTMLElement => screen.getByRole('option', { name });
+  const disabled = 'aria-disabled';
 
-  expect(dialog.getByRole('option', { name: DRINKS.name })).toBeDisabled();
-  expect(dialog.getByRole('option', { name: '— Trà' })).toBeDisabled();
-  expect(dialog.getByRole('option', { name: '— — Trà sữa' })).toBeDisabled();
-  expect(dialog.getByRole('option', { name: '— — Bánh kem' })).toBeDisabled();
-  expect(dialog.getByRole('option', { name: '— Bánh ngọt' })).toBeEnabled();
-  expect(dialog.getByRole('option', { name: t('categories.root') })).toBeEnabled();
+  expect(option(DRINKS.name)).toHaveAttribute(disabled, 'true');
+  expect(option('— Trà')).toHaveAttribute(disabled, 'true');
+  expect(option('— — Trà sữa')).toHaveAttribute(disabled, 'true');
+  expect(option('— — Bánh kem')).toHaveAttribute(disabled, 'true');
+  expect(option('— Bánh ngọt')).not.toHaveAttribute(disabled, 'true');
+  expect(option(t('categories.root'))).not.toHaveAttribute(disabled, 'true');
 });
 
 it.each([

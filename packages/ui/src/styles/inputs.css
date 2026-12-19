@@ -8,21 +8,6 @@
   min-height: 64px;
   line-height: 20px;
 }
-.sf-control.sf-select {
-  position: relative;
-  padding-right: calc(var(--space-6) + var(--space-1));
-}
-.sf-select select {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-.sf-select .sf-chev {
-  position: absolute;
-  right: var(--space-2);
-  pointer-events: none;
-  color: var(--text-secondary);
-}
 .sf-control.sf-search {
   background: var(--bg-subtle);
   border-color: transparent;

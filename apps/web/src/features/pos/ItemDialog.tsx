@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
+import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import { Choices } from './Choices';
@@ -67,20 +68,20 @@ export function ItemDialog(props: Props): ReactNode {
         }}
       >
         {(product.optionGroupIds.length > 0 || product.variants.length > 1) && (
-          <label>
-            {t('variants')}
-            <select {...register('variantId')}>
-              {product.variants.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {data.options
-                    .flatMap((g) =>
-                      g.values.filter((o) => v.optionValues[g.id] === o.id).map((o) => o.label),
-                    )
-                    .join(' · ') || v.sku}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FormDropdown
+            control={form.control}
+            name="variantId"
+            label={t('variants')}
+            options={product.variants.map((v) => ({
+              value: v.id,
+              label:
+                data.options
+                  .flatMap((g) =>
+                    g.values.filter((o) => v.optionValues[g.id] === o.id).map((o) => o.label),
+                  )
+                  .join(' · ') || v.sku,
+            }))}
+          />
         )}
         {groups.map((group) => (
           <Choices key={group.id} {...{ group, form, modifierIds }} />
