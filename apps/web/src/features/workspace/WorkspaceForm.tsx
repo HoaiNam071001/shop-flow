@@ -3,11 +3,11 @@ import { Button, Checkbox } from '@shopflow/ui';
 import { type ReactNode, type SyntheticEvent, useState } from 'react';
 
 import { t } from '@/i18n';
+import { normalizeSearch } from '@/lib/normalize-search';
 
 import { BranchFieldset } from './BranchFieldset';
 import { type Choice } from './ChoiceCards';
 import { SpaceFieldset } from './SpaceFieldset';
-import { normalizeSearch } from './search';
 import styles from './workspace.module.css';
 
 export type WorkspaceEntry = { branchId: string; space: string; remember: boolean };

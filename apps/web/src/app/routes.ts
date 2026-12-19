@@ -7,6 +7,7 @@ export const ROUTES = {
   pos: '#/pos',
   serve: '#/pos/serve',
   order: (id: string): string => `#/pos/orders/${id}`,
+  productTypes: '#/product-types',
   categories: '#/categories',
   optionGroups: '#/option-groups',
   modifierGroups: '#/modifier-groups',

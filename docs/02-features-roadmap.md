@@ -40,6 +40,7 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 - [x] Monorepo, CI, Docker Compose, cấu hình chuẩn ([08-engineering-standards.md](08-engineering-standards.md))
 - [x] Auth, role, permission, phạm vi chi nhánh, audit log ([14-auth.md](14-auth.md)). Còn: giới hạn đăng nhập sai, ép phạm vi chi nhánh trong repository, test tích hợp DB
 - [ ] Catalog động: loại mặt hàng, thuộc tính (JSONB + định nghĩa), danh mục cây, sản phẩm, biến thể, nhóm tùy chọn
+  - [x] Màn web A10 quản lý loại mặt hàng và định nghĩa thuộc tính.
 - [ ] Giá theo chi nhánh có hiệu lực thời gian
 - [x] Bàn, đơn hàng (tại chỗ, mang về), vòng đời đơn (state machine), gộp/tách bill, chuyển bàn, optimistic locking
 - [x] Role Phục vụ: gọi món trên điện thoại, trạng thái món theo bàn (theo đơn; theo từng món cùng màn bếp tuần 4)

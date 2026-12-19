@@ -22,7 +22,7 @@ export type AdminScreen = {
   page: AdminPage;
 };
 
-export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles';
+export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -38,6 +38,14 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         permission: PERMISSIONS.CATALOG_MANAGE,
         page: 'catalog',
         prefix: `${ROUTES.products}/`,
+      },
+      {
+        id: 'A10',
+        label: 'nav.productTypes',
+        icon: 'sliders',
+        href: ROUTES.productTypes,
+        permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'productTypes',
       },
       {
         id: 'A11',

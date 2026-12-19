@@ -246,9 +246,14 @@ window.PLAN = (() => {
       'Loại mặt hàng và thuộc tính',
       'MVP',
       'approved',
-      'partial',
-      'Code màn web',
-      { mocks: ['a10-product-types.html'], docs: ['catalog'], note: 'Có API, chưa có màn web. Mock đã duyệt; 5 kiểu dữ liệu mới cần mở rộng contract và API.' },
+      'yes',
+      'Xong',
+      {
+        mocks: ['a10-product-types.html'],
+        routes: ['#/product-types'],
+        docs: ['catalog'],
+        note: 'Màn web dùng 5 kiểu dữ liệu hiện có. 5 kiểu trong mock (văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh) chờ mở rộng contract, API và form A13.',
+      },
     ],
     [
       'A11',
@@ -467,8 +472,8 @@ window.PLAN = (() => {
           '4',
           'Loại mặt hàng và thuộc tính',
           'Sản phẩm phải thuộc một loại; thuộc tính quyết định form sản phẩm.',
-          'Code màn web theo mock; mở rộng contract/API cho 5 kiểu dữ liệu mới.',
-          'doing',
+          'Đã code màn web theo mock (5 kiểu dữ liệu hiện có); 5 kiểu mới chờ contract/API.',
+          'done',
           ['A10'],
         ),
         step(
@@ -724,7 +729,11 @@ window.PLAN = (() => {
         'Lọc theo thuộc tính (GIN), màn quản trị web (giao diện cũ)',
         'Dữ liệu demo có ảnh (pnpm db:seed:demo)',
       ],
-      left: ['Upload ảnh thật', 'Bật/ẩn theo chi nhánh', 'Màn web cho loại mặt hàng (A10)'],
+      left: [
+        'Upload ảnh thật',
+        'Bật/ẩn theo chi nhánh',
+        '5 kiểu thuộc tính mới (văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh): contract, API, form A13',
+      ],
       docs: ['catalog'],
     },
     {

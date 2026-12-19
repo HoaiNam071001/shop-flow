@@ -5,6 +5,7 @@ import { AdminShell } from '@/features/admin-shell';
 import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
+import { ProductTypesScreen } from '@/features/product-types';
 import { RolesScreen } from '@/features/roles';
 import { StaffScreen } from '@/features/staff';
 import { ThemeToggle } from '@/features/theme';
@@ -84,6 +85,8 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       return <StaffScreen token={token} userId={user.id} frame={frame} />;
     case 'roles':
       return <RolesScreen token={token} userId={user.id} frame={frame} />;
+    case 'productTypes':
+      return <ProductTypesScreen token={token} userId={user.id} frame={frame} />;
     case 'catalog':
       return frame(
         null,

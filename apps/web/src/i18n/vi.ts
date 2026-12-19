@@ -1,10 +1,12 @@
 import { viBranches } from './vi-branches';
+import { viProductTypes } from './vi-product-types';
 import { viRoles } from './vi-roles';
 import { viStaff } from './vi-staff';
 
 /** Vietnamese UI strings. Every user-visible text goes through `t()`. */
 export const vi = {
   ...viBranches,
+  ...viProductTypes,
   ...viStaff,
   ...viRoles,
   pos: 'Bán hàng',

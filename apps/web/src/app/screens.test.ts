@@ -41,6 +41,20 @@ describe('screen table', () => {
     expect(admin?.href).toBe(ROUTES.products);
   });
 
+  it('shows A10 only with catalog management permission', () => {
+    expect(findAdminScreen(ROUTES.productTypes)?.screen).toMatchObject({
+      id: 'A10',
+      page: 'productTypes',
+      permission: PERMISSIONS.CATALOG_MANAGE,
+    });
+    expect(adminGroupsFor(new Set([PERMISSIONS.CATALOG_MANAGE]))[0]?.screens).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'A10' })]),
+    );
+    expect(
+      adminGroupsFor(new Set([PERMISSIONS.USER_MANAGE])).flatMap(({ screens }) => screens),
+    ).not.toEqual(expect.arrayContaining([expect.objectContaining({ id: 'A10' })]));
+  });
+
   it('when a route is an edit form under a list then it belongs to the list screen', () => {
     expect(findAdminScreen(ROUTES.create)?.screen.href).toBe(ROUTES.products);
     expect(findAdminScreen(ROUTES.categories)?.screen.href).toBe(ROUTES.categories);

@@ -10,14 +10,12 @@ import { useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { getJson } from '@/lib/api-client';
-
-import { CATALOG_API } from './catalog-api';
+import { CATALOG_API, PRODUCT_TYPES_PATH } from '@/lib/catalog-api';
 export type Access = { token: string; userId: string; manage: boolean; branchIds?: string[] };
 export const products = `${CATALOG_API}/products`;
 export const productPath = (id: string): string => `${products}/${id}`;
 export const variantsPath = (id: string): string => `${productPath(id)}/variants`;
 export const categories = `${CATALOG_API}/categories`;
-const types = `${CATALOG_API}/product-types`;
 export const groups = `${CATALOG_API}/option-groups`;
 type Request = { token: string; signal: AbortSignal };
 export async function all<T>(
@@ -49,7 +47,7 @@ export function useCategories({
 export async function editorData(id: string | undefined, options: Request): Promise<EditorData> {
   const [product, definitions, optionsList] = await Promise.all([
     id ? getJson(productPath(id), productSchema, options) : undefined,
-    all(types, productTypePageSchema, options),
+    all(PRODUCT_TYPES_PATH, productTypePageSchema, options),
     all(groups, optionGroupPageSchema, options),
   ]);
   return {
