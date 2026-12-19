@@ -19,6 +19,7 @@ export default tseslint.config(
       '**/src/generated/',
       'docs/design/ui-reference/',
       'docs/design/mockups/',
+      'docs/design/plan/',
       '.claude/',
     ],
   },

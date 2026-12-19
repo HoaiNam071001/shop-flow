@@ -34,6 +34,13 @@ pnpm --filter @shopflow/ui tokens:build        # sinh lại tokens.css sau khi s
 
 Chưa xong cho đến khi `pnpm lint`, `pnpm typecheck`, test liên quan và `pnpm build` đều xanh. Lệnh nào không chạy được (thiếu Docker, thiếu secret) thì nói rõ.
 
+Xong một việc (mock được duyệt, màn được code, bước lộ trình xong, PR merge) thì **cập nhật kế hoạch trong cùng thay đổi**:
+
+- `docs/design/screen-plan.md`: cột Mock / Code / Bước và ngày "Cập nhật".
+- `docs/design/plan/data.js`: trang theo dõi `docs/design/plan/index.html` đọc file này (trạng thái mock/code của màn, `status` của bước, `routes` của màn thật, `mocks` khi thêm file mock, tuần trong `WEEKS`, `UPDATED`).
+- Mock mới trong `docs/design/mockups/`: thêm thẻ vào `index.html` và `<script src="back-to-index.js"></script>` trước `</body>` (nút nổi quay về danh sách mockup).
+- `docs/README.md` mục Trạng thái và checklist `docs/02-features-roadmap.md` khi xong một chức năng.
+
 ## Structure and main flow
 
 ```

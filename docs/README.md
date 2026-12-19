@@ -25,4 +25,6 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 
 ## Trạng thái
 
+Theo dõi trực quan (mở bằng trình duyệt): [design/plan/index.html](design/plan/index.html).
+
 Đang làm **tuần 1** của [lộ trình](02-features-roadmap.md#3-lộ-trình-8-tuần-cho-mvp). Đã có: monorepo và CI, đăng nhập (JWT + refresh xoay vòng), phân quyền theo permission, audit log chỉ-thêm, seed role mặc định, màn đăng nhập web ([14-auth.md](14-auth.md)). Còn lại của tuần 1: test tích hợp với DB thật trong CI. Tuần 2 (catalog động) gần xong: loại mặt hàng, thuộc tính, danh mục, sản phẩm, biến thể, nhóm tùy chọn, nhóm món thêm, bảng giá theo chi nhánh, lọc theo thuộc tính (GIN), các màn quản trị web và dữ liệu demo có ảnh (`pnpm db:seed:demo`) ([15-catalog.md](15-catalog.md)); còn upload ảnh thật và bật/ẩn theo chi nhánh. Tuần 3 (POS) xong: bàn, đơn tại chỗ/mang về, gửi bếp theo đợt, vòng đời đơn, VAT theo chi nhánh, chuyển bàn, gộp đơn, tách bill, màn thu ngân web, màn phục vụ "Chờ bưng" và giao diện điện thoại ([16-pos.md](16-pos.md)).

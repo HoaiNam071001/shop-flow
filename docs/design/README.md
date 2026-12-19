@@ -5,6 +5,7 @@
 | [ui-reference/](ui-reference/README.md)          | Bản tham chiếu nền UI **ShopFlow UI**: `tokens.json` (nguồn sự thật của token sáng/tối), stylesheet và bundle component React, hướng dẫn và bản xem trước của 39 component |
 | [ui-reference/pos-demo/](ui-reference/pos-demo/) | Mã nguồn bản demo màn P03 Bán hàng                                                                                                                                         |
 | [screen-plan.md](screen-plan.md)                 | Kế hoạch màn hình theo thứ tự vận hành: màn nào đã có mock duyệt, màn nào phải làm mock trước khi code                                                                     |
+| [plan/index.html](plan/index.html)               | Trang theo dõi kế hoạch: cây lộ trình, bấm vào màn để xem mock và màn thật đang chạy. Dữ liệu ở `plan/data.js`, cập nhật cùng `screen-plan.md`                             |
 | [wireframes/](wireframes/README.md)              | 5 ảnh phác thảo do AI tạo (P02, P03, P08, K02, C07) để thảo luận bố cục. **Không phải đặc tả**                                                                             |
 
 Bản có xem trước trực tiếp (riêng tư, chỉ chủ tài khoản mở được):

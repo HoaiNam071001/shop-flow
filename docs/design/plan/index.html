@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopFlow · Theo dõi kế hoạch</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="top">
+        <div class="grow">
+          <h1>ShopFlow · Theo dõi kế hoạch</h1>
+          <div class="muted" id="updated"></div>
+        </div>
+        <input class="field" id="search" type="search" placeholder="Tìm mã hoặc tên màn…" aria-label="Tìm màn" />
+        <label class="inline"><input type="checkbox" id="mvp-only" /> Chỉ MVP</label>
+        <button class="btn" id="expand" type="button">Mở hết</button>
+        <button class="btn" id="theme" type="button">Sáng / tối</button>
+      </header>
+
+      <section class="stats" id="stats" aria-label="Tóm tắt"></section>
+
+      <div class="top">
+        <label class="inline" for="base">Địa chỉ app web đang chạy</label>
+        <input class="field" id="base" type="url" style="width: 260px" />
+        <span class="hint">Chạy <code>pnpm dev</code> và đăng nhập trước để xem màn thật.</span>
+        <span class="grow"></span>
+        <a class="btn" href="../mockups/index.html" target="_blank" rel="noopener">Mọi mockup ↗</a>
+        <a class="btn" href="../screen-plan.md" target="_blank" rel="noopener">screen-plan.md ↗</a>
+      </div>
+
+      <nav class="tabs" role="tablist" id="views">
+        <button class="tab" role="tab" data-view="roadmap" aria-selected="true">Lộ trình theo vận hành</button>
+        <button class="tab" role="tab" data-view="apps" aria-selected="false">Theo ứng dụng</button>
+        <button class="tab" role="tab" data-view="weeks" aria-selected="false">8 tuần MVP</button>
+      </nav>
+
+      <div class="legend" id="legend"></div>
+      <section class="tree" id="tree" aria-live="polite"></section>
+    </main>
+
+    <dialog id="modal" aria-labelledby="m-title">
+      <div class="m-head">
+        <h2 id="m-title"></h2>
+        <div class="badges" id="m-badges"></div>
+        <button class="btn" type="button" id="m-close" aria-label="Đóng">✕</button>
+      </div>
+      <div class="m-body" id="m-body"></div>
+    </dialog>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

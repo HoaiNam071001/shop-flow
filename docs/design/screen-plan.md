@@ -2,7 +2,7 @@
 
 Quy tắc: **chỉ code một màn khi đã có mock HTML trong [mockups/](mockups/index.html) ở trạng thái "Đã duyệt".** Màn chưa có mock thì làm mock trước, duyệt xong mới code. Danh sách màn lấy từ [12-screens.md](../12-screens.md).
 
-Cập nhật: 2026-12-18.
+Cập nhật: 2026-12-19. Bản xem dạng cây có mock và màn thật: [plan/index.html](plan/index.html) (đổi trạng thái ở đây thì đổi cả `plan/data.js`).
 
 ## Chú thích
 
