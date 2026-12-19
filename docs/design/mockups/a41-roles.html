@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A41 Role và permission · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="staff.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" aria-label="Thu gọn thanh bên"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <button class="branch-btn" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm ▾
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me">
+          <span class="avatar">L</span>
+          <div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div>
+        </div>
+      </header>
+
+      <aside aria-label="Điều hướng quản trị">
+        <div class="group">Catalog</div>
+        <a href="#">Sản phẩm</a>
+        <a href="#">Danh mục</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html" aria-current="page">Role và permission</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="#">Sơ đồ bàn và QR</a>
+      </aside>
+
+      <main>
+        <div class="toolbar">
+          <div>
+            <div class="crumbs">Nhân sự / Role và permission</div>
+            <h1>Role và permission</h1>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Tạo role</button>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <label class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" id="q" aria-label="Tìm quyền" placeholder="Tìm quyền theo tên hoặc mã" />
+            </label>
+            <span class="spacer"></span>
+            <span class="legend"><span class="tick direct">✓</span> Quyền riêng của role <span class="tick inherited">✓</span> Kế thừa từ role khác</span>
+          </div>
+          <div class="alert danger" id="load-error" role="alert" hidden>
+            Không tải được danh sách role.
+            <span class="spacer"></span>
+            <button class="btn sm secondary" id="reload">Thử lại</button>
+          </div>
+          <div class="matrix-wrap" id="matrix-wrap">
+            <table class="matrix" id="matrix" aria-label="Ma trận role và quyền"></table>
+          </div>
+          <div class="empty" id="empty" hidden>Không có quyền nào khớp với từ khóa.</div>
+        </div>
+        <div class="savebar" id="savebar" role="status" hidden>
+          <span id="savebar-text"></span>
+          <span class="spacer"></span>
+          <button class="btn sm secondary" id="discard">Hủy thay đổi</button>
+          <button class="btn sm primary" id="save">Lưu thay đổi</button>
+        </div>
+      </main>
+      <footer class="status">
+        <span><span class="dot"></span>Đã kết nối</span>
+        <span>CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span>Giờ Việt Nam (UTC+7)</span>
+      </footer>
+    </div>
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="detail narrow" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+      <header>
+        <h2 id="detail-title">Tạo role</h2>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="form" novalidate>
+        <div class="field">
+          <label for="rname">Tên role</label>
+          <div class="input" id="rname-box"><input id="rname" maxlength="60" autocomplete="off" /></div>
+          <div class="err" id="rname-err" role="alert" hidden></div>
+        </div>
+        <div class="field" id="from-field">
+          <label for="from">Bắt đầu từ</label>
+          <select id="from"></select>
+          <span class="hint">Sao chép quyền của role chọn làm điểm xuất phát, rồi tick thêm hoặc bỏ bớt trong bảng.</span>
+        </div>
+      </form>
+      <footer>
+        <button class="btn sm danger-ghost" id="delete" type="button" hidden>Xóa role</button>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="cancel" type="button">Hủy</button>
+        <button class="btn sm primary" id="ok" type="button">Lưu</button>
+      </footer>
+    </section>
+    <div class="scrim" id="dialog-scrim" hidden></div>
+    <section class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <div class="actions" id="dialog-actions"></div>
+    </section>
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="ok">Bình thường</button>
+      <button aria-pressed="false" data-state="loading">Đang tải</button>
+      <button aria-pressed="false" data-state="error">Lỗi tải</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+
+      const $ = (id) => document.getElementById(id);
+      const TOAST_MS = 2600;
+      /* Permission groups and labels. Keys are the real permission keys of packages/contracts. */
+      const GROUPS = [
+        ['Bán hàng', [
+          ['menu.view', 'Xem menu'], ['table.view', 'Xem sơ đồ bàn'], ['order.create', 'Tạo đơn'], ['order.edit', 'Sửa đơn'],
+          ['order.send', 'Gửi món xuống bếp'], ['order.void', 'Hủy món / đơn đã gửi bếp'], ['order.discount', 'Giảm giá'],
+          ['payment.take', 'Thu tiền'], ['payment.refund', 'Hoàn tiền'], ['shift.open_close', 'Mở / chốt ca'],
+        ]],
+        ['Bếp', [['kitchen.view', 'Xem hàng đợi chế biến'], ['kitchen.update', 'Cập nhật trạng thái món']]],
+        ['Kho', [['inventory.view', 'Xem tồn kho'], ['inventory.adjust', 'Nhập, xuất, kiểm kê'], ['inventory.transfer', 'Chuyển kho']]],
+        ['Catalog', [['catalog.manage', 'Quản lý catalog'], ['catalog.branch_create', 'Tạo món riêng chi nhánh'], ['recipe.manage', 'Công thức, định mức']]],
+        ['Khuyến mãi và khách hàng', [['promotion.manage', 'Quản lý khuyến mãi'], ['loyalty.manage', 'Quản lý loyalty'], ['customer.view', 'Xem khách hàng']]],
+        ['Nhân sự và cấu hình', [['user.manage', 'Quản lý nhân viên'], ['role.manage', 'Quản lý role và permission'], ['config.manage', 'Cấu hình hệ thống'], ['branch.manage', 'Quản lý chi nhánh']]],
+        ['Báo cáo', [['report.branch.view', 'Báo cáo chi nhánh'], ['report.profit.view', 'Báo cáo lãi gộp'], ['report.org.view', 'Báo cáo toàn chuỗi'], ['audit.view', 'Xem audit log']]],
+      ];
+      /* System roles as in apps/api/src/seed/role-definitions.ts: own permissions plus inherited roles. */
+      const SYSTEM = [
+        { key: 'waiter', name: 'Phục vụ', users: 1, inherits: [], own: ['menu.view', 'table.view', 'order.create', 'order.edit', 'order.send'] },
+        { key: 'cashier', name: 'Thu ngân', users: 1, inherits: ['waiter'], own: ['order.discount', 'payment.take', 'shift.open_close', 'customer.view', 'report.branch.view'] },
+        { key: 'kitchen', name: 'Chế biến', users: 1, inherits: [], own: ['menu.view', 'kitchen.view', 'kitchen.update', 'inventory.view'] },
+        { key: 'stock_keeper', name: 'Thủ kho', users: 0, inherits: [], own: ['menu.view', 'inventory.view', 'inventory.adjust', 'inventory.transfer', 'report.branch.view'] },
+        { key: 'branch_manager', name: 'Quản lý chi nhánh', users: 1, inherits: ['cashier', 'stock_keeper'], own: ['order.void', 'branch.manage', 'payment.refund', 'kitchen.view', 'kitchen.update', 'catalog.manage', 'promotion.manage', 'config.manage', 'report.profit.view', 'audit.view'] },
+        { key: 'owner', name: 'Chủ / Admin', users: 1, inherits: ['branch_manager'], own: ['catalog.branch_create', 'recipe.manage', 'loyalty.manage', 'user.manage', 'role.manage', 'report.org.view'] },
+      ].map((r) => ({ ...r, system: true }));
+      const roles = [
+        ...SYSTEM,
+        { key: 'late_shift', name: 'Thu ngân ca tối', system: false, users: 2, inherits: [], own: ['menu.view', 'table.view', 'order.create', 'order.edit', 'order.send', 'payment.take', 'shift.open_close'] },
+        { key: 'trainee', name: 'Thu ngân tập sự', system: false, users: 0, inherits: [], own: ['menu.view', 'table.view', 'order.create', 'order.edit'] },
+      ];
+      let state = 'ok';
+      let dirty = {}; // role key -> Set of permission keys being edited
+      let editing = null;
+      let toastTimer;
+
+      const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const normalize = (t) => t.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      const byKey = (key) => roles.find((r) => r.key === key);
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      /* Permission -> where it comes from: 'own' or the name of the inherited role. */
+      function source(role, perm) {
+        if ((dirty[role.key] ?? new Set(role.own)).has(perm)) return 'own';
+        for (const parent of role.inherits) {
+          const found = source(byKey(parent), perm);
+          if (found) return byKey(parent).name;
+        }
+        return null;
+      }
+
+      function cell(role, perm) {
+        const from = source(role, perm);
+        if (role.system) {
+          if (!from) return '<td class="cell"></td>';
+          return `<td class="cell"><span class="tick ${from === 'own' ? 'direct' : 'inherited'}" title="${from === 'own' ? 'Quyền riêng của role' : `Kế thừa từ ${esc(from)}`}">✓</span></td>`;
+        }
+        const on = (dirty[role.key] ?? new Set(role.own)).has(perm);
+        return `<td class="cell"><input type="checkbox" data-role="${role.key}" data-perm="${perm}" ${on ? 'checked' : ''} aria-label="${esc(role.name)}: ${perm}" /></td>`;
+      }
+      function head(role) {
+        const edit = role.system
+          ? '<span class="tag lock">Mặc định</span>'
+          : `<button type="button" class="link" data-edit="${role.key}">Sửa</button>`;
+        return `<th class="role${role.system ? '' : ' custom'}"><div>${esc(role.name)}</div><div class="meta">${role.users} người ${edit}</div></th>`;
+      }
+      function render() {
+        const loading = state === 'loading';
+        const failed = state === 'error';
+        $('load-error').hidden = !failed;
+        $('add').disabled = loading || failed;
+        $('matrix-wrap').hidden = failed;
+        $('empty').hidden = true;
+        if (failed) return;
+        if (loading) {
+          $('matrix').innerHTML = `<tbody>${Array.from({ length: 8 }, () => `<tr aria-hidden="true"><td colspan="${roles.length + 1}"><div class="skel"></div></td></tr>`).join('')}</tbody>`;
+          return;
+        }
+        const q = normalize($('q').value);
+        let rows = '';
+        let shown = 0;
+        for (const [group, perms] of GROUPS) {
+          const list = perms.filter(([key, label]) => normalize(`${key} ${label}`).includes(q));
+          if (list.length === 0) continue;
+          rows += `<tr class="group-row"><th colspan="${roles.length + 1}">${group}</th></tr>`;
+          for (const [key, label] of list) {
+            shown += 1;
+            rows += `<tr><th class="perm" scope="row">${label}<span class="key">${key}</span></th>${roles.map((r) => cell(r, key)).join('')}</tr>`;
+          }
+        }
+        $('matrix').innerHTML = `<thead><tr><th class="perm">Quyền</th>${roles.map(head).join('')}</tr></thead><tbody>${rows}</tbody>`;
+        $('empty').hidden = shown > 0;
+        $('matrix-wrap').hidden = shown === 0;
+        const keys = Object.keys(dirty);
+        $('savebar').hidden = keys.length === 0;
+        if (keys.length) $('savebar-text').textContent = `Có thay đổi chưa lưu ở ${keys.map((k) => `“${byKey(k).name}”`).join(', ')}.`;
+      }
+
+      /* ---- Create / rename / delete a custom role ---- */
+      function openRole(role) {
+        editing = role;
+        $('detail-title').textContent = role ? `Sửa ${role.name}` : 'Tạo role';
+        $('rname').value = role?.name ?? '';
+        $('from-field').hidden = Boolean(role);
+        $('from').innerHTML = `<option value="">Không (role trống)</option>${roles.map((r) => `<option value="${r.key}">${esc(r.name)}</option>`).join('')}`;
+        $('delete').hidden = !role;
+        $('rname-err').hidden = true;
+        $('rname-box').classList.remove('bad');
+        $('detail').hidden = false;
+        $('scrim').hidden = false;
+        document.body.classList.add('modal-open');
+        $('rname').focus();
+      }
+      function closeRole() {
+        $('detail').hidden = true;
+        $('scrim').hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+      function allOf(role) {
+        return GROUPS.flatMap(([, perms]) => perms.map(([k]) => k)).filter((k) => source(role, k));
+      }
+      function saveRole() {
+        const name = $('rname').value.trim();
+        const clash = roles.some((r) => r !== editing && normalize(r.name) === normalize(name));
+        const message = !name ? 'Nhập tên role.' : clash ? 'Đã có role tên này. Hãy đặt tên khác.' : '';
+        $('rname-err').hidden = !message;
+        $('rname-box').classList.toggle('bad', Boolean(message));
+        if (message) { $('rname-err').textContent = message; $('rname').focus(); return; }
+        if (editing) { editing.name = name; toast('Đã đổi tên role.'); }
+        else {
+          const from = byKey($('from').value);
+          roles.push({ key: `custom_${roles.length}`, name, system: false, users: 0, inherits: [], own: from ? allOf(from) : [] });
+          toast(`Đã tạo role “${name}”. Tick các quyền cần cấp rồi bấm Lưu thay đổi.`);
+        }
+        closeRole();
+        render();
+      }
+      function deleteRole() {
+        if (editing.users > 0) {
+          dialog('Chưa xóa được role này', `<p style="margin:0 0 8px">“${esc(editing.name)}” đang được gán cho ${editing.users} nhân viên. Hãy đổi role của họ ở màn Nhân viên rồi thử lại.</p>`, [button('Đã hiểu', 'primary', closeDialog)]);
+          return;
+        }
+        dialog(`Xóa role “${editing.name}”?`, '<p style="margin:0">Role chưa gán cho ai nên xóa không ảnh hưởng nhân viên nào. Không hoàn tác được.</p>', [
+          button('Hủy', 'secondary', closeDialog),
+          button('Xóa role', 'danger', () => {
+            roles.splice(roles.indexOf(editing), 1);
+            delete dirty[editing.key];
+            closeDialog(); closeRole(); render(); toast('Đã xóa role.');
+          }),
+        ]);
+      }
+
+      function dialog(title, body, actions) {
+        $('dialog-title').textContent = title;
+        $('dialog-body').innerHTML = body;
+        $('dialog-actions').replaceChildren(...actions);
+        $('dialog').hidden = false;
+        $('dialog-scrim').hidden = false;
+        $('dialog-actions').lastElementChild.focus();
+      }
+      function closeDialog() { $('dialog').hidden = true; $('dialog-scrim').hidden = true; }
+      function button(label, cls, onClick) {
+        const b = document.createElement('button');
+        b.className = `btn sm ${cls}`;
+        b.textContent = label;
+        b.onclick = onClick;
+        return b;
+      }
+
+      $('matrix').addEventListener('change', (e) => {
+        const box = e.target.closest('input[type=checkbox]');
+        if (!box) return;
+        const role = byKey(box.dataset.role);
+        const set = (dirty[role.key] ??= new Set(role.own));
+        if (box.checked) set.add(box.dataset.perm); else set.delete(box.dataset.perm);
+        if (set.size === role.own.length && role.own.every((k) => set.has(k))) delete dirty[role.key];
+        render();
+      });
+      $('matrix').addEventListener('click', (e) => {
+        const key = e.target.closest('[data-edit]')?.dataset.edit;
+        if (key) openRole(byKey(key));
+      });
+      $('save').onclick = () => {
+        const names = Object.keys(dirty).map((k) => `“${byKey(k).name}”`).join(', ');
+        for (const [k, set] of Object.entries(dirty)) byKey(k).own = [...set];
+        dirty = {};
+        render();
+        toast(`Đã lưu quyền của ${names}.`);
+      };
+      $('discard').onclick = () => { dirty = {}; render(); };
+      $('add').onclick = () => openRole(null);
+      $('close').onclick = closeRole;
+      $('cancel').onclick = closeRole;
+      $('scrim').onclick = closeRole;
+      $('ok').onclick = saveRole;
+      $('form').onsubmit = (e) => { e.preventDefault(); saveRole(); };
+      $('delete').onclick = deleteRole;
+      $('dialog-scrim').onclick = closeDialog;
+      $('reload').onclick = () => { state = 'ok'; press('ok'); render(); };
+      $('q').oninput = render;
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!$('dialog').hidden) closeDialog();
+        else if (!$('detail').hidden) closeRole();
+      });
+      const review = document.querySelector('.review');
+      function press(s) { review.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === s))); }
+      review.onclick = (e) => {
+        const s = e.target.closest('button')?.dataset.state;
+        if (!s) return;
+        state = s; press(s); closeRole(); closeDialog(); render();
+      };
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+    </script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

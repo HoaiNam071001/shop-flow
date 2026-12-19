@@ -1,4 +1,7 @@
-import { type PermissionKey } from '@shopflow/contracts';
+import { HttpStatus } from '@nestjs/common';
+import { ERROR_CODES, type PermissionKey } from '@shopflow/contracts';
+
+import { AppError } from '@/common/errors/app-error';
 
 import { type AuthContext, type BranchScope } from './auth.types';
 
@@ -39,4 +42,18 @@ export function branchScopeFor(auth: AuthContext, permission: PermissionKey): Br
 /** Whether a record in `branchId` is inside the scope. Use it for resource ownership checks. */
 export function isBranchInScope(scope: BranchScope, branchId: string): boolean {
   return scope.kind === 'all' || scope.branchIds.includes(branchId);
+}
+
+/** Whether the caller holds the permission for the whole organization, not only some branches. */
+export function isOrganizationWide(auth: AuthContext, permission: PermissionKey): boolean {
+  return branchScopeFor(auth, permission).kind === 'all';
+}
+
+/** For actions on organization-level data (accounts, roles): a branch-only grant is not enough. */
+export function assertOrganizationWide(auth: AuthContext, permission: PermissionKey): void {
+  if (!isOrganizationWide(auth, permission)) {
+    throw new AppError(ERROR_CODES.FORBIDDEN, 'Only an organization-wide manager can do this', {
+      status: HttpStatus.FORBIDDEN,
+    });
+  }
 }

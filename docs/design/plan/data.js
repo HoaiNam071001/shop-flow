@@ -20,6 +20,7 @@ window.PLAN = (() => {
     owner: { label: '10 · App cho chủ', href: '../../10-owner-app.md' },
     data: { label: '04 · Mô hình dữ liệu', href: '../../04-data-model.md' },
     branches: { label: '17 · Chi nhánh', href: '../../17-branches.md' },
+    staff: { label: '18 · Nhân viên và role', href: '../../18-staff-roles.md' },
   };
 
   /* [mã, tên, đợt, mock, code, việc tiếp theo, thêm] */
@@ -320,8 +321,34 @@ window.PLAN = (() => {
     ['A34', 'Khách hàng', 'V2', 'none', 'no', 'Chờ'],
     ['A35', 'Chi tiết khách', 'V2', 'none', 'no', 'Chờ'],
     ['A36', 'Cấu hình loyalty', 'V2', 'none', 'no', 'Chờ', { docs: ['promo'] }],
-    ['A40', 'Nhân viên', 'MVP', 'none', 'no', 'Làm mock', { docs: ['roles'] }],
-    ['A41', 'Role và permission', 'MVP', 'none', 'no', 'Làm mock', { docs: ['roles', 'auth'] }],
+    [
+      'A40',
+      'Nhân viên',
+      'MVP',
+      'approved',
+      'yes',
+      'Xong',
+      {
+        mocks: ['a40-staff.html'],
+        routes: ['#/staff'],
+        docs: ['staff', 'roles'],
+        note: 'Chỉ chủ (grant toàn chuỗi) quản lý nhân viên. Không tự khóa mình, không bỏ chủ cuối cùng. Đặt lại mật khẩu là admin gõ mật khẩu mới; chưa có PIN và đăng ký thiết bị.',
+      },
+    ],
+    [
+      'A41',
+      'Role và permission',
+      'MVP',
+      'approved',
+      'yes',
+      'Xong',
+      {
+        mocks: ['a41-roles.html'],
+        routes: ['#/roles'],
+        docs: ['staff', 'roles', 'auth'],
+        note: 'Role mặc định chỉ đọc (sao chép để tùy biến); chỉ role tùy biến sửa được ma trận quyền.',
+      },
+    ],
     ['A42', 'Xếp ca, chấm công', 'V2', 'none', 'no', 'Chờ'],
     [
       'A50',
@@ -432,8 +459,8 @@ window.PLAN = (() => {
           '3',
           'Role và permission · Nhân viên',
           'Cần có người và quyền trước khi giao việc.',
-          'Làm mock → code.',
-          'todo',
+          'Đã code API và màn web (docs/18-staff-roles.md).',
+          'done',
           ['A41', 'A40'],
         ),
         step(

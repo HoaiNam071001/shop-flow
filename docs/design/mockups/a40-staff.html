@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A40 Nhân viên · mockup</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="staff.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" aria-label="Thu gọn thanh bên"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <button class="branch-btn" aria-haspopup="menu">
+          <svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm ▾
+        </button>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me">
+          <span class="avatar">L</span>
+          <div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div>
+        </div>
+      </header>
+
+      <aside aria-label="Điều hướng quản trị">
+        <div class="group">Catalog</div>
+        <a href="#">Sản phẩm</a>
+        <a href="#">Danh mục</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html" aria-current="page">Nhân viên</a>
+        <a href="a41-roles.html">Role và permission</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="#">Sơ đồ bàn và QR</a>
+      </aside>
+
+      <main>
+        <div class="toolbar">
+          <div>
+            <div class="crumbs">Nhân sự / Nhân viên</div>
+            <h1>Nhân viên</h1>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn sm primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm nhân viên</button>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <label class="input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              <input type="search" id="q" aria-label="Tìm nhân viên" placeholder="Tìm theo tên hoặc email" />
+            </label>
+            <select id="branch-filter" aria-label="Lọc theo chi nhánh"></select>
+            <div class="segmented" role="group" aria-label="Trạng thái" id="filter">
+              <button aria-pressed="true" data-f="on">Đang hoạt động</button>
+              <button aria-pressed="false" data-f="off">Đã khóa</button>
+              <button aria-pressed="false" data-f="all">Tất cả</button>
+            </div>
+            <span class="spacer"></span>
+            <span class="count" id="count" role="status"></span>
+          </div>
+          <div class="alert danger" id="load-error" role="alert" hidden>
+            Không tải được danh sách nhân viên.
+            <span class="spacer"></span>
+            <button class="btn sm secondary" id="reload">Thử lại</button>
+          </div>
+          <table id="table" aria-label="Danh sách nhân viên">
+            <thead>
+              <tr><th>Nhân viên</th><th>Role và phạm vi</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </main>
+
+      <footer class="status">
+        <span><span class="dot"></span>Đã kết nối</span>
+        <span>CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span>Giờ Việt Nam (UTC+7)</span>
+      </footer>
+    </div>
+    <div class="scrim" id="scrim" hidden></div>
+    <section class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+      <header>
+        <h2 id="detail-title">Thêm nhân viên</h2>
+        <span class="spacer"></span>
+        <button class="icon-btn" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="form" novalidate>
+        <div class="alert warning" id="locked-note" hidden>Tài khoản đang bị khóa. Nhân viên không đăng nhập được.</div>
+        <div class="alert danger" id="form-error" role="alert" hidden></div>
+        <fieldset>
+          <legend>Tài khoản</legend>
+          <div class="field">
+            <label for="name">Tên hiển thị</label>
+            <div class="input"><input id="name" maxlength="80" autocomplete="off" /></div>
+            <div class="err" id="name-err" role="alert" hidden>Nhập tên nhân viên.</div>
+          </div>
+          <div class="field">
+            <label for="email">Email đăng nhập</label>
+            <div class="input" id="email-box"><input id="email" type="email" autocomplete="off" /></div>
+            <div class="err" id="email-err" role="alert" hidden></div>
+          </div>
+          <div class="field" id="pw-field">
+            <label for="pw">Mật khẩu ban đầu</label>
+            <div class="input" id="pw-box"><input id="pw" type="password" autocomplete="new-password" /></div>
+            <span class="hint">Ít nhất 12 ký tự. Báo cho nhân viên qua kênh riêng; họ nên đổi sau khi đăng nhập.</span>
+            <div class="err" id="pw-err" role="alert" hidden>Mật khẩu cần ít nhất 12 ký tự.</div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Role và phạm vi</legend>
+          <div class="grants" id="grants"></div>
+          <div><button type="button" class="btn sm secondary" id="add-grant"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm role</button></div>
+          <span class="hint">Một người có thể giữ nhiều role; quyền là hợp của các role. “Toàn chuỗi” áp dụng cho mọi chi nhánh, kể cả chi nhánh mở sau này.</span>
+        </fieldset>
+      </form>
+      <footer>
+        <button class="btn sm danger-ghost" id="toggle-lock" type="button" hidden>Khóa tài khoản</button>
+        <button class="btn sm secondary" id="reset-pw" type="button" hidden>Đặt lại mật khẩu</button>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="cancel" type="button">Hủy</button>
+        <button class="btn sm primary" id="save" type="button">Lưu</button>
+      </footer>
+    </section>
+    <div class="scrim" id="dialog-scrim" hidden></div>
+    <section class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" hidden>
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <div class="actions" id="dialog-actions"></div>
+    </section>
+    <div class="review" role="group" aria-label="Xem thử trạng thái">
+      <b>Xem thử</b>
+      <button aria-pressed="true" data-state="ok">Bình thường</button>
+      <button aria-pressed="false" data-state="loading">Đang tải</button>
+      <button aria-pressed="false" data-state="error">Lỗi tải</button>
+      <button aria-pressed="false" data-state="duplicate">Email trùng</button>
+      <button aria-pressed="false" data-state="lastowner">Chủ cuối cùng</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+
+      const $ = (id) => document.getElementById(id);
+      const TOAST_MS = 2600;
+      const ME = 'u1';
+      const BRANCHES = [
+        { id: 'TT', name: 'CN Trung tâm' },
+        { id: 'Q7', name: 'CN Quận 7' },
+      ];
+      const ROLES = [
+        ['owner', 'Chủ / Admin'],
+        ['branch_manager', 'Quản lý chi nhánh'],
+        ['cashier', 'Thu ngân'],
+        ['waiter', 'Phục vụ'],
+        ['kitchen', 'Chế biến'],
+        ['stock_keeper', 'Thủ kho'],
+        ['late_shift', 'Thu ngân ca tối'],
+      ];
+      const STAFF = [
+        { id: 'u1', name: 'Nguyễn Thị Lan', email: 'lan@shopflow.example', locked: false, grants: [{ role: 'owner', branch: null }] },
+        { id: 'u2', name: 'Trần Văn Minh', email: 'minh@shopflow.example', locked: false, grants: [{ role: 'cashier', branch: 'TT' }] },
+        { id: 'u3', name: 'Lê Hoàng Nam', email: 'nam@shopflow.example', locked: false, grants: [{ role: 'branch_manager', branch: 'Q7' }] },
+        { id: 'u4', name: 'Phạm Thu Hà', email: 'ha@shopflow.example', locked: false, grants: [{ role: 'waiter', branch: 'TT' }, { role: 'waiter', branch: 'Q7' }] },
+        { id: 'u5', name: 'Võ Quốc Bảo', email: 'bao@shopflow.example', locked: true, grants: [{ role: 'kitchen', branch: 'TT' }] },
+        { id: 'u6', name: 'Đặng Mai Anh', email: 'anh@shopflow.example', locked: false, grants: [] },
+      ];
+      let state = 'ok';
+      let filter = 'on';
+      let editing = null;
+      let draft = [];
+      let toastTimer;
+
+      const esc = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const roleName = (key) => ROLES.find((r) => r[0] === key)[1];
+      const branchName = (id) => BRANCHES.find((b) => b.id === id).name;
+      const scopeName = (id) => (id === null ? 'Toàn chuỗi' : branchName(id));
+      const normalize = (text) => text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+      const initial = (name) => name.trim().split(/\s+/).at(-1)[0];
+
+      function toast(text) {
+        clearTimeout(toastTimer);
+        $('toast').textContent = text;
+        $('toast').classList.add('show');
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), TOAST_MS);
+      }
+      function chips(grants) {
+        if (grants.length === 0) return '<span class="chip none">Chưa gán role</span>';
+        return `<span class="chips">${grants
+          .map((g) => `<span class="chip${g.branch === null ? ' org' : ''}">${roleName(g.role)} · ${scopeName(g.branch)}</span>`)
+          .join('')}</span>`;
+      }
+      function render() {
+        const loading = state === 'loading';
+        const failed = state === 'error';
+        $('load-error').hidden = !failed;
+        $('add').disabled = loading || failed;
+        const q = normalize($('q').value);
+        const branch = $('branch-filter').value;
+        const list = STAFF.filter((s) => filter === 'all' || (filter === 'on') === !s.locked)
+          .filter((s) => branch === 'all' || s.grants.some((g) => g.branch === branch || g.branch === null))
+          .filter((s) => normalize(`${s.name} ${s.email}`).includes(q));
+        $('rows').innerHTML = '';
+        if (loading) {
+          for (let i = 0; i < 4; i += 1) {
+            $('rows').insertAdjacentHTML('beforeend', `<tr aria-hidden="true">${'<td><div class="skel"></div></td>'.repeat(3)}</tr>`);
+          }
+        } else if (!failed) {
+          for (const s of list) {
+            const tr = document.createElement('tr');
+            tr.className = s.locked ? 'off' : '';
+            tr.tabIndex = 0;
+            tr.innerHTML = `<td><div class="who"><span class="avatar" aria-hidden="true">${esc(initial(s.name))}</span><div><b>${esc(s.name)}${s.id === ME ? ' <span class="tag">Bạn</span>' : ''}</b><span class="sub">${esc(s.email)}</span></div></div></td>
+              <td>${chips(s.grants)}</td>
+              <td><span class="badge ${s.locked ? 'off' : 'on'}">${s.locked ? 'Đã khóa' : 'Đang hoạt động'}</span></td>`;
+            tr.onclick = () => open(s);
+            tr.onkeydown = (e) => { if (e.key === 'Enter') open(s); };
+            $('rows').append(tr);
+          }
+        }
+        $('table').hidden = failed || (!loading && list.length === 0);
+        $('empty').hidden = loading || failed || list.length > 0;
+        $('empty').textContent = q || branch !== 'all' ? 'Không có nhân viên nào khớp với bộ lọc.' : 'Không có nhân viên nào ở trạng thái này.';
+        $('count').textContent = loading || failed ? '' : `${list.length} nhân viên`;
+      }
+
+      /* ---- Detail modal ---- */
+      const options = (items, selected) => items.map(([v, label]) => `<option value="${v ?? ''}"${v === selected ? ' selected' : ''}>${label}</option>`).join('');
+      function renderGrants(readOnly) {
+        $('grants').innerHTML = '';
+        draft.forEach((g, i) => {
+          const row = document.createElement('div');
+          row.className = 'grant';
+          row.innerHTML = `<select aria-label="Role ${i + 1}">${options(ROLES, g.role)}</select>
+            <select aria-label="Phạm vi ${i + 1}">${options([[null, 'Toàn chuỗi'], ...BRANCHES.map((b) => [b.id, b.name])], g.branch)}</select>
+            <button type="button" class="icon-btn" aria-label="Bỏ role ${i + 1}">${'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>'}</button>`;
+          const [role, scope] = row.querySelectorAll('select');
+          role.onchange = () => { g.role = role.value; };
+          scope.onchange = () => { g.branch = scope.value === '' ? null : scope.value; };
+          row.querySelector('button').onclick = () => { draft.splice(i, 1); renderGrants(); };
+          $('grants').append(row);
+        });
+        if (draft.length === 0) {
+          $('grants').innerHTML = '<div class="view-only">Chưa gán role nào: nhân viên đăng nhập được nhưng không vào được khu vực làm việc nào.</div>';
+        }
+      }
+      function open(staff) {
+        editing = staff;
+        const s = staff ?? { name: '', email: '', locked: false, grants: [{ role: 'cashier', branch: 'TT' }] };
+        draft = s.grants.map((g) => ({ ...g }));
+        $('detail-title').textContent = staff ? `Sửa ${staff.name}` : 'Thêm nhân viên';
+        $('name').value = s.name;
+        $('email').value = state === 'duplicate' && !staff ? 'minh@shopflow.example' : s.email;
+        $('email').readOnly = Boolean(staff);
+        $('pw').value = '';
+        $('pw-field').hidden = Boolean(staff);
+        $('locked-note').hidden = !s.locked;
+        $('form-error').hidden = true;
+        for (const id of ['name-err', 'email-err', 'pw-err']) $(id).hidden = true;
+        for (const id of ['email-box', 'pw-box']) $(id).classList.remove('bad');
+        const own = staff?.id === ME;
+        $('toggle-lock').hidden = !staff;
+        $('toggle-lock').textContent = s.locked ? 'Mở khóa' : 'Khóa tài khoản';
+        $('toggle-lock').className = s.locked ? 'btn sm secondary' : 'btn sm danger-ghost';
+        $('toggle-lock').disabled = own;
+        $('toggle-lock').title = own ? 'Bạn không tự khóa được tài khoản của mình.' : '';
+        $('reset-pw').hidden = !staff;
+        renderGrants();
+        $('detail').hidden = false;
+        $('scrim').hidden = false;
+        document.body.classList.add('modal-open');
+        $('name').focus();
+      }
+      function close() {
+        $('detail').hidden = true;
+        $('scrim').hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+      function fail(box, err, text) {
+        $(err).hidden = false;
+        if (text) $(err).textContent = text;
+        $(box)?.classList.add('bad');
+      }
+      function wouldLoseLastOwner() {
+        const isOwner = (grants) => grants.some((g) => g.role === 'owner' && g.branch === null);
+        const others = STAFF.filter((s) => s !== editing && !s.locked && isOwner(s.grants));
+        return editing && isOwner(editing.grants) && !isOwner(draft) && others.length === 0;
+      }
+      function save() {
+        let ok = true;
+        const email = $('email').value.trim();
+        $('name-err').hidden = Boolean($('name').value.trim());
+        ok = ok && $('name-err').hidden;
+        if (!editing) {
+          const valid = /^\S+@\S+\.\S+$/.test(email);
+          $('email-err').hidden = true;
+          $('email-box').classList.remove('bad');
+          if (!valid) { fail('email-box', 'email-err', 'Nhập email hợp lệ.'); ok = false; }
+          else if (state === 'duplicate' || STAFF.some((s) => s.email === email)) {
+            fail('email-box', 'email-err', 'Email này đã thuộc nhân viên “Trần Văn Minh”.'); ok = false;
+          }
+          $('pw-err').hidden = $('pw').value.length >= 12;
+          ok = ok && $('pw-err').hidden;
+        }
+        const keys = draft.map((g) => `${g.role}|${g.branch}`);
+        if (new Set(keys).size !== keys.length) {
+          $('form-error').hidden = false;
+          $('form-error').textContent = 'Có role bị gán trùng ở cùng phạm vi. Hãy bỏ bớt một dòng.';
+          return;
+        }
+        if (wouldLoseLastOwner()) {
+          $('form-error').hidden = false;
+          $('form-error').textContent = 'Không thể bỏ role Chủ / Admin toàn chuỗi của người này: đây là chủ cuối cùng đang hoạt động.';
+          return;
+        }
+        if (!ok) return;
+        $('form-error').hidden = true;
+        if (editing) { editing.name = $('name').value.trim(); editing.grants = draft; }
+        else STAFF.push({ id: `u${STAFF.length + 1}`, name: $('name').value.trim(), email, locked: false, grants: draft });
+        close();
+        render();
+        toast(editing ? 'Đã lưu thay đổi.' : 'Đã thêm nhân viên. Họ đăng nhập bằng email và mật khẩu ban đầu.');
+      }
+
+      /* ---- Confirm dialogs ---- */
+      function dialog(title, body, actions) {
+        $('dialog-title').textContent = title;
+        $('dialog-body').innerHTML = body;
+        $('dialog-actions').replaceChildren(...actions);
+        $('dialog').hidden = false;
+        $('dialog-scrim').hidden = false;
+        $('dialog-actions').lastElementChild.focus();
+      }
+      function closeDialog() { $('dialog').hidden = true; $('dialog-scrim').hidden = true; }
+      function button(label, cls, onClick) {
+        const b = document.createElement('button');
+        b.className = `btn sm ${cls}`;
+        b.textContent = label;
+        b.onclick = onClick;
+        return b;
+      }
+      function toggleLock() {
+        if (editing.locked) {
+          editing.locked = false;
+          close(); render(); toast(`Đã mở khóa ${editing.name}.`);
+          return;
+        }
+        dialog(`Khóa tài khoản ${editing.name}?`,
+          `<ul><li>Nhân viên bị đăng xuất khỏi mọi thiết bị và không đăng nhập được.</li><li>Đơn, ca và lịch sử thao tác của họ vẫn giữ nguyên.</li><li>Mở khóa lại được bất cứ lúc nào.</li></ul>`,
+          [button('Hủy', 'secondary', closeDialog), button('Khóa tài khoản', 'danger', () => {
+            editing.locked = true; closeDialog(); close(); render(); toast(`${editing.name} đã bị khóa.`);
+          })]);
+      }
+      function resetPassword() {
+        dialog(`Đặt lại mật khẩu cho ${editing.name}`,
+          `<div class="field"><label for="np">Mật khẩu mới</label><div class="input" id="np-box"><input id="np" type="password" autocomplete="new-password" /></div><span class="hint">Ít nhất 12 ký tự. Nhân viên bị đăng xuất khỏi mọi thiết bị và dùng mật khẩu này để đăng nhập lại.</span><div class="err" id="np-err" role="alert" hidden>Mật khẩu cần ít nhất 12 ký tự.</div></div>`,
+          [button('Hủy', 'secondary', closeDialog), button('Đặt lại mật khẩu', 'primary', () => {
+            if ($('np').value.length < 12) { $('np-err').hidden = false; $('np-box').classList.add('bad'); return; }
+            closeDialog(); toast(`Đã đặt lại mật khẩu của ${editing.name}.`);
+          })]);
+        $('np').focus();
+      }
+
+      $('add').onclick = () => open(null);
+      $('close').onclick = close;
+      $('cancel').onclick = close;
+      $('scrim').onclick = close;
+      $('save').onclick = save;
+      $('form').onsubmit = (e) => { e.preventDefault(); save(); };
+      $('add-grant').onclick = () => { draft.push({ role: 'waiter', branch: 'TT' }); renderGrants(); };
+      $('toggle-lock').onclick = toggleLock;
+      $('reset-pw').onclick = resetPassword;
+      $('dialog-scrim').onclick = closeDialog;
+      $('reload').onclick = () => { state = 'ok'; press('ok'); render(); };
+      $('q').oninput = render;
+      $('branch-filter').innerHTML = options([['all', 'Mọi chi nhánh'], ...BRANCHES.map((b) => [b.id, b.name])], 'all');
+      $('branch-filter').onchange = render;
+      $('filter').onclick = (e) => {
+        const f = e.target.closest('button')?.dataset.f;
+        if (!f) return;
+        filter = f;
+        $('filter').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+        render();
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!$('dialog').hidden) closeDialog();
+        else if (!$('detail').hidden) close();
+      });
+      const review = document.querySelector('.review');
+      function press(s) { review.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === s))); }
+      review.onclick = (e) => {
+        const s = e.target.closest('button')?.dataset.state;
+        if (!s) return;
+        state = s; press(s); close(); closeDialog(); render();
+        if (s === 'duplicate') open(null);
+        if (s === 'lastowner') { open(STAFF[0]); draft = []; renderGrants(); save(); }
+      };
+      $('theme').onclick = () => {
+        const r = document.documentElement;
+        r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+      };
+      render();
+      if (location.hash === '#edit') open(STAFF[3]);
+
+    </script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

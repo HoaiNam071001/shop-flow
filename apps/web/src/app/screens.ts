@@ -22,7 +22,7 @@ export type AdminScreen = {
   page: AdminPage;
 };
 
-export type AdminPage = 'catalog' | 'branches';
+export type AdminPage = 'catalog' | 'branches' | 'staff' | 'roles';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -74,6 +74,27 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
     ],
   },
   {
+    title: 'nav.people',
+    screens: [
+      {
+        id: 'A40',
+        label: 'nav.staff',
+        icon: 'users',
+        href: ROUTES.staff,
+        permission: PERMISSIONS.USER_MANAGE,
+        page: 'staff',
+      },
+      {
+        id: 'A41',
+        label: 'nav.roles',
+        icon: 'user',
+        href: ROUTES.roles,
+        permission: PERMISSIONS.ROLE_MANAGE,
+        page: 'roles',
+      },
+    ],
+  },
+  {
     title: 'nav.settings',
     screens: [
       {
@@ -93,6 +114,8 @@ export const PERMISSION_LABELS: Partial<Record<PermissionKey, MessageKey>> = {
   [PERMISSIONS.CATALOG_MANAGE]: 'permission.catalog.manage',
   [PERMISSIONS.TABLE_VIEW]: 'permission.table.view',
   [PERMISSIONS.BRANCH_MANAGE]: 'permission.branch.manage',
+  [PERMISSIONS.USER_MANAGE]: 'permission.user.manage',
+  [PERMISSIONS.ROLE_MANAGE]: 'permission.role.manage',
 };
 
 /** Admin groups with only the screens these permissions open. Empty groups are dropped. */

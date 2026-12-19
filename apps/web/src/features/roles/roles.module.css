@@ -1,0 +1,138 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.search {
+  width: var(--size-sheet);
+  max-width: 100%;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}
+
+.wrap {
+  overflow: auto;
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.matrix th,
+.matrix td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--size-border) solid var(--border-subtle);
+  text-align: center;
+}
+
+.perm {
+  min-width: var(--size-card);
+  text-align: start !important;
+  font: var(--type-body);
+}
+
+.key {
+  display: block;
+  color: var(--text-tertiary);
+  font: var(--type-mono);
+}
+
+.groupRow th {
+  background: var(--bg-group);
+  color: var(--text-secondary);
+  font: var(--type-label);
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.role {
+  min-width: var(--size-rail);
+  font: var(--type-body-strong);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: var(--type-caption);
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tick {
+  font: var(--type-body-strong);
+}
+
+.own {
+  color: var(--accent-text);
+}
+
+.inherited {
+  color: var(--text-tertiary);
+}
+
+.savebar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--size-border) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raise);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.hint {
+  display: block;
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}

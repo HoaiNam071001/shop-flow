@@ -1,7 +1,14 @@
 import { PERMISSIONS } from '@shopflow/contracts';
 import { describe, expect, it } from 'vitest';
 
-import { branchScopeFor, hasPermission, isBranchInScope } from './access-control';
+import { AppError } from '@/common/errors/app-error';
+
+import {
+  assertOrganizationWide,
+  branchScopeFor,
+  hasPermission,
+  isBranchInScope,
+} from './access-control';
 import { type AuthContext, type Grant } from './auth.types';
 
 const BRANCH_A = '0198a000-0000-7000-8000-00000000000a';
@@ -83,5 +90,24 @@ describe('isBranchInScope', () => {
 
   it('when the scope is all then any branch is inside', () => {
     expect(isBranchInScope({ kind: 'all' }, BRANCH_B)).toBe(true);
+  });
+});
+
+describe('assertOrganizationWide', () => {
+  it('when the grant covers the whole organization then it passes', () => {
+    const auth = contextWith(grant(null, PERMISSIONS.USER_MANAGE));
+    expect(() => {
+      assertOrganizationWide(auth, PERMISSIONS.USER_MANAGE);
+    }).not.toThrow();
+  });
+
+  it('when the grant covers one branch or another permission then it is forbidden', () => {
+    const auth = contextWith(
+      grant(BRANCH_A, PERMISSIONS.USER_MANAGE),
+      grant(null, PERMISSIONS.REPORT_BRANCH_VIEW),
+    );
+    expect(() => {
+      assertOrganizationWide(auth, PERMISSIONS.USER_MANAGE);
+    }).toThrow(AppError);
   });
 });

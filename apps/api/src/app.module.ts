@@ -11,6 +11,8 @@ import { BranchesModule } from '@/modules/branches';
 import { CatalogModule } from '@/modules/catalog';
 import { HealthModule } from '@/modules/health';
 import { PosModule } from '@/modules/pos';
+import { RolesModule } from '@/modules/roles';
+import { StaffModule } from '@/modules/staff';
 import { PrismaModule } from '@/prisma/prisma.module';
 
 function requestIdFrom(header: string | string[] | undefined): string {
@@ -40,6 +42,8 @@ function requestIdFrom(header: string | string[] | undefined): string {
     BranchesModule,
     CatalogModule,
     PosModule,
+    RolesModule,
+    StaffModule,
     HealthModule,
   ],
 })

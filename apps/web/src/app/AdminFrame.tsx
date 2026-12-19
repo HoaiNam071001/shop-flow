@@ -5,6 +5,8 @@ import { AdminShell } from '@/features/admin-shell';
 import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
 import { HealthBadge } from '@/features/health';
+import { RolesScreen } from '@/features/roles';
+import { StaffScreen } from '@/features/staff';
 import { ThemeToggle } from '@/features/theme';
 import { t, tf } from '@/i18n';
 import { grantedBranchIds, holdsOrganizationWide } from '@/lib/access';
@@ -78,6 +80,10 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
           frame={frame}
         />
       );
+    case 'staff':
+      return <StaffScreen token={token} userId={user.id} frame={frame} />;
+    case 'roles':
+      return <RolesScreen token={token} userId={user.id} frame={frame} />;
     case 'catalog':
       return frame(
         null,

@@ -40,3 +40,5 @@ export * from './branch-admin';
 export * from './pos-tables';
 export * from './pos-orders';
 export * from './pos-bills';
+export * from './roles';
+export * from './staff';

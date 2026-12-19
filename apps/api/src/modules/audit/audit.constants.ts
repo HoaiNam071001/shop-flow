@@ -15,6 +15,14 @@ export const AUDIT_ACTIONS = {
   BRANCH_UPDATED: 'branch.update',
   BRANCH_DEACTIVATED: 'branch.deactivate',
   BRANCH_ACTIVATED: 'branch.activate',
+  STAFF_CREATED: 'staff.create',
+  STAFF_UPDATED: 'staff.update',
+  STAFF_LOCKED: 'staff.lock',
+  STAFF_UNLOCKED: 'staff.unlock',
+  STAFF_PASSWORD_RESET: 'staff.reset_password',
+  ROLE_CREATED: 'role.create',
+  ROLE_UPDATED: 'role.update',
+  ROLE_DELETED: 'role.delete',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
