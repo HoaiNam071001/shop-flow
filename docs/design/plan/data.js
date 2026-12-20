@@ -192,7 +192,7 @@ window.PLAN = (() => {
       { docs: ['pos'], mocks: ['p12-takeaway.html'], note: 'Mock đã duyệt: danh sách đơn mang về đang mở, số thứ tự theo ngày, lọc, tìm, giao khách, hủy đơn chưa gửi; theo luồng đơn của chi nhánh (tắt bếp/giao). API đơn mang về đã có.' },
     ],
     ['P13', 'Lịch sử đơn trong ca/ngày', 'MVP', 'none', 'no', 'Làm mock'],
-    ['P14', 'Báo hết món nhanh', 'MVP', 'none', 'no', 'Làm mock'],
+    ['P14', 'Báo hết món nhanh', 'MVP', 'pending', 'no', 'Duyệt mock → API → code', { mocks: ['p14-sold-out.html'], note: 'Mock chờ duyệt: công tắc tạm hết theo món hoặc biến thể, tự bán lại sang ngày mới hoặc khi bật lại, theo chi nhánh. Quyền stock.report_out chưa có trong contracts; chưa có bảng trạng thái bán theo chi nhánh.' }],
     ['P15', 'Chốt ca', 'MVP', 'none', 'no', 'Làm mock'],
     [
       'P16',

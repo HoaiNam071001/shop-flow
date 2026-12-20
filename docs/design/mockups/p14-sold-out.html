@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P14 Báo hết món nhanh · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="p01.css" />
+    <link rel="stylesheet" href="p12.css" />
+    <link rel="stylesheet" href="p14.css" />
+  </head>
+  <body>
+    <div class="pos">
+      <header class="bar">
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <span class="muted">CN Trung tâm</span>
+        <a class="btn sm secondary" href="p02-table-map.html">← Sơ đồ bàn</a>
+        <span class="spacer"></span>
+        <span class="muted" id="clock"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <span class="me"><span class="avatar" aria-hidden="true">L</span>Lê Minh</span>
+      </header>
+
+      <main>
+        <div class="head">
+          <div>
+            <h1 tabindex="-1">Báo hết món</h1>
+            <p class="muted" id="sub"></p>
+          </div>
+          <button type="button" class="btn secondary" id="reset">Bật lại tất cả</button>
+        </div>
+
+        <div class="card" id="mode-card">
+          <fieldset class="mode">
+            <legend>Món báo hết sẽ tự bán lại</legend>
+            <label><input type="radio" name="mode" value="day" checked /> Sang ngày mới (giờ chốt ngày 04:00)</label>
+            <label><input type="radio" name="mode" value="manual" /> Khi tôi bật lại</label>
+          </fieldset>
+          <p class="hint">Món báo hết hiện mờ kèm nhãn “Tạm hết” trên màn bán hàng và trang gọi món QR của chi nhánh này, không chọn được. Chỉ ảnh hưởng chi nhánh đang làm việc.</p>
+        </div>
+
+        <div class="tools">
+          <div class="segmented" id="filters" role="group" aria-label="Lọc món"></div>
+          <label class="search"><span class="sr-only">Tìm món</span><input id="q" type="search" placeholder="Tìm món" autocomplete="off" /></label>
+        </div>
+
+        <div id="offline" class="alert warning" role="status" hidden>Mất kết nối. Chưa thể đổi trạng thái; danh sách lần cuối lúc 07:58.</div>
+        <div id="denied" class="alert warning" role="alert" hidden>Bạn chưa có quyền báo hết món (<span class="num">stock.report_out</span>). Bạn chỉ xem được danh sách.</div>
+        <div id="loading" class="list skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải thực đơn…</p></div>
+        <div id="load-error" class="alert danger" role="alert" hidden>Không tải được thực đơn.<button type="button" class="btn secondary" id="retry">Thử lại</button></div>
+        <section id="empty" class="card empty" hidden><h2 id="empty-title"></h2><p class="muted" id="empty-text"></p></section>
+        <div id="groups"></div>
+      </main>
+
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có món</button>
+          <button type="button" data-preview="offline" aria-pressed="false">Mất kết nối</button>
+          <button type="button" data-preview="denied" aria-pressed="false">Không có quyền</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="p14.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>
