@@ -314,9 +314,9 @@ window.PLAN = (() => {
       'A14',
       'Nhóm tùy chọn và topping',
       'MVP',
-      'pending',
+      'approved',
       'partial',
-      'Duyệt tab Tùy chọn biến thể → dựng lại',
+      'Dựng lại tab Tùy chọn biến thể theo mock',
       {
         mocks: ['a14-option-groups.html'],
         routes: ['#/option-groups', '#/modifier-groups'],
