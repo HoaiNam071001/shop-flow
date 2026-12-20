@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>K01–K04 Màn hình chế biến · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="p01.css" />
+    <link rel="stylesheet" href="k02.css" />
+  </head>
+  <body>
+    <div class="pos kds">
+      <header class="bar">
+        <span class="logo" aria-hidden="true">S</span><b>Chế biến</b>
+        <button type="button" class="chip-btn" id="station-chip" hidden aria-label="Đổi trạm"><span class="dot-c" id="chip-dot"></span><span id="chip-name"></span> <span aria-hidden="true">▾</span></button>
+        <span class="spacer"></span>
+        <span class="muted" id="clock"></span>
+        <button type="button" class="btn secondary" id="sound" aria-pressed="true">Âm báo: bật</button>
+        <button type="button" class="btn secondary" id="recent-open" hidden>Đã xong gần đây</button>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <span class="me"><span class="avatar" aria-hidden="true">B</span><span>Bếp nóng 1</span></span>
+      </header>
+
+      <main>
+        <p class="alert danger" id="offline" role="alert" hidden>Mất kết nối. Đang tự thử lại sau <b id="retry-in">10</b> giây. Phiếu đang hiện có thể đã cũ.</p>
+        <p class="alert warning" id="stale" role="status" hidden>Phiếu vừa được cập nhật ở thiết bị khác. Đã làm mới danh sách.</p>
+        <div id="loading" class="card skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải…</p></div>
+        <div id="load-error" class="alert danger" role="alert" hidden>Không tải được hàng đợi.<button type="button" class="btn secondary" id="retry">Thử lại</button></div>
+        <section class="card gate" id="gate" hidden><h1 id="gate-title"></h1><p id="gate-text"></p><div class="actions" id="gate-actions"></div></section>
+
+        <section id="pick" hidden aria-labelledby="pick-title">
+          <h1 id="pick-title" tabindex="-1">Chọn trạm của bạn</h1>
+          <p class="muted lead">Thiết bị sẽ nhớ trạm này cho lần sau. Đổi trạm bất cứ lúc nào ở góc trên.</p>
+          <div class="stations" id="stations"></div>
+          <label class="remember"><input type="checkbox" id="remember" checked /> Nhớ trạm trên thiết bị này</label>
+          <p class="hint">Danh sách lấy từ <a class="link" href="a52-stations.html" target="_blank" rel="noopener">Trạm chế biến ↗</a>.</p>
+        </section>
+
+        <section id="queue" hidden aria-label="Hàng đợi chế biến">
+          <div class="toolbar2">
+            <div class="segmented" id="layout" role="group" aria-label="Kiểu hiển thị">
+              <button type="button" data-layout="cols" aria-pressed="true">Theo cột</button>
+              <button type="button" data-layout="grid" aria-pressed="false">Lưới</button>
+            </div>
+            <label class="switch-lbl"><input type="checkbox" id="allergy-only" /> Chỉ phiếu có dị ứng</label>
+            <span class="spacer"></span>
+            <span class="muted" id="summary" role="status"></span>
+          </div>
+          <div class="lanes" id="lanes"></div>
+          <p class="empty" id="empty" role="status" hidden>Không có phiếu nào cho trạm này. Phiếu mới sẽ hiện ở đây kèm âm báo.</p>
+          <p class="hint">Đơn chuyển sang “Sẵn sàng” khi mọi trạm của đơn đều xong.</p>
+        </section>
+      </main>
+
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="first" aria-pressed="false">Chưa chọn trạm</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="offline" aria-pressed="false">Mất kết nối</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Không có phiếu</button>
+          <button type="button" data-preview="stale" aria-pressed="false">Phiếu đã đổi</button>
+          <button type="button" data-preview="denied" aria-pressed="false">Không có quyền</button>
+          <button type="button" data-preview="off" aria-pressed="false">Chi nhánh tắt bếp</button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="detail" aria-labelledby="detail-title">
+      <header><h2 id="detail-title"></h2></header>
+      <div class="dialog-body" id="detail-body"></div>
+      <footer><button type="button" class="btn secondary" data-close="detail">Đóng</button></footer>
+    </dialog>
+    <dialog id="recent" aria-labelledby="recent-title">
+      <header><h2 id="recent-title">Đã xong gần đây</h2></header>
+      <div class="dialog-body" id="recent-body"></div>
+      <footer><button type="button" class="btn secondary" data-close="recent">Đóng</button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="k02.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

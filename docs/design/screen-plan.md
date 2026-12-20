@@ -48,7 +48,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                             | Dựng lại theo mock                 |
 | 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 chưa có                              | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
-| 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Chưa có (K02 chỉ có wireframe AI)                           | Làm mock → code                    |
+| 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Chờ duyệt (`k02-kitchen.html`)                              | Duyệt mock → API → code            |
 | 18   | K05 Báo hết nguyên liệu · P14 Báo hết món nhanh                          | Hết món giữa ca phải chặn bán ngay                                      | Chưa có                                                     | Làm mock → code                    |
 | 19   | P16 Trạng thái món theo bàn (phục vụ)                                    | Phục vụ mang món bếp đã xong ra bàn                                     | Đã duyệt (`p16-serve-queue.html`)                           | Dựng lại theo mock                 |
 | 20   | C07 Hộp duyệt tại chỗ (PIN) · A02 Hàng chờ duyệt                         | Hủy món đã gửi bếp, giảm giá cần quản lý duyệt trong ca                 | Chưa có                                                     | Làm mock → code                    |
@@ -107,14 +107,14 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 ## 3. Bếp (K)
 
-| Mã  | Màn                               | Đợt | Mock                          | Code | Bước     |
-| --- | --------------------------------- | --- | ----------------------------- | ---- | -------- |
-| K01 | Chọn trạm                         | MVP | Chưa có                       | Chưa | Làm mock |
-| K02 | Hàng đợi chế biến                 | MVP | Chưa có (chỉ có wireframe AI) | Chưa | Làm mock |
-| K03 | Chi tiết đơn / món                | MVP | Chưa có                       | Chưa | Làm mock |
-| K04 | Đã xong gần đây                   | MVP | Chưa có                       | Chưa | Làm mock |
-| K05 | Báo hết nguyên liệu / ghi hao hụt | MVP | Chưa có                       | Chưa | Làm mock |
-| K06 | Thống kê trạm                     | V2  | Chưa có                       | Chưa | Chờ      |
+| Mã  | Màn                               | Đợt | Mock                           | Code | Bước             |
+| --- | --------------------------------- | --- | ------------------------------ | ---- | ---------------- |
+| K01 | Chọn trạm                         | MVP | Chờ duyệt (`k02-kitchen.html`) | Chưa | Duyệt mock → API |
+| K02 | Hàng đợi chế biến                 | MVP | Chờ duyệt (`k02-kitchen.html`) | Chưa | Duyệt mock → API |
+| K03 | Chi tiết đơn / món                | MVP | Chờ duyệt (`k02-kitchen.html`) | Chưa | Duyệt mock → API |
+| K04 | Đã xong gần đây                   | MVP | Chờ duyệt (`k02-kitchen.html`) | Chưa | Duyệt mock → API |
+| K05 | Báo hết nguyên liệu / ghi hao hụt | MVP | Chưa có                        | Chưa | Làm mock         |
+| K06 | Thống kê trạm                     | V2  | Chưa có                        | Chưa | Chờ              |
 
 ## 4. Gọi món QR (Q)
 
