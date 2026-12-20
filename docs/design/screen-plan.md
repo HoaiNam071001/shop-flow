@@ -44,7 +44,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 | Bước | Màn                                                                      | Vì sao đứng ở đây                                                       | Mock                                                        | Việc                               |
 | ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
-| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Chưa có                                                     | Làm mock → code                    |
+| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Chờ duyệt (`p01-open-shift.html`)                           | Duyệt mock → API → code            |
 | 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                             | Dựng lại theo mock                 |
 | 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 chưa có                              | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
@@ -84,7 +84,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 | Mã  | Màn                               | Đợt | Mock                                 | Code | Bước               |
 | --- | --------------------------------- | --- | ------------------------------------ | ---- | ------------------ |
-| P01 | Mở ca                             | MVP | Chưa có                              | Chưa | Làm mock           |
+| P01 | Mở ca                             | MVP | Chờ duyệt (`p01-open-shift.html`)    | Chưa | Duyệt mock → API   |
 | P02 | Sơ đồ bàn                         | MVP | Đã duyệt (`p02-table-map.html`)      | Có   | Dựng lại theo mock |
 | P03 | Bán hàng (menu + giỏ)             | MVP | Đã duyệt (`p03-sales.html`)          | Có   | Dựng lại theo mock |
 | P04 | Chọn món chi tiết                 | MVP | Đã duyệt (`p04-item-dialog.html`)    | Có   | Dựng lại theo mock |

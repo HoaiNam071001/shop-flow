@@ -89,7 +89,15 @@ window.PLAN = (() => {
       { wireframe: 'c07-approval-pin.png', docs: ['roles'] },
     ],
 
-    ['P01', 'Mở ca', 'MVP', 'none', 'no', 'Làm mock'],
+    [
+      'P01',
+      'Mở ca',
+      'MVP',
+      'pending',
+      'no',
+      'Duyệt mock → API → code',
+      { mocks: ['p01-open-shift.html'], note: 'Mock chờ duyệt: tiền đầu ca có bàn phím số và đếm theo mệnh giá, so với số ca trước để lại. Chưa có bảng ca trong backend.' },
+    ],
     [
       'P02',
       'Sơ đồ bàn',
@@ -628,7 +636,7 @@ window.PLAN = (() => {
           '13',
           'Mở ca',
           'Không bán được khi chưa mở ca (tiền đầu ca).',
-          'Làm mock → code.',
+          'Duyệt mock → API → code.',
           'todo',
           ['P01'],
         ),

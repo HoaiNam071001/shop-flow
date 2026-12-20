@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P01 Mở ca · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="p01.css" />
+  </head>
+  <body>
+    <div class="pos">
+      <header class="bar">
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <span class="muted">CN Trung tâm</span>
+        <span class="spacer"></span>
+        <span class="muted" id="clock"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <span class="me"><span class="avatar" aria-hidden="true" id="avatar">L</span><span id="who">Lê Minh</span></span>
+      </header>
+
+      <main>
+        <h1 tabindex="-1">Mở ca bán hàng</h1>
+        <p class="muted lead">Chưa mở ca thì chưa bán được. Đếm tiền trong két rồi nhập vào đây.</p>
+
+        <div id="loading" class="card skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang kiểm tra ca…</p></div>
+        <div id="load-error" class="alert danger" role="alert" hidden>Không kiểm tra được ca hiện tại.<button type="button" class="btn secondary" id="retry">Thử lại</button></div>
+        <div id="denied" class="alert warning" role="alert" hidden>Bạn chưa có quyền mở ca (<span class="num">shift.open_close</span>). Nhờ quản lý cấp quyền hoặc mở ca giúp.</div>
+
+        <section class="card" id="blocked" hidden aria-live="polite">
+          <h2 id="blocked-title"></h2>
+          <p id="blocked-text"></p>
+          <div class="actions" id="blocked-actions"></div>
+        </section>
+
+        <form id="form" class="grid" novalidate>
+          <section class="card" aria-labelledby="info-title">
+            <h2 id="info-title">Thông tin ca</h2>
+            <dl class="facts">
+              <div><dt>Chi nhánh</dt><dd>CN Trung tâm</dd></div>
+              <div><dt>Ngày kinh doanh</dt><dd id="bizday">20/12/2026</dd></div>
+              <div><dt>Giờ mở</dt><dd id="opened-at">07:05</dd></div>
+              <div><dt>Thu ngân</dt><dd id="cashier">Lê Minh</dd></div>
+              <div><dt>Thiết bị</dt><dd>iPad quầy 1 <span class="badge">Đã đăng ký</span></dd></div>
+            </dl>
+            <p class="alert warning" id="hours-note" role="status" hidden>Đang ngoài giờ mở cửa (07:00–22:00). Vẫn mở ca được.</p>
+          </section>
+
+          <section class="card" aria-labelledby="cash-title">
+            <h2 id="cash-title">Tiền đầu ca</h2>
+            <div class="amount" id="amount-box">
+              <label for="amount" class="sr-only">Số tiền đầu ca</label>
+              <input id="amount" inputmode="numeric" autocomplete="off" aria-describedby="amount-help amount-err" placeholder="0" />
+              <span class="unit" aria-hidden="true">đ</span>
+            </div>
+            <small class="field-error" id="amount-err" role="alert" hidden></small>
+            <p class="hint" id="amount-help">Tổng tiền mặt có trong két lúc bắt đầu ca. Ca trước để lại <b class="num" id="left"></b>.</p>
+            <div class="quick" role="group" aria-label="Gợi ý số tiền">
+              <button type="button" class="btn secondary" id="use-left">Dùng số ca trước để lại</button>
+              <button type="button" class="btn secondary" data-amount="0">Két trống (0đ)</button>
+              <button type="button" class="btn secondary" id="count-toggle" aria-expanded="false" aria-controls="count">Đếm theo mệnh giá</button>
+            </div>
+            <div class="pad" role="group" aria-label="Bàn phím số" id="pad"></div>
+            <div id="count" class="count" hidden>
+              <div class="count-head"><b>Đếm theo mệnh giá</b><span class="muted">Tổng: <b class="num" id="count-sum">0đ</b></span></div>
+              <div id="count-rows"></div>
+              <div class="actions"><button type="button" class="btn secondary" id="count-clear">Xóa hết</button><button type="button" class="btn primary" id="count-apply">Dùng tổng này</button></div>
+            </div>
+            <div class="alert warning" id="diff" role="status" hidden></div>
+            <div class="field">
+              <label for="note">Ghi chú</label>
+              <textarea id="note" rows="2" maxlength="200" aria-describedby="note-err"></textarea>
+              <small class="field-error" id="note-err" role="alert" hidden></small>
+            </div>
+          </section>
+          <p class="alert danger" id="save-error" role="alert" hidden>Không mở được ca. Kiểm tra mạng rồi thử lại. Tiền đã nhập vẫn được giữ.</p>
+          <div class="submit"><button type="submit" class="btn primary big" id="open">Mở ca</button></div>
+        </form>
+
+        <section class="card success" id="done" hidden role="status">
+          <h2>Đã mở ca</h2>
+          <p id="done-text"></p>
+          <div class="actions"><a class="btn primary big" href="p02-table-map.html">Vào sơ đồ bàn</a></div>
+        </section>
+      </main>
+
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="mine" aria-pressed="false">Ca của tôi đang mở</button>
+          <button type="button" data-preview="other" aria-pressed="false">Ca người khác đang mở</button>
+          <button type="button" data-preview="denied" aria-pressed="false">Không có quyền</button>
+          <button type="button" data-preview="late" aria-pressed="false">Ngoài giờ mở cửa</button>
+          <button type="button" data-preview="save-error" aria-pressed="false">Lỗi mở ca</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="p01.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>
