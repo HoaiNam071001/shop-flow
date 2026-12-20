@@ -15,6 +15,20 @@ import {
 import {
   PERMISSIONS,
   pricePageQuerySchema,
+  priceBookListQuerySchema,
+  priceVariantQuerySchema,
+  priceSkuQuerySchema,
+  priceSimulationQuerySchema,
+  priceDraftSchema,
+  priceDraftCreateSchema,
+  type PriceBookListQuery,
+  type PriceVariantQuery,
+  type PriceVariantPage,
+  type PriceSkuQuery,
+  type PriceSkuResult,
+  type PriceSimulationQuery,
+  type PriceSimulation,
+  type PriceDraft,
   priceQuerySchema,
   createPriceBookSchema,
   updatePriceBookSchema,
@@ -37,6 +51,9 @@ import { PricesService } from './prices.service';
 
 const uuid = new ParseUUIDPipe({ version: '7' });
 const books = 'price-books';
+const book = `${books}/:id`;
+const variant = 'variants/:variantId';
+
 const pagePipe = new ZodValidationPipe(pricePageQuerySchema);
 @Controller('catalog')
 export class PricesController {
@@ -45,11 +62,54 @@ export class PricesController {
   @RequirePermission(PERMISSIONS.MENU_VIEW)
   list(
     @CurrentUser() auth: AuthContext,
-    @Query(pagePipe) page: CursorQuery,
+    @Query(new ZodValidationPipe(priceBookListQuerySchema)) page: PriceBookListQuery,
   ): Promise<PriceBookPage> {
     return this.prices.list(auth, page);
   }
-  @Get('price-books/:id')
+  @Get(`${books}/variants`)
+  @RequirePermission(PERMISSIONS.MENU_VIEW)
+  variants(
+    @CurrentUser() auth: AuthContext,
+    @Query(new ZodValidationPipe(priceVariantQuerySchema)) query: PriceVariantQuery,
+  ): Promise<PriceVariantPage> {
+    return this.prices.variantPage(auth, query);
+  }
+  @Post(`${books}/resolve-skus`)
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
+  resolveSkus(
+    @CurrentUser() auth: AuthContext,
+    @Body(new ZodValidationPipe(priceSkuQuerySchema)) query: PriceSkuQuery,
+  ): Promise<PriceSkuResult> {
+    return this.prices.resolveSkus(auth, query);
+  }
+  @Post(`${books}/draft`)
+  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
+  createDraft(
+    @CurrentUser() auth: AuthContext,
+    @Body(new ZodValidationPipe(priceDraftCreateSchema)) draft: PriceDraft,
+  ): Promise<PriceBook> {
+    return this.prices.draft(auth, draft);
+  }
+  @Put(`${book}/draft`)
+  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
+  updateDraft(
+    @CurrentUser() auth: AuthContext,
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(priceDraftSchema)) draft: PriceDraft,
+  ): Promise<PriceBook> {
+    return this.prices.draft(auth, draft, id);
+  }
+  @Get(`${variant}/price-simulation`)
+  @RequirePermission(PERMISSIONS.MENU_VIEW)
+  simulate(
+    @CurrentUser() auth: AuthContext,
+    @Param('variantId', uuid) id: string,
+    @Query(new ZodValidationPipe(priceSimulationQuerySchema)) query: PriceSimulationQuery,
+  ): Promise<PriceSimulation> {
+    return this.prices.simulate(auth, id, query);
+  }
+  @Get(book)
   @RequirePermission(PERMISSIONS.MENU_VIEW)
   get(
     @CurrentUser() auth: AuthContext,
@@ -66,7 +126,7 @@ export class PricesController {
   ): Promise<PriceBook> {
     return this.prices.create(auth, input);
   }
-  @Patch('price-books/:id')
+  @Patch(book)
   @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
   update(
     @CurrentUser() auth: AuthContext,
@@ -75,7 +135,7 @@ export class PricesController {
   ): Promise<PriceBook> {
     return this.prices.update(auth, id, input);
   }
-  @Put('price-books/:id/items')
+  @Put(`${book}/items`)
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
   put(
@@ -85,7 +145,7 @@ export class PricesController {
   ): Promise<void> {
     return this.prices.put(auth, id, items);
   }
-  @Delete('price-books/:id/items/:variantId')
+  @Delete(`${book}/items/:variantId`)
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
   remove(
@@ -95,7 +155,7 @@ export class PricesController {
   ): Promise<void> {
     return this.prices.remove(auth, id, variantId);
   }
-  @Get('variants/:variantId/price')
+  @Get(`${variant}/price`)
   @RequirePermission(PERMISSIONS.MENU_VIEW)
   resolve(
     @CurrentUser() auth: AuthContext,

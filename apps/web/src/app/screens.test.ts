@@ -79,6 +79,16 @@ describe('screen table', () => {
     });
   });
 
+  it('routes the A15 list and detail to the menu.view screen', () => {
+    for (const route of [ROUTES.priceBooks, ROUTES.createPriceBook, ROUTES.priceBook(CENTER)]) {
+      expect(findAdminScreen(route)?.screen).toMatchObject({
+        id: 'A15',
+        page: 'priceBooks',
+        permission: PERMISSIONS.MENU_VIEW,
+      });
+    }
+  });
+
   it('when a route is an edit form under a list then it belongs to the list screen', () => {
     expect(findAdminScreen(ROUTES.create)?.screen.href).toBe(ROUTES.products);
     expect(findAdminScreen(ROUTES.categories)?.screen.href).toBe(ROUTES.categories);

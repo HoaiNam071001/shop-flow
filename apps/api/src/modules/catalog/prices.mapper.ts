@@ -9,7 +9,10 @@ export function toPriceBook({
   validTo,
   isActive,
   priority,
-}: Row): PriceBook {
+}: Pick<
+  Row,
+  'id' | 'name' | 'branchId' | 'validFrom' | 'validTo' | 'isActive' | 'priority'
+>): PriceBook {
   return {
     id,
     name,

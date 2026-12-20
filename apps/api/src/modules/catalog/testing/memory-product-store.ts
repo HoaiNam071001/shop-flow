@@ -121,6 +121,16 @@ export class MemoryProductStore implements ProductStore {
     ).length;
   }
 
+  priceProducts(org: string, categoryId?: string): Product[] {
+    return this.products
+      .filter(
+        (product) =>
+          product.organizationId === org &&
+          (categoryId === undefined || product.categoryId === categoryId),
+      )
+      .map(withoutOwner);
+  }
+
   variants(org: string): Variant[] {
     return this.products.filter((p) => p.organizationId === org).flatMap((p) => p.variants);
   }

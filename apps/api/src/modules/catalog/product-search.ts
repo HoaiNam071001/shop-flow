@@ -18,13 +18,17 @@ export function normalizeProductSearch(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 }
 
+export function nameSearchSql(column: Prisma.Sql, query: string): Prisma.Sql {
+  return Prisma.sql`strpos(translate(lower(${column}), ${marked}, ${plain}), ${normalizeProductSearch(query)}) > 0`;
+}
+
 export function productSearchSql(query: string | undefined): Prisma.Sql {
   if (query === undefined) {
     return Prisma.empty;
   }
   const normalized = normalizeProductSearch(query);
   return Prisma.sql`AND (
-    strpos(translate(lower(products.name), ${marked}, ${plain}), ${normalized}) > 0
+    ${nameSearchSql(Prisma.sql`products.name`, query)}
     OR EXISTS (
       SELECT 1 FROM product_variants AS variant
       WHERE variant.organization_id = products.organization_id

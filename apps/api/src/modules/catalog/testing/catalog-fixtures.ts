@@ -96,6 +96,7 @@ export async function startCatalog(): Promise<{ server: Server; branches: TestBr
     { id: CLOSED_BRANCH, organizationId: ORG_A, isActive: false },
     { id: FOREIGN_BRANCH, organizationId: ORG_B, isActive: true },
   ];
+  const options = new MemoryOptionGroupStore();
   const products = new MemoryProductStore(catalog, branches);
   catalog.setProductCounter((org, id) => products.countInCategory(org, id));
   const moduleRef = await Test.createTestingModule({
@@ -108,10 +109,10 @@ export async function startCatalog(): Promise<{ server: Server; branches: TestBr
     ],
     providers: [
       PricesService,
-      { provide: PriceStore, useValue: new MemoryPriceStore(products, ORG_A, TEST_BRANCH) },
+      { provide: PriceStore, useValue: new MemoryPriceStore(products, options) },
       { provide: CATALOG_STORE, useValue: catalog },
       { provide: MODIFIER_GROUP_STORE, useValue: new MemoryModifierGroupStore() },
-      { provide: OPTION_GROUP_STORE, useValue: new MemoryOptionGroupStore() },
+      { provide: OPTION_GROUP_STORE, useValue: options },
       { provide: PRODUCT_STORE, useValue: products },
       ProductTypesService,
       CategoriesService,

@@ -31,7 +31,8 @@ export type AdminPage =
   | 'roles'
   | 'productTypes'
   | 'categories'
-  | 'modifierGroups';
+  | 'modifierGroups'
+  | 'priceBooks';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -87,8 +88,9 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         label: 'nav.priceBooks',
         icon: 'price',
         href: ROUTES.priceBooks,
-        permission: PERMISSIONS.CATALOG_MANAGE,
-        page: 'catalog',
+        permission: PERMISSIONS.MENU_VIEW,
+        page: 'priceBooks',
+        prefix: ROUTES.priceBook(''),
       },
     ],
   },

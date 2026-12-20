@@ -15,7 +15,7 @@ Cập nhật: 2026-12-20. Bản xem dạng cây có mock và màn thật: [plan/
 ## Tóm tắt
 
 - Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A12, A13, A14, A15, A40, A41, A50, K01–K04, P01, P02, P02b, P03, P04, P05, P06, P07, P12, P14, P16.
-- A12, A13 và A15 đã có code. A12 và A13 đã có mock duyệt và chờ dựng lại ở bước 7, còn mock A15 chờ duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 và A13 dựng lại ở bước 7.
+- A12, A13 và A15 đã dựng lại theo mock đã duyệt (A12, A13 ở bước 7, A15 ở bước 8). PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1.
 
 ## Lộ trình theo thứ tự vận hành
 
@@ -33,7 +33,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 5    | A11 Danh mục                                                                               | Sản phẩm xếp vào danh mục; POS lọc theo danh mục                                  | Đã duyệt (`a11-categories.html`)                                                             | Đã code màn web theo mock, có kéo thả                 |
 | 6    | A14 Nhóm tùy chọn và topping                                                               | Sản phẩm gắn nhóm tùy chọn (size, đường, đá, topping)                             | Đã duyệt (`a14-option-groups.html`)                                                          | Đã code nhóm món thêm; trục biến thể còn giao diện cũ |
 | 7    | A12 Danh sách sản phẩm · A13 Chi tiết sản phẩm                                             | Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6                      | Đã duyệt (`a12-products.html`, `a13-product-detail.html`, `a13-*.html`)                      | Đã code A12, A13 theo mock (tab module chờ kho/bếp)   |
-| 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                              | Đã duyệt (`a15-price-books.html`)                                                            | Dựng lại A15 theo mock                                |
+| 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                              | Đã duyệt (`a15-price-books.html`)                                                            | Đã code A15 theo mock                                 |
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Một phần (`p02b-floor-editor.html`); mock in QR đã duyệt (`a51-table-qr.html`)               | Code thiết kế sơ đồ và in QR                          |
 | 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Làm API → code                                        |
 | 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
@@ -179,7 +179,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 | A13  | Chi tiết sản phẩm                | MVP | Đã duyệt (`a13-product-detail.html`, `a13-product-options.html`, `a13-controls-gallery.html`) | Có (4 tab lõi và tab Tùy chọn theo mock)                      | Xong. Các tab theo hành vi của loại tách thành A13m. Tab Công thức đã bỏ khỏi mock. |
 | A13m | Tab module của chi tiết sản phẩm | MVP | Đã duyệt (`a13-product-detail.html`)                                                          | Chưa                                                          | Sau khi có module kho và bếp                                                        |
 | A14  | Nhóm tùy chọn và topping         | MVP | Đã duyệt, gồm tab Tùy chọn biến thể (`a14-option-groups.html`)                                | Một phần (nhóm món thêm xong, trục biến thể còn giao diện cũ) | Dựng lại tab Tùy chọn biến thể                                                      |
-| A15  | Bảng giá                         | MVP | Đã duyệt (`a15-price-books.html`)                                                             | Có                                                            | Dựng lại theo mock                                                                  |
+| A15  | Bảng giá                         | MVP | Đã duyệt (`a15-price-books.html`)                                                             | Có                                                            | Xong                                                                                |
 | A16  | Import sản phẩm                  | V2  | Chưa có                                                                                       | Chưa                                                          | Chờ                                                                                 |
 
 ### 6.3 Kho

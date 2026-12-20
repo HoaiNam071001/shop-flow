@@ -40,6 +40,7 @@ export {
 export * from './catalog-products';
 export * from './catalog-product-scope';
 export * from './catalog-prices';
+export * from './catalog-price-simulation';
 export * from './catalog-modifiers';
 export * from './branches';
 export * from './branch-admin';

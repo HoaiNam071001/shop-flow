@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type ProductLeave = {
+export type RouteLeave = {
   destination?: string;
   setDestination: (value?: string) => void;
   leave: (target: string) => void;
@@ -53,7 +53,7 @@ function listenForExit(route: string, request: (target: string) => void): () => 
   };
 }
 
-export function useProductLeave(route: string, dirty: boolean, saving: boolean): ProductLeave {
+export function useRouteLeave(route: string, dirty: boolean, saving: boolean): RouteLeave {
   const [destination, setDestination] = useState<string>();
   const [exit, setExit] = useState<{ route: string }>();
   useEffect(() => {

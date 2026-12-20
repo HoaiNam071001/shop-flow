@@ -3,6 +3,7 @@ import { viPos } from '@/i18n/vi-pos';
 import { viBranches } from './vi-branches';
 import { viCategories } from './vi-categories';
 import { viModifierGroups } from './vi-modifier-groups';
+import { viPriceBooks } from './vi-price-books';
 import { viProductTypes } from './vi-product-types';
 import { viProducts } from './vi-products';
 import { viRoles } from './vi-roles';
@@ -13,6 +14,7 @@ export const vi = {
   ...viBranches,
   ...viCategories,
   ...viModifierGroups,
+  ...viPriceBooks,
   ...viPos,
   ...viProductTypes,
   ...viProducts,
@@ -68,8 +70,6 @@ export const vi = {
   billCount: '{count} bill',
   billLink: 'Bill {number} · {code}',
   tableBusy: 'Bàn vừa có khách. Vui lòng chọn bàn khác.',
-  books: 'Bảng giá',
-  newBook: 'Thêm bảng giá',
   enabled: 'Đang dùng',
   inactive: 'Ngừng dùng',
   recordName: 'Tên',
@@ -85,16 +85,7 @@ export const vi = {
   retired: 'Ngừng sử dụng',
   branch: 'Chi nhánh',
   allBranches: 'Tất cả chi nhánh',
-  branchHint: 'Chỉ hiển thị mã chi nhánh từ quyền được cấp và bảng giá hiện có.',
-  starts: 'Từ (giờ Việt Nam)',
-  ends: 'Đến (giờ Việt Nam)',
-  priority: 'Ưu tiên',
-  items: 'Giá biến thể',
-  variantId: 'ID biến thể',
-  removePrice: 'Xóa giá',
-  putPrice: 'Lưu giá',
   unlimited: 'Không giới hạn',
-  editEntry: 'Chỉnh sửa',
   'catalog.emptyPrice': 'Chưa có giá',
   'catalog.image': 'Ảnh',
   groups: 'Nhóm tùy chọn',

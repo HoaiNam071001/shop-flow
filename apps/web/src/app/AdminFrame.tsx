@@ -8,13 +8,14 @@ import { Catalog } from '@/features/catalog';
 import { CategoriesScreen } from '@/features/categories';
 import { HealthBadge } from '@/features/health';
 import { ModifierGroupsScreen } from '@/features/modifier-groups';
+import { PriceBooksScreen } from '@/features/price-books';
 import { ProductTypesScreen } from '@/features/product-types';
 import { ProductDetailScreen, ProductsScreen, type ProductFrame } from '@/features/products';
 import { RolesScreen } from '@/features/roles';
 import { StaffScreen } from '@/features/staff';
 import { ThemeToggle } from '@/features/theme';
 import { t, tf } from '@/i18n';
-import { grantedBranchIds, holdsOrganizationWide, branchesForPermission } from '@/lib/access';
+import { holdsOrganizationWide, branchesForPermission } from '@/lib/access';
 
 import { ROUTES } from './routes';
 import { adminGroupsFor, type AdminGroup, type AdminScreen, spacesFor } from './screens';
@@ -103,11 +104,22 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       return <ModifierGroupsScreen {...access} frame={frame} />;
     case 'products':
       return productScreen(props, frame, access.manage);
-    case 'catalog':
-      return frame(
-        null,
-        <Catalog key={route} route={route} {...access} branchIds={grantedBranchIds(user)} />,
+    case 'priceBooks':
+      return (
+        <PriceBooksScreen
+          route={route}
+          frame={frame}
+          access={{
+            ...access,
+            branches: props.branches,
+            currentBranch: props.branchId,
+            writeBranches: branchesForPermission(user, PERMISSIONS.CATALOG_MANAGE),
+            viewBranches: branchesForPermission(user, PERMISSIONS.MENU_VIEW),
+          }}
+        />
       );
+    case 'catalog':
+      return frame(null, <Catalog {...access} />);
     default: {
       const unknown: never = page;
       return unknown;

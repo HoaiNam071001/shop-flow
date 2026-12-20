@@ -12,6 +12,8 @@ export const ROUTES = {
   optionGroups: '#/option-groups',
   modifierGroups: '#/modifier-groups',
   priceBooks: '#/price-books',
+  priceBook: (id: string): string => `#/price-books/${id}`,
+  createPriceBook: '#/price-books/new',
   branches: '#/branches',
   staff: '#/staff',
   roles: '#/roles',

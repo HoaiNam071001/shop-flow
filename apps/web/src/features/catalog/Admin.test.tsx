@@ -1,40 +1,25 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, it, expect, vi } from 'vitest';
 
-import { ROUTES } from '@/app/routes';
 import { t } from '@/i18n';
 
 import { Catalog } from './Catalog';
 import { groups } from './data';
-import { books } from './prices';
 import { catalogApi } from './testing/api-fetch';
 
 const id = '0198a000-0000-7000-8000-0000000000c1';
 const other = '0198a000-0000-7000-8000-0000000000c2';
 const page = (items: unknown[]) => ({ items, nextCursor: null });
-const book = {
-  id,
-  name: 'Standard',
-  branchId: null,
-  validFrom: null,
-  validTo: null,
-  priority: 0,
-  isActive: true,
-};
 const group = { key: 'size', name: 'Size', values: [{ key: 's', label: 'Small' }] };
-function mount(
-  route: string,
-  respond: (url: string, init: RequestInit) => Response,
-  manage = true,
-) {
+function mount(respond: (url: string, init: RequestInit) => Response, manage = true) {
   const request = vi.fn(catalogApi(respond));
   vi.stubGlobal('fetch', request);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <Catalog route={route} token="token" userId={id} manage={manage} branchIds={[other]} />
+      <Catalog token="token" userId={id} manage={manage} />
     </QueryClientProvider>,
   );
   return request;
@@ -42,24 +27,23 @@ function mount(
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const routes = [ROUTES.optionGroups, ROUTES.priceBooks];
-it.each(routes)('blocks direct access to %s without permission', (route) => {
-  const request = mount(route, () => Response.error(), false);
+it('blocks direct access without permission', () => {
+  const request = mount(() => Response.error(), false);
   expect(screen.getByText(t('denied'))).toBeVisible();
   expect(request).not.toHaveBeenCalled();
 });
-it.each(routes)('loads an empty %s', async (route) => {
-  mount(route, () => Response.json(page([])));
+it('loads empty option groups', async () => {
+  mount(() => Response.json(page([])));
   expect(screen.getByText(t('loading'))).toBeVisible();
   expect(await screen.findByText(t('noRecords'))).toBeVisible();
 });
-it.each(routes)('reports a failed read on %s', async (route) => {
-  mount(route, () => new Response(null, { status: 500 }));
+it('reports a failed read on option groups', async () => {
+  mount(() => new Response(null, { status: 500 }));
   expect(await screen.findByRole('alert')).toHaveTextContent(t('failed'));
 });
 it('creates an option group with its first value', async () => {
   const user = userEvent.setup();
-  const request = mount(ROUTES.optionGroups, (_, init) =>
+  const request = mount((_, init) =>
     Response.json(
       init.method === 'POST'
         ? {
@@ -81,60 +65,4 @@ it('creates an option group with its first value', async () => {
     expect.stringContaining(groups),
     expect.objectContaining({ method: 'POST', body: JSON.stringify(group) }),
   );
-});
-it('creates a branch book with Vietnam validity', async () => {
-  const user = userEvent.setup();
-  const request = mount(ROUTES.priceBooks, (_, init) =>
-    Response.json(init.method === 'POST' ? book : page([])),
-  );
-  await user.type(await screen.findByLabelText(t('recordName')), book.name);
-  await user.click(screen.getByRole('combobox', { name: new RegExp(t('branch')) }));
-  await user.click(screen.getByRole('option', { name: other }));
-  await user.type(screen.getByLabelText(t('starts')), '2026-12-17T08:00');
-  await user.click(screen.getByText(t('newBook')));
-  expect(await screen.findByText(t('saved'))).toBeVisible();
-  const body = request.mock.calls.find(([, init]) => init.method === 'POST')?.[1].body;
-  expect(typeof body === 'string' ? JSON.parse(body) : null).toMatchObject({
-    branchId: other,
-    validFrom: '2026-12-17T08:00:00+07:00',
-  });
-});
-it('pages items, puts integer prices in an array and deletes by variant', async () => {
-  const user = userEvent.setup();
-  const request = mount(ROUTES.priceBooks, (url, init) => {
-    if (init.method !== 'GET') {
-      return new Response(null, { status: 204 });
-    }
-    if (url.endsWith(books)) {
-      return Response.json(page([book]));
-    }
-    if (url.includes('?cursor=' + id)) {
-      return Response.json({ ...book, ...page([{ variantId: other, price: 1000 }]) });
-    }
-    return Response.json({ ...book, items: [{ variantId: id, price: 500 }], nextCursor: id });
-  });
-  await user.click(await screen.findByText(t('editEntry')));
-  await user.click(await screen.findByText(t('more')));
-  await waitFor(() => {
-    expect(screen.getAllByText(t('removePrice'))).toHaveLength(2);
-  });
-  await user.type(screen.getByLabelText(t('variantId')), id);
-  await user.type(screen.getByLabelText(t('price')), '12000');
-  await user.click(screen.getByText(t('putPrice')));
-  expect(await screen.findByText(t('saved'))).toBeVisible();
-  const path = books + '/' + id + '/items';
-  expect(request).toHaveBeenCalledWith(
-    expect.stringContaining(path),
-    expect.objectContaining({
-      method: 'PUT',
-      body: JSON.stringify([{ variantId: id, price: 12000 }]),
-    }),
-  );
-  await user.click(screen.getAllByText(t('removePrice'))[1] ?? screen.getByText(t('removePrice')));
-  await waitFor(() => {
-    expect(request).toHaveBeenCalledWith(
-      expect.stringContaining(path + '/' + other),
-      expect.objectContaining({ method: 'DELETE' }),
-    );
-  });
 });
