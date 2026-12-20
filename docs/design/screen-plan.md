@@ -14,7 +14,7 @@ Cập nhật: 2026-12-20. Bản xem dạng cây có mock và màn thật: [plan/
 
 ## Tóm tắt
 
-- Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A12, A13, A14, A15, A40, A41, A50, K01–K04, P01, P02, P02b, P03, P04, P05, P06, P07, P12, P16.
+- Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A12, A13, A14, A15, A40, A41, A50, K01–K04, P01, P02, P02b, P03, P04, P05, P06, P07, P12, P14, P16.
 - A12, A13 và A15 đã có code. A12 và A13 đã có mock duyệt và chờ dựng lại ở bước 7, còn mock A15 chờ duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 và A13 dựng lại ở bước 7.
 
 ## Lộ trình theo thứ tự vận hành
@@ -49,7 +49,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 đã duyệt (`p12-takeaway.html`)       | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
 | 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Đã duyệt (`k02-kitchen.html`)                               | Làm API → code                     |
-| 18   | K05 Báo hết nguyên liệu · P14 Báo hết món nhanh                          | Hết món giữa ca phải chặn bán ngay                                      | P14 chờ duyệt (`p14-sold-out.html`); K05 chưa có            | Duyệt mock P14 → API → code        |
+| 18   | K05 Báo hết nguyên liệu · P14 Báo hết món nhanh                          | Hết món giữa ca phải chặn bán ngay                                      | P14 đã duyệt (`p14-sold-out.html`); K05 chưa có             | K05 làm mock; P14 làm API → code   |
 | 19   | P16 Trạng thái món theo bàn (phục vụ)                                    | Phục vụ mang món bếp đã xong ra bàn                                     | Đã duyệt (`p16-serve-queue.html`)                           | Dựng lại theo mock                 |
 | 20   | C07 Hộp duyệt tại chỗ (PIN) · A02 Hàng chờ duyệt                         | Hủy món đã gửi bếp, giảm giá cần quản lý duyệt trong ca                 | Chưa có                                                     | Làm mock → code                    |
 | 21   | P07 Gộp / chuyển bàn · P06 Tách bill                                     | Thao tác trên đơn đang mở trước khi thu tiền                            | Đã duyệt (`p07-merge-transfer.html`, `p06-split-bill.html`) | Dựng lại theo mock                 |
@@ -97,7 +97,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | P11 | Hàng chờ đơn QR và gọi nhân viên  | MVP | Chưa có                              | Chưa | Làm mock           |
 | P12 | Đơn mang về                       | MVP | Đã duyệt (`p12-takeaway.html`)       | Chưa | Dựng lại theo mock |
 | P13 | Lịch sử đơn trong ca/ngày         | MVP | Chưa có                              | Chưa | Làm mock           |
-| P14 | Báo hết món nhanh                 | MVP | Chờ duyệt (`p14-sold-out.html`)      | Chưa | Duyệt mock → API   |
+| P14 | Báo hết món nhanh                 | MVP | Đã duyệt (`p14-sold-out.html`)       | Chưa | Làm API            |
 | P15 | Chốt ca                           | MVP | Chưa có                              | Chưa | Làm mock           |
 | P16 | Trạng thái món theo bàn (phục vụ) | MVP | Đã duyệt (`p16-serve-queue.html`)    | Có   | Dựng lại theo mock |
 | P17 | Tìm / gắn khách thành viên        | V2  | Chưa có                              | Chưa | Chờ                |
