@@ -10,7 +10,8 @@ const ManageLink = (() => {
     staffRole: { label: 'Quản lý vai trò', code: 'A41', href: 'a41-roles.html' },
     staff: { label: 'Quản lý nhân viên', code: 'A40', href: 'a40-staff.html' },
     station: { label: 'Quản lý trạm chế biến', code: 'A52', href: null },
-    priceBook: { label: 'Quản lý bảng giá', code: 'A15', href: null },
+    product: { label: 'Quản lý sản phẩm', code: 'A12', href: 'a12-products.html' },
+    priceBook: { label: 'Quản lý bảng giá', code: 'A15', href: 'a15-price-books.html' },
   };
 
   const esc = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')

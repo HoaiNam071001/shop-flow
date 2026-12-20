@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A15 Bảng giá · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn" id="chrome-branch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>
+          <span>CN Trung tâm</span>
+        </div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b>Nguyễn Thị Lan</b><div class="hint" id="role-name">Chủ cửa hàng</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a11-categories.html">Danh mục</a>
+        <a href="a10-product-types.html">Loại mặt hàng</a>
+        <a href="a14-option-groups.html">Nhóm tùy chọn</a>
+        <a href="a15-price-books.html" id="nav-books" aria-current="page">Bảng giá</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn và QR</a>
+      </aside>
+      <main>
+        <section id="list-view">
+          <header class="toolbar">
+            <div><nav class="crumbs" aria-label="Đường dẫn">Hàng hóa / Bảng giá</nav><h1 id="list-title" tabindex="-1">Bảng giá</h1></div>
+            <div class="actions">
+              <button type="button" class="btn sm secondary" id="simulate">Thử tính giá</button>
+              <button type="button" class="btn sm primary" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Thêm bảng giá</button>
+            </div>
+          </header>
+          <div class="content">
+            <div class="surface filters" id="filters">
+              <div class="field"><label for="search">Tên bảng giá</label><input type="search" id="search" placeholder="Tìm theo tên" /></div>
+              <div class="field"><label for="branch-filter">Chi nhánh</label><select id="branch-filter" data-manage="branch"></select></div>
+              <div class="field status-filter">
+                <span id="filter-label" class="field-label">Trạng thái hiệu lực</span>
+                <div class="segmented" id="status-filter" role="group" aria-labelledby="filter-label">
+                  <button type="button" data-status="all" aria-pressed="true">Tất cả</button>
+                  <button type="button" data-status="active" aria-pressed="false">Đang hiệu lực</button>
+                  <button type="button" data-status="upcoming" aria-pressed="false">Sắp tới</button>
+                  <button type="button" data-status="expired" aria-pressed="false">Hết hạn</button>
+                  <button type="button" data-status="off" aria-pressed="false">Đã tắt</button>
+                </div>
+              </div>
+            </div>
+            <div id="list-meta" class="section-head">
+              <span id="list-count" class="hint" role="status"></span>
+              <span class="hint">Giờ mẫu · <time id="mock-clock"></time> (UTC+7)</span>
+            </div>
+            <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải bảng giá…</p></div>
+            <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được danh sách bảng giá.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+            <div id="empty" class="empty" role="status" hidden></div>
+            <div class="table-wrap" id="books-table" tabindex="0" role="region" aria-label="Danh sách bảng giá">
+              <table>
+                <thead><tr><th scope="col">Tên</th><th scope="col">Phạm vi</th><th scope="col">Hiệu lực</th><th scope="col" class="num">Ưu tiên</th><th scope="col" class="num">Số dòng giá</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="book-rows"></tbody>
+              </table>
+            </div>
+            <div class="more" id="more"><button type="button" class="btn sm secondary" id="load-more">Tải thêm</button></div>
+          </div>
+        </section>
+
+        <section id="detail-view" hidden>
+          <header class="toolbar">
+            <div>
+              <nav class="crumbs" aria-label="Đường dẫn">Hàng hóa / <a href="a15-price-books.html" id="crumb-books">Bảng giá</a> / <span id="detail-crumb">Chi tiết</span></nav>
+              <h1 id="detail-title" tabindex="-1">Chi tiết bảng giá</h1>
+            </div>
+            <div class="actions">
+              <span id="dirty" role="status" hidden>Chưa lưu</span>
+              <button type="button" class="btn sm secondary" id="back">Về danh sách</button>
+              <button type="submit" form="book-form" class="btn sm primary" id="save" aria-describedby="read-only">Lưu</button>
+            </div>
+          </header>
+          <form id="book-form" class="content editor" novalidate>
+            <p class="alert warning" id="read-only" role="status" hidden>Cần quyền toàn tổ chức để sửa bảng giá chung.</p>
+            <p class="alert danger" id="save-error" role="alert" hidden></p>
+            <section class="surface fields" aria-labelledby="info-title">
+              <div class="section-head"><h2 id="info-title">Thông tin chung</h2><span class="hint">Giờ Việt Nam (UTC+7)</span></div>
+              <fieldset class="form-grid" id="book-fields">
+                <legend class="sr-only">Thiết lập bảng giá</legend>
+                <div class="field"><label for="name">Tên bảng giá</label><input id="name" maxlength="160" required aria-describedby="name-error" /><small class="field-error" id="name-error" hidden></small></div>
+                <div class="field"><label for="book-branch">Phạm vi</label><select id="book-branch" data-manage="branch"></select><span class="hint" id="branch-address"></span></div>
+                <div class="field"><label for="valid-from">Hiệu lực từ</label><input type="datetime-local" id="valid-from" aria-describedby="from-help" /><span class="hint" id="from-help">Để trống nếu áp dụng ngay cả trước thời điểm hiện tại.</span></div>
+                <div class="field"><label for="valid-to">Hiệu lực đến</label><input type="datetime-local" id="valid-to" aria-describedby="to-help valid-to-error" /><span class="hint" id="to-help">Giá ngừng áp dụng tại mốc này. Để trống nếu không giới hạn.</span><small class="field-error" id="valid-to-error" hidden></small></div>
+                <div class="field"><label for="priority">Ưu tiên</label><input type="number" id="priority" min="0" max="1000" step="1" required aria-describedby="priority-help priority-error" /><span class="hint" id="priority-help">Từ 0 đến 1.000. Số lớn hơn thắng. Nếu bằng nhau, ưu tiên bảng chi nhánh rồi đến ID nhỏ hơn.</span><small class="field-error" id="priority-error" hidden></small></div>
+                <label class="switch"><input type="checkbox" role="switch" id="enabled" /> Đang bật</label>
+              </fieldset>
+            </section>
+            <section class="surface fields" aria-labelledby="items-title">
+              <div class="section-head">
+                <div><h2 id="items-title">Dòng giá</h2><p class="hint" id="item-count" role="status"></p></div>
+                <div class="actions">
+                  <button type="button" class="btn sm secondary" id="paste-open">Dán SKU và giá</button>
+                  <button type="button" class="btn sm secondary" id="pick-open">Thêm dòng giá</button>
+                </div>
+              </div>
+              <div class="selection section-head" id="selection" hidden>
+                <span id="selected-count" role="status"></span>
+                <button type="button" class="btn sm secondary" id="bulk-open">Sửa giá hàng loạt</button>
+              </div>
+              <div class="table-wrap item-table" id="item-table" tabindex="0" role="region" aria-label="Các dòng giá">
+                <table>
+                  <thead><tr><th scope="col"><input type="checkbox" id="select-all" aria-label="Chọn tất cả dòng giá" /></th><th scope="col">Sản phẩm / biến thể</th><th scope="col" class="num">Giá gốc</th><th scope="col" class="num">Giá trong bảng</th><th scope="col" class="num">Chênh lệch</th><th scope="col">Thao tác</th></tr></thead>
+                  <tbody id="item-rows"></tbody>
+                </table>
+              </div>
+              <p id="items-empty" class="empty" hidden>Chưa có dòng giá. Thêm biến thể hoặc dán danh sách SKU và giá.</p>
+            </section>
+          </form>
+        </section>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Rỗng</button>
+          <button type="button" data-preview="save-error" aria-pressed="false">Lỗi lưu</button>
+          <button type="button" data-preview="collision" aria-pressed="false">Trùng ưu tiên</button>
+        </div>
+        <label class="switch review-role"><span><b>Xem với tư cách</b><small id="view-as">Chủ cửa hàng</small></span><input type="checkbox" role="switch" id="manager" aria-label="Xem với tư cách quản lý một chi nhánh" /></label>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span id="status-branch">CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog id="pick" aria-labelledby="pick-title">
+      <header class="manage-row"><h2 id="pick-title">Chọn biến thể</h2><span id="pick-manage"></span></header>
+      <div class="dialog-body fields">
+        <div class="form-grid">
+          <div class="field"><label for="variant-search">Tên sản phẩm hoặc SKU</label><input type="search" id="variant-search" autofocus placeholder="Tìm theo tên hoặc SKU" /></div>
+          <div class="field"><label for="category">Danh mục</label><select id="category" data-manage="category"></select></div>
+        </div>
+        <div class="pick-list" id="variant-list" role="group" aria-label="Các biến thể"></div>
+      </div>
+      <footer><button type="button" class="btn sm secondary" data-close="pick">Hủy</button><button type="button" class="btn sm primary" id="pick-apply">Thêm đã chọn</button></footer>
+    </dialog>
+
+    <dialog id="paste" aria-labelledby="paste-title">
+      <header><h2 id="paste-title">Dán SKU và giá</h2></header>
+      <div class="dialog-body fields">
+        <div class="field">
+          <label for="paste-text">Danh sách SKU và giá</label>
+          <textarea id="paste-text" rows="5" autofocus placeholder="CF-SUA-M 32000&#10;AT-TRANG-M 165000" aria-describedby="paste-help paste-result"></textarea>
+          <span class="hint" id="paste-help">Mỗi dòng gồm SKU và giá nguyên tính bằng đồng, cách nhau bằng dấu cách hoặc tab. Tối đa 500 dòng mỗi lần. SKU đã có sẽ được cập nhật giá.</span>
+        </div>
+        <div id="paste-result" role="status" hidden></div>
+        <ul class="feedback-list" id="paste-errors" hidden></ul>
+      </div>
+      <footer><button type="button" class="btn sm secondary" data-close="paste">Hủy</button><button type="button" class="btn sm secondary" id="paste-check">Kiểm tra</button><button type="button" class="btn sm primary" id="paste-apply" disabled>Áp dụng</button></footer>
+    </dialog>
+
+    <dialog id="bulk" aria-labelledby="bulk-title">
+      <header><h2 id="bulk-title">Sửa giá hàng loạt</h2><p class="hint" id="bulk-count"></p></header>
+      <div class="dialog-body fields">
+        <div class="form-grid">
+          <div class="field"><label for="bulk-method">Thao tác</label><select id="bulk-method" data-system-enum></select></div>
+          <div class="field"><label for="bulk-value" id="bulk-value-label">Tỷ lệ giảm (%)</label><input id="bulk-value" inputmode="decimal" aria-describedby="bulk-value-error" /><small class="field-error" id="bulk-value-error" hidden></small></div>
+          <div class="field"><label for="bulk-round">Làm tròn giá</label><select id="bulk-round" data-system-enum></select></div>
+        </div>
+        <p class="hint">Tỷ lệ tính trên giá hiện tại trong bảng.</p>
+        <div class="table-wrap" id="bulk-table" tabindex="0" role="region" aria-label="Xem trước giá hàng loạt" hidden>
+          <table><thead><tr><th scope="col">SKU</th><th scope="col" class="num">Giá hiện tại</th><th scope="col" class="num">Giá sau khi áp dụng</th></tr></thead><tbody id="bulk-rows"></tbody></table>
+        </div>
+      </div>
+      <footer><button type="button" class="btn sm secondary" data-close="bulk">Hủy</button><button type="button" class="btn sm secondary" id="bulk-preview">Xem trước</button><button type="button" class="btn sm primary" id="bulk-apply" disabled>Áp dụng</button></footer>
+    </dialog>
+
+    <dialog id="simulator" aria-labelledby="sim-title">
+      <header><h2 id="sim-title">Thử tính giá</h2><p class="hint">Mô phỏng bằng các bảng giá đã lưu. Thời điểm dùng giờ Việt Nam (UTC+7).</p></header>
+      <div class="dialog-body fields">
+        <div class="form-grid">
+          <div class="field"><label for="sim-branch">Chi nhánh</label><select id="sim-branch" data-manage="branch"></select></div>
+          <div class="field"><label for="sim-time">Thời điểm</label><input type="datetime-local" id="sim-time" required aria-describedby="sim-time-error" /><small class="field-error" id="sim-time-error" hidden></small></div>
+          <div class="field"><label for="sim-variant">Biến thể</label><select id="sim-variant" data-manage="product"></select></div>
+        </div>
+        <div id="sim-result" role="status"></div>
+        <div class="table-wrap" id="sim-exclusions" tabindex="0" role="region" aria-label="Các bảng không được áp dụng" hidden>
+          <table><thead><tr><th scope="col">Bảng giá bị loại</th><th scope="col">Lý do</th></tr></thead><tbody id="sim-rows"></tbody></table>
+        </div>
+      </div>
+      <footer><button type="button" class="btn sm secondary" data-close="simulator">Đóng</button><button type="button" class="btn sm primary" id="simulate-run">Tính giá</button></footer>
+    </dialog>
+
+    <dialog id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <header><h2 id="confirm-title"></h2></header>
+      <p class="dialog-body" id="confirm-text"></p>
+      <footer><button type="button" class="btn sm secondary" data-close="confirm" autofocus>Hủy</button><button type="button" class="btn sm danger" id="confirm-ok"></button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a15.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>
