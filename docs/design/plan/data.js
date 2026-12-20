@@ -93,10 +93,10 @@ window.PLAN = (() => {
       'P01',
       'Mở ca',
       'MVP',
-      'pending',
+      'approved',
       'no',
-      'Duyệt mock → API → code',
-      { mocks: ['p01-open-shift.html'], note: 'Mock chờ duyệt: tiền đầu ca có bàn phím số và đếm theo mệnh giá, so với số ca trước để lại. Chưa có bảng ca trong backend.' },
+      'Làm API → code',
+      { mocks: ['p01-open-shift.html'], note: 'Mock đã duyệt: tiền đầu ca có bàn phím số và đếm theo mệnh giá, so với số ca trước để lại. Có trạng thái chi nhánh tắt ca (vào bán luôn). Chưa có bảng ca trong backend.' },
     ],
     [
       'P02',
@@ -407,7 +407,7 @@ window.PLAN = (() => {
       'A50',
       'Chi nhánh',
       'MVP',
-      'partial',
+      'approved',
       'yes',
       'Xong',
       {

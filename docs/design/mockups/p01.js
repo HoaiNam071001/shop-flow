@@ -115,9 +115,10 @@ function render() {
   show('done', false);
   show('save-error', false);
   show('hours-note', preview === 'late');
-  const canOpen = ready && !['denied', 'mine', 'other'].includes(preview);
+  const canOpen = ready && !['denied', 'mine', 'other', 'off'].includes(preview);
   show('form', canOpen);
   if (preview === 'mine') { blocked('Ca của bạn đang mở', `Bạn đã mở ca lúc 06:58 với ${money(2000000)} tiền đầu ca. Vào bán hàng tiếp.`, [button('Vào sơ đồ bàn', 'primary big', 'p02-table-map.html')]); }
+  if (preview === 'off') { blocked('Chi nhánh này không quản lý tiền theo ca', 'Bạn không cần mở ca. Vào bán hàng luôn; báo cáo được gộp theo ngày. Chủ hoặc quản lý bật lại ở Chi nhánh, mục Luồng đơn.', [button('Vào sơ đồ bàn', 'primary big', 'p02-table-map.html'), button('Mở cấu hình chi nhánh', 'secondary', 'a50-branches.html')]); }
   if (preview === 'other') {
     const mgr = button('Nhờ quản lý đóng ca', 'secondary');
     mgr.onclick = () => toast('Đã gửi yêu cầu cho quản lý chi nhánh.');

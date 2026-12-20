@@ -14,7 +14,7 @@ Cập nhật: 2026-12-20. Bản xem dạng cây có mock và màn thật: [plan/
 
 ## Tóm tắt
 
-- Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A12, A13, A14, A15, A40, A41, A50, P02, P02b, P03, P04, P05, P06, P07, P16.
+- Mock đã duyệt: C01, C02, C05, A00 (khung quản trị), A10, A12, A13, A14, A15, A40, A41, A50, P01, P02, P02b, P03, P04, P05, P06, P07, P16.
 - A12, A13 và A15 đã có code. A12 và A13 đã có mock duyệt và chờ dựng lại ở bước 7, còn mock A15 chờ duyệt. PR #10 đã đóng: khung quản trị được dựng lại theo `a00` ở bước 1; A12 và A13 dựng lại ở bước 7.
 
 ## Lộ trình theo thứ tự vận hành
@@ -44,7 +44,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 | Bước | Màn                                                                      | Vì sao đứng ở đây                                                       | Mock                                                        | Việc                               |
 | ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
-| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Chờ duyệt (`p01-open-shift.html`)                           | Duyệt mock → API → code            |
+| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Đã duyệt (`p01-open-shift.html`)                            | Làm API → code                     |
 | 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                             | Dựng lại theo mock                 |
 | 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 chưa có                              | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
@@ -84,7 +84,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 | Mã  | Màn                               | Đợt | Mock                                 | Code | Bước               |
 | --- | --------------------------------- | --- | ------------------------------------ | ---- | ------------------ |
-| P01 | Mở ca                             | MVP | Chờ duyệt (`p01-open-shift.html`)    | Chưa | Duyệt mock → API   |
+| P01 | Mở ca                             | MVP | Đã duyệt (`p01-open-shift.html`)     | Chưa | Làm API            |
 | P02 | Sơ đồ bàn                         | MVP | Đã duyệt (`p02-table-map.html`)      | Có   | Dựng lại theo mock |
 | P03 | Bán hàng (menu + giỏ)             | MVP | Đã duyệt (`p03-sales.html`)          | Có   | Dựng lại theo mock |
 | P04 | Chọn món chi tiết                 | MVP | Đã duyệt (`p04-item-dialog.html`)    | Có   | Dựng lại theo mock |
@@ -212,7 +212,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 | Mã  | Màn                                      | Đợt | Mock                                                                                      | Code                                           | Bước                         |
 | --- | ---------------------------------------- | --- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------- |
-| A50 | Chi nhánh                                | MVP | Đã duyệt, thêm công tắc ca chờ duyệt (`a50-branches.html`)                                | Có                                             | Xong                         |
+| A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                                                            | Có                                             | Xong                         |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Một phần: thiết kế sơ đồ (`p02b-floor-editor.html`); in QR đã duyệt (`a51-table-qr.html`) | Một phần (có API tạo/sửa bàn, chưa có màn web) | Code thiết kế sơ đồ và in QR |
 | A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                                                            | Chưa                                           | Làm API → code               |
 | A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                                                            | Chưa                                           | Làm API → code               |
