@@ -57,6 +57,10 @@
       .switch { display: flex; align-items: flex-start; gap: var(--space-3); }
       .switch input { width: 32px; height: 18px; accent-color: var(--accent); margin: 2px 0 0; flex: none; }
       .hours { display: grid; gap: 6px; }
+      .flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font: var(--type-caption); }
+      .flow .step { padding: 2px var(--space-2); border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--text); }
+      .flow .step.off { color: var(--text-secondary); text-decoration: line-through; opacity: .7; }
+      .flow .arrow { color: var(--text-secondary); }
       .day { display: grid; grid-template-columns: 70px 76px 1fr; align-items: center; gap: var(--space-2); min-height: var(--size-control-lg); }
       .day label { display: flex; align-items: center; gap: 6px; }
       .day .times { display: flex; align-items: center; gap: 6px; }
@@ -200,6 +204,26 @@
         </fieldset>
 
         <fieldset>
+          <legend>Luồng đơn</legend>
+          <label class="switch">
+            <input type="checkbox" id="kitchen" checked />
+            <span>
+              <b>Có bếp hoặc quầy chế biến</b>
+              <span class="hint" style="display: block">Bật: món gửi xuống trạm, bếp báo đang làm và sẵn sàng. Tắt: đơn đi thẳng sau khi gửi, không cần màn hình bếp hay quyền bếp.</span>
+            </span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="serve" checked />
+            <span>
+              <b>Có bước phục vụ ra bàn</b>
+              <span class="hint" style="display: block">Bật: phục vụ bấm “Đã phục vụ” khi mang món ra. Tắt: gửi xong là thanh toán được.</span>
+            </span>
+          </label>
+          <div class="flow" id="flow" aria-live="polite"></div>
+          <div class="alert warning" id="flow-note" role="status" hidden></div>
+        </fieldset>
+
+        <fieldset>
           <legend>Giờ mở cửa</legend>
           <div class="hours" id="hours"></div>
           <div><button type="button" class="btn sm secondary" id="copy-hours">Áp dụng giờ thứ Hai cho mọi ngày</button></div>
@@ -236,9 +260,9 @@
       const TODAY = 3; // Thursday, for the "today" column of the mock.
       const week = (open, close, closedDays = []) => DAYS.map((_, i) => (closedDays.includes(i) ? null : [open, close]));
       const BRANCHES = [
-        { code: 'TT', name: 'CN Trung tâm', address: '12 Lê Lợi, phường Bến Nghé, Quận 1, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('07:00', '22:00'), active: true, hasOrders: true },
-        { code: 'Q7', name: 'CN Quận 7', address: '88 Nguyễn Thị Thập, phường Tân Phú, Quận 7, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('16:00', '02:00'), active: true, hasOrders: true },
-        { code: 'TD', name: 'CN Thủ Đức', address: '5 Võ Văn Ngân, phường Linh Chiểu, TP. Thủ Đức', tz: 'Asia/Ho_Chi_Minh', vat: false, cutoff: '04:00', hours: week('08:00', '21:00', [6]), active: false, hasOrders: true },
+        { code: 'TT', name: 'CN Trung tâm', address: '12 Lê Lợi, phường Bến Nghé, Quận 1, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: true },
+        { code: 'Q7', name: 'CN Quận 7', address: '88 Nguyễn Thị Thập, phường Tân Phú, Quận 7, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 3, hours: week('16:00', '02:00'), active: true, hasOrders: true },
+        { code: 'TD', name: 'CN Thủ Đức', address: '5 Võ Văn Ngân, phường Linh Chiểu, TP. Thủ Đức', tz: 'Asia/Ho_Chi_Minh', vat: false, cutoff: '04:00', kitchen: false, serve: false, openKitchen: 0, hours: week('08:00', '21:00', [6]), active: false, hasOrders: true },
       ];
       const TOAST_MS = 2400;
       let state = 'ok';
@@ -314,9 +338,29 @@
           $('hours').append(row);
         });
       }
+      const FLOW_STEPS = [['Nháp'], ['Đã gửi'], ['Đang chế biến', 'kitchen'], ['Sẵn sàng', 'kitchen'], ['Đã phục vụ', 'serve'], ['Đã thanh toán']];
+      function drawFlow() {
+        const on = { kitchen: $('kitchen').checked, serve: $('serve').checked };
+        $('flow').replaceChildren(...FLOW_STEPS.flatMap(([label, key], i) => {
+          const step = document.createElement('span');
+          step.className = `step${key && !on[key] ? ' off' : ''}`;
+          step.textContent = label;
+          if (key && !on[key]) { step.title = 'Bước này đang tắt'; }
+          const arrow = document.createElement('span');
+          arrow.className = 'arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '→';
+          return i === FLOW_STEPS.length - 1 ? [step] : [step, arrow];
+        }));
+        const open = editing?.openKitchen ?? 0;
+        $('flow-note').hidden = on.kitchen || open === 0;
+        $('flow-note').textContent = `Chi nhánh đang có ${open} đơn ở bước chế biến. Khi lưu, các đơn này đi tiếp sang bước kế tiếp còn bật.`;
+      }
+      $('kitchen').onchange = drawFlow;
+      $('serve').onchange = drawFlow;
       function open(branch) {
         editing = branch;
-        const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', hours: week('07:00', '22:00'), active: true, hasOrders: false };
+        const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: false };
         $('detail-title').textContent = branch ? `Sửa ${branch.name}` : 'Thêm chi nhánh';
         $('code').value = state === 'duplicate' && !branch ? 'Q7' : b.code;
         $('code').readOnly = b.hasOrders;
@@ -326,6 +370,9 @@
         $('tz').value = b.tz;
         $('vat').checked = b.vat;
         $('cutoff').value = b.cutoff;
+        $('kitchen').checked = b.kitchen;
+        $('serve').checked = b.serve;
+        drawFlow();
         $('off-note').hidden = b.active;
         $('toggle-active').hidden = !branch;
         $('toggle-active').textContent = b.active ? 'Ngừng hoạt động' : 'Hoạt động lại';
