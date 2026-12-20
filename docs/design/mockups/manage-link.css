@@ -1,0 +1,32 @@
+.manage-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+}
+.manage-row > :last-child { margin-inline-start: auto; }
+.manage-legend { width: 100%; }
+.manage {
+  color: var(--accent-text);
+  font: var(--type-caption);
+  text-decoration: underline;
+  text-underline-offset: var(--size-border);
+  overflow-wrap: anywhere;
+}
+.manage > span { white-space: nowrap; }
+.manage:focus-visible, .manage-option.active {
+  outline: var(--size-border) solid var(--focus);
+  outline-offset: var(--size-border);
+  border-radius: var(--radius-sm);
+}
+.manage[aria-disabled=true], .manage-option[aria-disabled=true] .manage {
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.manage-option {
+  margin-block-start: var(--space-1);
+  border-block-start: var(--size-border) solid var(--border-strong);
+}
+.manage-option.active { outline-offset: calc(-1 * var(--size-border)); }

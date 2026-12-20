@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A13 Chi tiết sản phẩm · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="scope.css" />
+    <link rel="stylesheet" href="a13-detail.css" />
+    <link rel="stylesheet" href="a13-modules.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button type="button" class="icon-btn" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <span class="branch-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>CN Trung tâm</span>
+        <span class="spacer"></span>
+        <button type="button" class="icon-btn" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar">L</span><div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html" aria-current="page">Sản phẩm</a>
+        <a href="a11-categories.html">Danh mục</a>
+        <a href="a10-product-types.html">Loại mặt hàng</a>
+        <a href="a14-option-groups.html">Nhóm tùy chọn</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn và QR</a>
+      </aside>
+      <main>
+        <div class="toolbar">
+          <div class="page-title">
+            <nav class="crumbs" aria-label="Đường dẫn">Hàng hóa / <a href="a12-products.html">Sản phẩm</a> / <span id="crumb"></span></nav>
+            <h1 id="title">Chi tiết sản phẩm</h1>
+          </div>
+          <div class="toolbar-actions">
+            <span id="dirty" role="status" hidden>Chưa lưu thay đổi</span>
+            <a class="btn sm secondary" href="a12-products.html">Hủy</a>
+            <button class="btn sm primary" type="button" id="save">Lưu</button>
+          </div>
+        </div>
+        <div class="tabbar" role="tablist" aria-label="Chi tiết sản phẩm">
+          <button type="button" role="tab" id="tab-general" aria-controls="general" aria-selected="true">Thông tin chung</button>
+          <button type="button" role="tab" id="tab-attributes" aria-controls="attributes" aria-selected="false" tabindex="-1">Thuộc tính</button>
+          <button type="button" role="tab" id="tab-variants" aria-controls="variants" aria-selected="false" tabindex="-1">Biến thể và giá</button>
+          <button type="button" role="tab" id="tab-options" aria-controls="options" aria-selected="false" tabindex="-1" hidden>Tùy chọn và mục thêm</button>
+          <button type="button" role="tab" id="tab-lot" aria-controls="lot" aria-selected="false" tabindex="-1" hidden>Lô và hạn dùng</button>
+          <button type="button" role="tab" id="tab-serial" aria-controls="serial" aria-selected="false" tabindex="-1" hidden>Số serial</button>
+          <button type="button" role="tab" id="tab-kitchen" aria-controls="kitchen" aria-selected="false" tabindex="-1" hidden>Chế biến</button>
+          <button type="button" role="tab" id="tab-service" aria-controls="service" aria-selected="false" tabindex="-1" hidden>Dịch vụ</button>
+          <button type="button" role="tab" id="tab-scope" aria-controls="scope" aria-selected="false" tabindex="-1">Phạm vi bán</button>
+        </div>
+        <div id="workspace" class="workspace">
+          <div id="loading" class="surface skeleton" role="status" aria-label="Đang tải sản phẩm" hidden>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <section id="load-error" class="surface load-error" hidden>
+            <h2>Không tải được sản phẩm</h2>
+            <p class="hint">Thử tải lại để tiếp tục chỉnh sửa.</p>
+            <button type="button" class="btn sm secondary" id="retry">Thử lại</button>
+          </section>
+          <div id="editor">
+            <p id="save-error" class="alert danger" role="alert" hidden></p>
+            <section id="general" class="general-grid" role="tabpanel" aria-labelledby="tab-general" tabindex="0">
+              <div class="surface fields">
+                <h2>Thông tin sản phẩm</h2>
+                <div class="field">
+                  <label for="name">Tên sản phẩm</label>
+                  <input id="name" required maxlength="160" />
+                  <small class="field-error" id="name-error" hidden></small>
+                </div>
+                <div class="pair">
+                  <div class="field">
+                    <label for="sku">SKU / mã sản phẩm</label>
+                    <input id="sku" required aria-describedby="sku-help" />
+                    <small id="sku-help" class="hint">SKU của biến thể chính.</small>
+                    <small class="field-error" id="sku-error" hidden></small>
+                  </div>
+                  <div class="field">
+                    <label for="type">Loại mặt hàng</label>
+                    <select id="type" data-manage="productType" data-help="type-help"></select>
+                    <small id="type-help" class="hint"></small>
+                  </div>
+                </div>
+                <div class="behavior-note">
+                  <b id="behavior-label">Hành vi của loại này</b>
+                  <ul id="behavior-chips" aria-labelledby="behavior-label"></ul>
+                </div>
+                <div class="pair">
+                  <div class="field">
+                    <label for="category">Danh mục</label>
+                    <select id="category" data-manage="category"></select>
+                  </div>
+                  <div class="field">
+                    <label for="vat">Thuế VAT (%)</label>
+                    <input id="vat" inputmode="decimal" required />
+                    <small class="field-error" id="vat-error" hidden></small>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="description">Mô tả</label>
+                  <textarea id="description" rows="3"></textarea>
+                </div>
+              </div>
+              <div class="side-fields">
+                <div class="surface fields">
+                  <h2>Trạng thái bán</h2>
+                  <div class="field">
+                    <label for="product-status">Trạng thái</label>
+                    <select id="product-status" data-system-enum data-help="status-help"></select>
+                    <small class="hint" id="status-help">Sau khi Đang bán, sản phẩm không thể quay về Nháp. Cần ít nhất một biến thể đang bán để bật bán.</small>
+                    <small class="field-error" id="product-status-error" hidden></small>
+                  </div>
+                </div>
+                <div class="surface fields">
+                  <h2>Ảnh sản phẩm</h2>
+                  <div class="image-preview">
+                    <img id="preview" alt="Ảnh xem trước của sản phẩm" hidden />
+                    <div id="image-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9" r="1.5" /><path d="m3 17 5-4 4 3 4-5 5 5" /></svg></div>
+                    <span class="hint" id="image-note">Chưa có ảnh</span>
+                  </div>
+                  <div class="field">
+                    <label for="image">Địa chỉ ảnh</label>
+                    <input id="image" inputmode="url" placeholder="https://…" aria-describedby="image-help" />
+                    <small class="hint" id="image-help">Dùng địa chỉ HTTPS hoặc đường dẫn ảnh trên ShopFlow. Bản mẫu chỉ xem trước ảnh có sẵn.</small>
+                    <small class="field-error" id="image-error" hidden></small>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section id="attributes" class="surface fields" role="tabpanel" aria-labelledby="tab-attributes" tabindex="0" hidden>
+              <h2 id="attribute-title">Thuộc tính</h2>
+              <div id="attribute-fields" class="pair"></div>
+            </section>
+            <section id="variants" class="surface fields" role="tabpanel" aria-labelledby="tab-variants" tabindex="0" hidden>
+              <div class="section-head">
+                <div><h2>Biến thể</h2><p class="hint" id="variant-hint"></p></div>
+                <button type="button" class="btn sm secondary" id="add-variant" aria-describedby="variant-hint">Thêm biến thể</button>
+              </div>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Bảng biến thể">
+                <table>
+                  <thead><tr><th scope="col">SKU</th><th scope="col">Mã vạch</th><th scope="col">Giá gốc</th><th scope="col" id="variant-combination">Biến thể</th><th scope="col" id="variant-stock">Tồn kho</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+                  <tbody id="variant-rows"></tbody>
+                </table>
+              </div>
+              <p class="hint" id="variant-stock-help">Tồn kho mẫu tổng hợp từ module kho · Tồn kho theo chi nhánh (A20).</p>
+              <p class="field-error" id="variant-alert" role="status" hidden></p>
+              <p class="hint price-info">Giá theo chi nhánh <span data-price-book></span></p>
+            </section>
+            <section id="options" class="side-fields" role="tabpanel" aria-labelledby="tab-options" tabindex="0" hidden>
+              <div class="surface fields">
+                <div class="section-head"><h2>Nhóm tùy chọn</h2><button type="button" class="btn sm secondary" id="add-option">Thêm nhóm tùy chọn</button></div>
+                <div id="option-list"></div>
+                <p class="field-error" id="group-error" role="alert" hidden></p>
+                <a class="link" href="a13-product-options.html" target="_blank" rel="noopener">Cài đặt cách hiển thị tùy chọn ↗</a>
+              </div>
+              <div class="surface fields">
+                <div class="section-head">
+                  <div><div class="manage-row"><h2>Nhóm mục thêm</h2><span id="manage-modifiers"></span></div><p class="hint" id="modifier-count"></p></div>
+                  <button type="button" class="btn sm secondary" id="add-modifier" aria-describedby="modifier-count">Thêm nhóm mục thêm</button>
+                </div>
+                <div id="modifier-list"></div>
+              </div>
+            </section>
+            <section id="lot" class="surface fields" role="tabpanel" aria-labelledby="tab-lot" tabindex="0" hidden></section>
+            <section id="serial" class="surface fields" role="tabpanel" aria-labelledby="tab-serial" tabindex="0" hidden></section>
+            <section id="kitchen" class="surface fields" role="tabpanel" aria-labelledby="tab-kitchen" tabindex="0" hidden></section>
+            <section id="service" class="surface fields" role="tabpanel" aria-labelledby="tab-service" tabindex="0" hidden></section>
+            <section id="scope" class="surface fields" role="tabpanel" aria-labelledby="tab-scope" tabindex="0" hidden>
+              <h2>Phạm vi bán</h2>
+              <div id="scope-picker"></div>
+              <p class="hint price-info">Giá theo chi nhánh <span data-price-book></span></p>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog id="variant-dialog" aria-labelledby="variant-title">
+      <form id="variant-form" novalidate>
+        <header><h2 id="variant-title"></h2></header>
+        <div class="dialog-body fields" id="variant-fields"></div>
+        <footer><button type="button" class="btn sm secondary" data-close>Hủy</button><button type="submit" class="btn sm primary">Áp dụng</button></footer>
+      </form>
+    </dialog>
+    <dialog id="group-dialog" aria-labelledby="group-title">
+      <header><h2 id="group-title"></h2></header>
+      <div class="dialog-body fields"><div class="field" id="group-picker"></div><p class="hint" id="group-help" hidden></p></div>
+      <footer><button type="button" class="btn sm secondary" data-close>Hủy</button><button type="button" class="btn sm primary" id="apply-group">Thêm nhóm</button></footer>
+    </dialog>
+    <dialog id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-copy" role="alertdialog">
+      <header><h2 id="leave-title">Bỏ thay đổi chưa lưu?</h2></header>
+      <div class="dialog-body" id="leave-copy">Những thay đổi trên trang này sẽ mất nếu bạn rời đi.</div>
+      <footer><button type="button" class="btn sm secondary" data-close autofocus>Tiếp tục chỉnh sửa</button><button type="button" class="btn sm danger" id="leave">Bỏ thay đổi</button></footer>
+    </dialog>
+
+    <div class="review" role="group" aria-label="Xem thử">
+      <b>Xem thử</b>
+      <div class="field sample-picker">
+        <label for="sample">Ngành mẫu</label>
+        <select id="sample" data-system-enum></select>
+      </div>
+      <button type="button" data-state="edit">Bình thường</button>
+      <button type="button" data-state="loading">Đang tải</button>
+      <button type="button" data-state="error">Lỗi tải</button>
+      <button type="button" data-state="new">Sản phẩm mới</button>
+      <button type="button" data-state="save-error">Lỗi lưu</button>
+      <button type="button" data-state="duplicate">Trùng SKU</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="scope.js"></script>
+    <script src="a13-detail-data.js"></script>
+    <script src="a13-detail-fields.js"></script>
+    <script src="a13-tab-lot.js"></script>
+    <script src="a13-tab-serial.js"></script>
+    <script src="a13-tab-kitchen.js"></script>
+    <script src="a13-tab-service.js"></script>
+    <script src="a13-detail.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

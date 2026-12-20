@@ -7,7 +7,7 @@
  * step status: done · doing · todo · later
  */
 window.PLAN = (() => {
-  const UPDATED = '2026-12-19';
+  const UPDATED = '2026-12-20';
 
   const DOCS = {
     auth: { label: '14 · Đăng nhập, phân quyền', href: '../../14-auth.md' },
@@ -273,23 +273,28 @@ window.PLAN = (() => {
       'A12',
       'Danh sách sản phẩm',
       'MVP',
-      'none',
+      'approved',
       'old',
-      'Làm mock',
-      { routes: ['#/products'], docs: ['catalog'], note: 'Giao diện cũ, nằm trong khung mới.' },
+      'Dựng lại theo mock',
+      {
+        mocks: ['a12-products.html'],
+        routes: ['#/products'],
+        docs: ['catalog'],
+        note: 'Mock đã duyệt. Mock có cột Phạm vi bán (all/only/except: toàn bộ, chỉ một số, hoặc toàn bộ trừ một số chi nhánh) nhưng backend chưa hỗ trợ (catalog đang ở cấp tổ chức): cần bảng liên kết sản phẩm với chi nhánh.',
+      },
     ],
     [
       'A13',
       'Chi tiết sản phẩm',
       'MVP',
-      'partial',
+      'approved',
       'old',
-      'Làm mock các tab còn lại',
+      'Dựng lại theo mock',
       {
-        mocks: ['a13-product-options.html', 'a13-controls-gallery.html'],
+        mocks: ['a13-product-detail.html', 'a13-product-options.html', 'a13-controls-gallery.html'],
         routes: ['#/products/new'],
         docs: ['catalog'],
-        note: 'Mock chỉ phủ phần tùy chọn và giao diện chọn món.',
+        note: 'Mock chi tiết sản phẩm đã duyệt. Tab theo hành vi của loại mặt hàng, có ví dụ đồ uống, bán lẻ và dịch vụ. Mock giao diện chọn món đã duyệt. Tab Phạm vi bán có 3 chế độ (all/only/except) và cần backend mới.',
       },
     ],
     [
@@ -502,8 +507,8 @@ window.PLAN = (() => {
           '7',
           'Danh sách sản phẩm · Chi tiết sản phẩm',
           'Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6.',
-          'Làm mock A12, các tab A13 → dựng lại.',
-          'todo',
+          'Dựng lại A12, A13 theo mock.',
+          'doing',
           ['A12', 'A13'],
         ),
         step(
