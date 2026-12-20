@@ -52,3 +52,4 @@ export * from './staff';
 
 export * from './floor-cells';
 export * from './floor-plan';
+export * from './table-qr';

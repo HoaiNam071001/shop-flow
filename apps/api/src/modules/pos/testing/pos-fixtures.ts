@@ -26,12 +26,16 @@ import { OrderItemsService } from '@/modules/pos/order-items.service';
 import { OrdersController } from '@/modules/pos/orders.controller';
 import { OrdersService } from '@/modules/pos/orders.service';
 import { OrderStore } from '@/modules/pos/orders.types';
+import { TableQrController } from '@/modules/pos/table-qr.controller';
+import { TableQrService } from '@/modules/pos/table-qr.service';
+import { TableQrStore } from '@/modules/pos/table-qr.types';
 import { TablesController } from '@/modules/pos/tables.controller';
 import { TablesService } from '@/modules/pos/tables.service';
 import { TableStore } from '@/modules/pos/tables.types';
 
 import { FakeSellable } from './fake-sellable';
 import { MemoryOrderStore } from './memory-order-store';
+import { MemoryTableQrStore } from './memory-table-qr-store';
 import { MemoryTableStore } from './memory-table-store';
 import { BRANCH_HN, ORG_A, PosWorld } from './pos-world';
 
@@ -101,10 +105,18 @@ export async function startPos(): Promise<{
   const orders = new MemoryOrderStore(world);
   const audit = vi.fn(() => Promise.resolve());
   const moduleRef = await Test.createTestingModule({
-    controllers: [TablesController, OrdersController, OrderActionsController, OrderBillsController],
+    controllers: [
+      TablesController,
+      TableQrController,
+      OrdersController,
+      OrderActionsController,
+      OrderBillsController,
+    ],
     providers: [
       { provide: OrderStore, useValue: orders },
       { provide: TableStore, useValue: new MemoryTableStore(world, orders) },
+      { provide: TableQrStore, useValue: new MemoryTableQrStore(world) },
+      TableQrService,
       { provide: SellableLookup, useValue: new FakeSellable(world) },
       { provide: AuditService, useValue: { record: audit } },
       OrderAccess,

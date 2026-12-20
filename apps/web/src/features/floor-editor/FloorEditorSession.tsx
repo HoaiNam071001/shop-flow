@@ -25,7 +25,12 @@ export function FloorEditorSession({ frame, navigation, manage, ...options }: Pr
   const editor = useFloorEditor(options);
   const { exit, write, busy, status, history, state } = editor;
   return frame(
-    <FloorToolbar status={status} disabled={busy} save={manage ? editor.save : undefined} />,
+    <FloorToolbar
+      status={status}
+      disabled={busy}
+      canPrint={manage}
+      save={manage ? editor.save : undefined}
+    />,
     <div className={styles.page}>
       {!manage && <Alert tone="warning">{t('floor.readOnly')}</Alert>}
       {write.error && (

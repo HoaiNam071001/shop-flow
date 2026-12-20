@@ -14,6 +14,7 @@ import { ProductTypesScreen } from '@/features/product-types';
 import { ProductDetailScreen, ProductsScreen, type ProductFrame } from '@/features/products';
 import { RolesScreen } from '@/features/roles';
 import { StaffScreen } from '@/features/staff';
+import { TableQrScreen } from '@/features/table-qr';
 import { ThemeToggle } from '@/features/theme';
 import { t, tf } from '@/i18n';
 import { holdsOrganizationWide, branchesForPermission } from '@/lib/access';
@@ -80,12 +81,15 @@ function shellFor(props: AdminFrameProps): Frame {
 /** An admin screen inside the shell; `screen.page` in app/screens.ts says which feature draws it. */
 export function AdminFrame(props: AdminFrameProps): ReactNode {
   const page = props.found.screen.page;
-  return page === 'floorEditor' ? floorScreen(props) : adminScreen(props, page);
+  if (page === 'floorEditor') {
+    return floorScreen(props);
+  }
+  return page === 'tableQr' ? qrScreen(props) : adminScreen(props, page);
 }
 
 function adminScreen(
   props: AdminFrameProps,
-  page: Exclude<AdminScreen['page'], 'floorEditor'>,
+  page: Exclude<AdminScreen['page'], 'floorEditor' | 'tableQr'>,
 ): ReactNode {
   const { user, token } = props;
   const frame = shellFor(props);
@@ -193,6 +197,17 @@ function floorScreen(props: AdminFrameProps): ReactNode {
           onSignOut: navigation?.signOut ?? props.onSignOut,
         })(actions, content)
       }
+    />
+  );
+}
+
+function qrScreen(props: AdminFrameProps): ReactNode {
+  const branch = props.branches.find((item) => item.id === props.branchId);
+  return (
+    <TableQrScreen
+      caller={{ token: props.token, userId: props.user.id, branchId: props.branchId }}
+      branchName={branch?.name ?? ''}
+      frame={shellFor(props)}
     />
   );
 }

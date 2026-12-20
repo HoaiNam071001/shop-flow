@@ -265,7 +265,8 @@ describe('floor editor route', () => {
     renderApp({ user: viewer, route: ROUTES.floorEditor });
     expect(await screen.findByRole('heading', { name: 'Thiết kế sơ đồ bàn' })).toBeVisible();
     expect(await screen.findByText('Bạn chỉ có quyền xem sơ đồ bàn.')).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Sơ đồ bàn và QR' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sơ đồ bàn' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'In QR bàn' })).toBeNull();
   });
 
   it('shows the settings link and editor tools to a branch manager', async () => {
@@ -277,10 +278,13 @@ describe('floor editor route', () => {
     });
     rememberChoice(CENTER.id, 'admin', manager);
     renderApp({ user: manager, route: ROUTES.floorEditor });
-    expect(await screen.findByRole('link', { name: 'Sơ đồ bàn và QR' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Sơ đồ bàn' })).toHaveAttribute(
       'href',
       ROUTES.floorEditor,
     );
+    for (const link of await screen.findAllByRole('link', { name: 'In QR bàn' })) {
+      expect(link).toHaveAttribute('href', ROUTES.tableQr);
+    }
     expect(await screen.findByRole('button', { name: '+ Khu vực' })).toBeEnabled();
   });
 });

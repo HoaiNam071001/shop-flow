@@ -14,6 +14,10 @@ import { PermissionsGuard } from '@/modules/auth/permissions.guard';
 import { FloorPlanController } from '@/modules/pos/floor-plan.controller';
 import { FloorPlanRepository } from '@/modules/pos/floor-plan.repository';
 import { FloorPlanService } from '@/modules/pos/floor-plan.service';
+import { TableQrController } from '@/modules/pos/table-qr.controller';
+import { TableQrRepository } from '@/modules/pos/table-qr.repository';
+import { TableQrService } from '@/modules/pos/table-qr.service';
+import { TableQrStore } from '@/modules/pos/table-qr.types';
 import { TablesController } from '@/modules/pos/tables.controller';
 import { TablesRepository } from '@/modules/pos/tables.repository';
 import { TablesService } from '@/modules/pos/tables.service';
@@ -89,11 +93,13 @@ export async function startFloorDb(url: string): Promise<FloorDbFixture> {
   const prisma = new PrismaService({ datasourceUrl: url });
   const module = await Test.createTestingModule({
     imports: [AuditModule],
-    controllers: [FloorPlanController, TablesController],
+    controllers: [FloorPlanController, TablesController, TableQrController],
     providers: [
       FloorPlanRepository,
       FloorPlanService,
       TablesService,
+      TableQrService,
+      { provide: TableQrStore, useClass: TableQrRepository },
       { provide: PrismaService, useValue: prisma },
       { provide: TableStore, useClass: TablesRepository },
       { provide: APP_GUARD, useClass: guard(actors) },

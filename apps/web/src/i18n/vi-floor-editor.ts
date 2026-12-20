@@ -1,6 +1,6 @@
 export const viFloorEditor = {
   'floor.title': 'Thiết kế sơ đồ bàn',
-  'floor.nav': 'Sơ đồ bàn và QR',
+  'floor.nav': 'Sơ đồ bàn',
   'floor.print': 'In QR bàn',
   'floor.save': 'Lưu sơ đồ',
   'floor.saving': 'Đang lưu…',

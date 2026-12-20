@@ -16,6 +16,8 @@ export const ROUTES = {
   createPriceBook: '#/price-books/new',
   branches: '#/branches',
   floorEditor: '#/floor-editor',
+  tableQr: '#/table-qr',
+  tableOrder: (token: string): string => `#/t/${token}`,
   staff: '#/staff',
   roles: '#/roles',
   products: '#/products',

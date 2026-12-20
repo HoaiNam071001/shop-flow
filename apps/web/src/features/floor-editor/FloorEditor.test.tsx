@@ -148,7 +148,7 @@ it('shows the layout without editing tools when read-only', async () => {
   expect(screen.getByText('A1')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Vẽ bàn' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Lưu sơ đồ' })).toBeNull();
-  expect(action('In QR bàn')).toBeDisabled();
+  expect(screen.queryByRole('link', { name: 'In QR bàn' })).toBeNull();
 });
 
 it('keeps the undo history and uses the new version after saving a move', async () => {

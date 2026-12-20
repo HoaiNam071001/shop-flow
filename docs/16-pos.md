@@ -55,6 +55,9 @@ Tiền tố `/api/v1`. Ngoài quyền ở cột phải, service kiểm tra chi n
 | `POST`, `PATCH /branches/:branchId/tables`  | `branch.manage`                                                  |
 | `GET /branches/:branchId/floor-plan`        | `table.view`                                                     |
 | `PUT /branches/:branchId/floor-plan`        | `branch.manage`                                                  |
+| `GET /branches/:branchId/table-qr`          | `branch.manage`                                                  |
+| `PUT /branches/:branchId/table-qr/settings` | `branch.manage`                                                  |
+| `POST /branches/:branchId/tables/:id/qr`    | `branch.manage`                                                  |
 | `GET /orders?branchId=`, `GET /orders/:id`  | `order.create`                                                   |
 | `POST /orders`                              | `order.create`                                                   |
 | `PATCH /orders/:id` (số khách, ghi chú)     | `order.edit`                                                     |
@@ -85,4 +88,10 @@ Quyền mới: `table.view`, `order.edit`, `order.send` (Phục vụ trở lên)
 - Màn web `#/floor-editor` (nhóm Cấu hình, quyền `branch.manage`; người chỉ có `table.view` xem được ở chế độ chỉ xem).
 - Dữ liệu: bảng `floor_zones` (tên, số cột/hàng 1–60, `decor` jsonb là tường/cửa/quầy) và `tables.zone_id`, `tables.layout` (`{ cells: [x, y][] }`). Cột `tables.zone` (chuỗi) vẫn giữ và được đồng bộ theo tên khu vực để POS chạy như cũ; bỏ cột này ở một bước contract sau. Migration `20261226000000_floor_zones_layout` tạo khu vực từ các giá trị `zone` đang có.
 - `PUT /branches/:branchId/floor-plan` lưu cả sơ đồ trong một giao dịch và ghi audit. Bàn vắng trong payload: chưa từng có đơn thì xóa; từng có đơn thì `is_active=false`; đang có đơn mở thì 409 `CONFLICT` kèm mã bàn. Payload mang phiên bản đã đọc; lệch phiên bản → 409.
-- Chưa làm: in QR theo bàn (mock `a51-table-qr.html`), POS vẽ sơ đồ theo `layout`.
+- Chưa làm: POS vẽ sơ đồ theo `layout`.
+
+## In QR bàn (A51)
+
+- Màn web `#/table-qr` (nhóm Cấu hình, quyền `branch.manage`). Chọn tối đa 100 bàn mỗi lần, lọc theo khu vực và mã bàn, tạo hoặc tạo lại mã từng bàn (tạo lại thì QR đã in hết dùng được, có hộp xác nhận), chọn khổ giấy (A4 6 hoặc 12 thẻ, thẻ để bàn), in nhiều trang bằng hộp thoại in của trình duyệt. "Tải PDF" cũng mở hộp thoại in: chọn "Lưu dưới dạng PDF".
+- Dữ liệu: `tables.qr_token` (duy nhất, 16 byte ngẫu nhiên dạng base64url, 22 ký tự; null cho tới khi tạo) và `branches.qr_ordering_enabled` (mặc định tắt). `GET /branches/:branchId/table-qr` trả các bàn đang hoạt động kèm token và cờ `enabled`, phân trang tối đa 100. `POST /branches/:branchId/tables/:id/qr` tạo hoặc thay token. `PUT /branches/:branchId/table-qr/settings` bật hoặc tắt gọi món QR. Mọi thay đổi ghi audit, không ghi token.
+- Địa chỉ trong QR là `<địa chỉ ứng dụng>#/t/<token>`: trang gọi món của khách (nhóm Q) chưa làm. Mẫu in (tiêu đề, dòng hướng dẫn, Wi-Fi, logo, khổ giấy) lưu theo chi nhánh trong trình duyệt, chưa lưu máy chủ.

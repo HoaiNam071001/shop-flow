@@ -78,6 +78,7 @@ model Branch {
   pricesIncludeTax    Boolean              @default(true) @map("prices_include_tax")
   orderFlow           Json                 @default("{\"optionalSteps\":[\"in_progress\",\"ready\",\"served\"]}") @map("order_flow")
   shiftsEnabled       Boolean              @default(true) @map("shifts_enabled")
+  qrOrderingEnabled   Boolean              @default(false) @map("qr_ordering_enabled")
   priceBooks          PriceBook[]
   productBranchScopes ProductBranchScope[]
   id                  String               @id @default(uuid(7)) @db.Uuid

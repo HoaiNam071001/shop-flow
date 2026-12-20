@@ -1,0 +1,141 @@
+.page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.hint {
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}
+
+.link {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.preview {
+  padding: var(--space-3);
+  overflow: auto;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--size-card-wide);
+  margin-inline: auto;
+  padding: var(--space-3);
+  background: #fff;
+  color: #111;
+  border: var(--size-border) solid var(--border);
+}
+
+.tent {
+  max-width: var(--size-card);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  min-width: 0;
+  padding: var(--space-3);
+  text-align: center;
+  border: var(--size-border) dashed #888;
+  border-radius: var(--radius-sm);
+}
+
+.card b {
+  font: var(--type-body-strong);
+}
+
+.card small {
+  color: #444;
+  font: var(--type-caption);
+  overflow-wrap: anywhere;
+}
+
+.card svg {
+  width: 60%;
+  max-width: var(--size-card);
+  height: auto;
+}
+
+.cardCode {
+  font: var(--type-headline);
+}
+
+.printArea {
+  display: none;
+}
+
+@media (width <= 64rem) {
+  .layout,
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  :global(body) * {
+    visibility: hidden;
+  }
+
+  .printArea,
+  .printArea * {
+    visibility: visible;
+  }
+
+  .printArea {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    width: 100%;
+  }
+
+  .printPage {
+    break-after: page;
+  }
+
+  .printPage .sheet {
+    max-width: none;
+    border: 0;
+  }
+}

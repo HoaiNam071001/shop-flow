@@ -34,7 +34,8 @@ export type AdminPage =
   | 'categories'
   | 'modifierGroups'
   | 'priceBooks'
-  | 'floorEditor';
+  | 'floorEditor'
+  | 'tableQr';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -137,6 +138,15 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         permission: PERMISSIONS.BRANCH_MANAGE,
         readPermission: PERMISSIONS.TABLE_VIEW,
         page: 'floorEditor',
+      },
+      {
+        id: 'A51',
+        label: 'qr.nav',
+        title: 'qr.title.page',
+        icon: 'grid',
+        href: ROUTES.tableQr,
+        permission: PERMISSIONS.BRANCH_MANAGE,
+        page: 'tableQr',
       },
     ],
   },

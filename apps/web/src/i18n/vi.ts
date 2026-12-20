@@ -9,12 +9,14 @@ import { viProductTypes } from './vi-product-types';
 import { viProducts } from './vi-products';
 import { viRoles } from './vi-roles';
 import { viStaff } from './vi-staff';
+import { viTableQr } from './vi-table-qr';
 
 /** Vietnamese UI strings. Every user-visible text goes through `t()`. */
 export const vi = {
   ...viBranches,
   ...viCategories,
   ...viFloorEditor,
+  ...viTableQr,
   ...viModifierGroups,
   ...viPriceBooks,
   ...viPos,

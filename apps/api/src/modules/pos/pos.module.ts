@@ -17,6 +17,10 @@ import { OrdersController } from './orders.controller';
 import { OrdersRepository } from './orders.repository';
 import { OrdersService } from './orders.service';
 import { OrderStore } from './orders.types';
+import { TableQrController } from './table-qr.controller';
+import { TableQrRepository } from './table-qr.repository';
+import { TableQrService } from './table-qr.service';
+import { TableQrStore } from './table-qr.types';
 import { TablesController } from './tables.controller';
 import { TablesRepository } from './tables.repository';
 import { TablesService } from './tables.service';
@@ -27,6 +31,7 @@ import { TableStore } from './tables.types';
   imports: [PrismaModule, CatalogModule, AuditModule],
   controllers: [
     FloorPlanController,
+    TableQrController,
     TablesController,
     OrdersController,
     OrderActionsController,
@@ -35,6 +40,8 @@ import { TableStore } from './tables.types';
   providers: [
     { provide: OrderStore, useClass: OrdersRepository },
     { provide: TableStore, useClass: TablesRepository },
+    { provide: TableQrStore, useClass: TableQrRepository },
+    TableQrService,
     OrderAccess,
     OrdersService,
     OrderItemsService,

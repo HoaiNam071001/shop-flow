@@ -38,6 +38,8 @@ model PosTable {
   zone           String?
   zoneId         String?  @map("zone_id") @db.Uuid
   layout         Json?
+  /// The secret in the table QR address; null until someone issues it.
+  qrToken        String?  @unique(map: "uq_tables_qr_token") @map("qr_token")
   seats          Int?
   sort           Int      @default(0)
   isActive       Boolean  @default(true) @map("is_active")
