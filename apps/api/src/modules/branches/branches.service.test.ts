@@ -15,6 +15,7 @@ const branch = (code: string) => ({
   timezone: 'Asia/Ho_Chi_Minh',
   pricesIncludeTax: true,
   orderFlow: DEFAULT_ORDER_FLOW,
+  shiftsEnabled: false,
 });
 
 function setup(branchId: string | null) {

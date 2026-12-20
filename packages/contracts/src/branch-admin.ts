@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { branchSchema } from './branches';
+import { DEFAULT_SHIFTS_ENABLED, branchSchema } from './branches';
 import { cursorQuerySchema, pageSchema } from './pagination';
 import { DEFAULT_ORDER_FLOW, orderFlowSchema } from './pos-orders';
 
@@ -45,11 +45,13 @@ const branchFields = z
     pricesIncludeTax: z.boolean(),
     openingHours: openingHoursSchema,
     orderFlow: orderFlowSchema,
+    shiftsEnabled: z.boolean(),
   })
   .strict();
 
 export const createBranchSchema = branchFields.extend({
   orderFlow: orderFlowSchema.default(DEFAULT_ORDER_FLOW),
+  shiftsEnabled: branchFields.shape.shiftsEnabled.default(DEFAULT_SHIFTS_ENABLED),
 });
 /** `code` can change only while the branch has no order: it prefixes every order code. */
 export const updateBranchSchema = branchFields.partial().strict();

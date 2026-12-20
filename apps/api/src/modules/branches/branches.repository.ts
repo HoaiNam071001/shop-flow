@@ -13,6 +13,7 @@ const BRANCH_SELECT = {
   timezone: true,
   pricesIncludeTax: true,
   orderFlow: true,
+  shiftsEnabled: true,
 } as const;
 
 @Injectable()

@@ -50,7 +50,7 @@ describe('A50 branches: list and create', () => {
   it('when the owner adds a branch then the code is upper-cased and the change is audited', async () => {
     const { server, audit } = await startBranches();
     const created = await request(server).post('/branches').send(newBranch).expect(201);
-    expect(created.body).toMatchObject({ orderFlow: DEFAULT_ORDER_FLOW });
+    expect(created.body).toMatchObject({ orderFlow: DEFAULT_ORDER_FLOW, shiftsEnabled: true });
     expect(branchDetailSchema.parse(created.body)).toMatchObject({
       code: 'TD',
       openingHours: hours,
@@ -59,14 +59,14 @@ describe('A50 branches: list and create', () => {
     expect(audit).toHaveBeenCalledWith(expect.objectContaining({ action: 'branch.create' }));
   });
 
-  it('creates a branch with an explicitly configured order flow', async () => {
+  it('creates a branch with a custom order flow and shift management disabled', async () => {
     const { server } = await startBranches();
     const orderFlow = { optionalSteps: [] };
     const created = await request(server)
       .post('/branches')
-      .send({ ...newBranch, orderFlow })
+      .send({ ...newBranch, orderFlow, shiftsEnabled: false })
       .expect(201);
-    expect(created.body).toMatchObject({ orderFlow });
+    expect(created.body).toMatchObject({ orderFlow, shiftsEnabled: false });
   });
 
   it('when the code is taken then the conflict names the branch that uses it', async () => {
@@ -93,6 +93,27 @@ describe('A50 branches: list and create', () => {
 });
 
 describe('A50 branches: edit and life cycle', () => {
+  it('saves and audits disabling shift management', async () => {
+    const { server, audit } = await startBranches();
+    const path = `/branches/${BRANCH_TT}`;
+    const updated = await request(server).patch(path).send({ shiftsEnabled: false }).expect(200);
+    expect(updated.body).toMatchObject({ shiftsEnabled: false });
+    expect(audit.mock.lastCall?.[0]).toMatchObject({
+      action: 'branch.update',
+      branchId: BRANCH_TT,
+      before: { shiftsEnabled: true },
+      after: { shiftsEnabled: false },
+    });
+
+    await request(server).patch(path).send({ name: 'Mới' }).expect(200);
+    const listed = await request(server).get('/branches/manage').expect(200);
+    const { items } = branchDetailPageSchema.parse(listed.body);
+    expect(items.map(({ id, shiftsEnabled }) => ({ id, shiftsEnabled }))).toEqual([
+      { id: BRANCH_Q7, shiftsEnabled: true },
+      { id: BRANCH_TT, shiftsEnabled: false },
+    ]);
+  });
+
   it('validates, saves and audits order flow changes within the manager branch', async () => {
     const { server, audit } = await startBranches();
     const path = `/branches/${BRANCH_TT}`;

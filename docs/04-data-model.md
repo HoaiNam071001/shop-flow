@@ -79,6 +79,8 @@ erDiagram
 | `user_roles`       | user_id, role_id, branch_id nullable                              | `branch_id` rỗng = toàn chuỗi |
 | `audit_logs`       | actor_id, action, resource, before, after, branch_id, approved_by | Bất biến, chỉ thêm            |
 
+`branches.shifts_enabled` là cờ boolean bật quản lý tiền theo ca tại chi nhánh, mặc định `true`.
+
 ### 3.2 Catalog động
 
 | Bảng                              | Cột chính                                                                                             | Ghi chú                                                                                                                                                  |

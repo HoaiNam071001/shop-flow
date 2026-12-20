@@ -1,5 +1,6 @@
 import {
   DEFAULT_ORDER_FLOW,
+  DEFAULT_SHIFTS_ENABLED,
   type BranchDetail,
   type CreateBranch,
   type UpdateBranch,
@@ -20,6 +21,7 @@ export class MemoryBranchAdminStore extends BranchAdminStore {
 
   seed({
     orderFlow = structuredClone(DEFAULT_ORDER_FLOW),
+    shiftsEnabled = DEFAULT_SHIFTS_ENABLED,
     ...row
   }: Partial<Stored> & Pick<Stored, 'id' | 'code' | 'organizationId'>): void {
     this.rows.push({
@@ -27,6 +29,7 @@ export class MemoryBranchAdminStore extends BranchAdminStore {
       timezone: 'Asia/Ho_Chi_Minh',
       pricesIncludeTax: true,
       orderFlow,
+      shiftsEnabled,
       address: null,
       businessDayCutoff: '04:00',
       openingHours: null,

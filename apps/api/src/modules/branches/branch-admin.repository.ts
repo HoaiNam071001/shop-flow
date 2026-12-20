@@ -24,6 +24,7 @@ const SELECT = {
   businessDayCutoff: true,
   openingHours: true,
   orderFlow: true,
+  shiftsEnabled: true,
   isActive: true,
   orders: { select: { id: true }, take: 1 },
 } satisfies Prisma.BranchSelect;
@@ -119,6 +120,7 @@ export class BranchAdminRepository extends BranchAdminStore {
         pricesIncludeTax: input.pricesIncludeTax,
         openingHours: toJson(input.openingHours),
         orderFlow: input.orderFlow,
+        shiftsEnabled: input.shiftsEnabled,
       },
       select: SELECT,
     });
