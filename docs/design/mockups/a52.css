@@ -23,3 +23,10 @@
 .move { display: flex; gap: var(--space-1); }
 td .btn { white-space: nowrap; }
 .pane[hidden] { display: none; }
+dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+dialog form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+dialog header, dialog footer { flex: none; }
+dialog .dialog-body { flex: 1; min-height: 0; overflow-y: auto; }
+dialog .pick-list { max-height: none; overflow: visible; }
+dialog header { border-bottom-color: var(--border); } dialog footer { border-top-color: var(--border); }
+dialog .dialog-body:focus, dialog .dialog-body:focus-visible { outline: none; }
