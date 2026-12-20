@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
+  PERMISSIONS,
   PRODUCT_STATUS_TRANSITIONS,
   VARIANTS_PER_PRODUCT_MAX,
   buildAttributesSchema,
@@ -16,6 +17,7 @@ import {
 } from '@shopflow/contracts';
 
 import { AppError } from '@/common/errors/app-error';
+import { branchScopeFor, isBranchInScope, type AuthContext } from '@/modules/auth';
 
 import { attributeFilter, type AttributeMatch } from './attribute-filter';
 import {
@@ -27,6 +29,7 @@ import {
 import { type CatalogStore } from './catalog.types';
 import type { ModifierGroupStore } from './modifier-groups.types';
 import { type OptionGroupStore } from './option-groups.types';
+import { checkScopeWrite } from './product-scope.rules';
 import { type ProductStore } from './products.types';
 import { variantProblem } from './variant-rules';
 
@@ -48,7 +51,17 @@ export class ProductsService {
     @Inject(MODIFIER_GROUP_STORE) private readonly modifiers: ModifierGroupStore,
   ) {}
 
-  async list(organizationId: string, query: ProductListQuery): Promise<ProductList> {
+  async list(auth: AuthContext, query: ProductListQuery): Promise<ProductList> {
+    const { organizationId } = auth;
+    if (query.branchId !== undefined) {
+      const grant = branchScopeFor(auth, PERMISSIONS.MENU_VIEW);
+      if (
+        !isBranchInScope(grant, query.branchId) ||
+        !(await this.products.branchExists(organizationId, query.branchId))
+      ) {
+        throw notFound('Branch');
+      }
+    }
     const { cursor, limit, attributeKey, attributeValue, ...filter } = query;
     const attributes =
       attributeKey === undefined || attributeValue === undefined
@@ -77,7 +90,9 @@ export class ProductsService {
     return product;
   }
 
-  async create(organizationId: string, userId: string, input: CreateProduct): Promise<Product> {
+  async create(auth: AuthContext, input: CreateProduct): Promise<Product> {
+    const { organizationId, userId } = auth;
+    checkScopeWrite(auth, input.scope);
     const type = await this.activeType(organizationId, input.productTypeId);
     await this.assertCategory(organizationId, input.categoryId);
     const attributes = this.parseAttributes(type, input.attributes);
@@ -89,8 +104,13 @@ export class ProductsService {
     return this.products.create(organizationId, userId, { ...input, attributes });
   }
 
-  async update(organizationId: string, id: string, input: UpdateProduct): Promise<Product> {
+  async update(auth: AuthContext, id: string, input: UpdateProduct): Promise<Product> {
+    const { organizationId } = auth;
     const product = await this.get(organizationId, id);
+    if (input.scope !== undefined) {
+      checkScopeWrite(auth, product.scope);
+      checkScopeWrite(auth, input.scope);
+    }
     const attributes = await this.updatedAttributes(organizationId, product, input.attributes);
     if (input.categoryId !== undefined) {
       await this.assertCategory(organizationId, input.categoryId);
@@ -99,7 +119,7 @@ export class ProductsService {
       this.assertCanChangeStatus(product, input.status);
     }
     const patch = attributes === undefined ? input : { ...input, attributes };
-    const updated = await this.products.update(organizationId, id, patch);
+    const updated = await this.products.update(organizationId, id, patch, product.scope);
     if (!updated) {
       throw notFound('Product');
     }

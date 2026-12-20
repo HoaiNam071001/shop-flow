@@ -81,17 +81,17 @@ erDiagram
 
 ### 3.2 Catalog động
 
-| Bảng                              | Cột chính                                                                                              | Ghi chú                                                                                                                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `product_types`                   | key, name, behaviors jsonb                                                                             | Ví dụ `beverage`, `apparel`, `service`. `behaviors` bật hành vi: có công thức, có lô, có serial                                                                                |
-| `attribute_definitions`           | product_type_id, key, label, data_type, options, required, filterable, deprecated                      | Định nghĩa thuộc tính cho từng loại với 10 giá trị enum cho `data_type`. Xem [Catalog động](15-catalog.md#kiểu-dữ-liệu-thuộc-tính).                                            |
-| `categories`                      | parent_id, path (`ltree`), name, sort                                                                  | Cây danh mục; `tags` để gom nhóm linh hoạt                                                                                                                                     |
-| `products`                        | product_type_id, category_id, name, status, attributes jsonb, tax_rate, branch_id nullable, created_by | Lõi là cột, mở rộng là JSONB. `branch_id` rỗng = món toàn chuỗi; có giá trị = **món riêng chi nhánh** (V2). `status`: `draft` → `pending_approval` → `active` → `discontinued` |
-| `product_variants`                | product_id, sku, barcode, option_values jsonb, base_price                                              | Một biến thể = một tổ hợp (Size L, Nóng)                                                                                                                                       |
-| `option_groups` / `option_values` | name, selection, sort                                                                                  | Size, mức đường, màu, kích cỡ. Dùng chung nhiều sản phẩm                                                                                                                       |
-| `modifier_groups` / `modifiers`   | min_select, max_select, price_delta, stock_item_id                                                     | Topping, tùy chọn có giá cộng thêm                                                                                                                                             |
-| `product_option_links`            | product_id, group_id                                                                                   | Sản phẩm dùng nhóm tùy chọn nào                                                                                                                                                |
-| `branch_product_availability`     | branch_id, product_id, is_available                                                                    | Bật/ẩn theo chi nhánh                                                                                                                                                          |
+| Bảng                              | Cột chính                                                                                             | Ghi chú                                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `product_types`                   | key, name, behaviors jsonb                                                                            | Ví dụ `beverage`, `apparel`, `service`. `behaviors` bật hành vi: có công thức, có lô, có serial                                                          |
+| `attribute_definitions`           | product_type_id, key, label, data_type, options, required, filterable, deprecated                     | Định nghĩa thuộc tính cho từng loại với 10 giá trị enum cho `data_type`. Xem [Catalog động](15-catalog.md#kiểu-dữ-liệu-thuộc-tính).                      |
+| `categories`                      | parent_id, path (`ltree`), name, sort                                                                 | Cây danh mục; `tags` để gom nhóm linh hoạt                                                                                                               |
+| `products`                        | product_type_id, category_id, name, status, attributes jsonb, tax_rate_bps, scope_mode, created_by_id | Lõi là cột, mở rộng là JSONB. `scope_mode` nhận `all` (mặc định), `only` hoặc `except`. `status`: `draft`, `active`, `discontinued`.                     |
+| `product_variants`                | product_id, sku, barcode, option_values jsonb, base_price                                             | Một biến thể = một tổ hợp (Size L, Nóng)                                                                                                                 |
+| `option_groups` / `option_values` | name, selection, sort                                                                                 | Size, mức đường, màu, kích cỡ. Dùng chung nhiều sản phẩm                                                                                                 |
+| `modifier_groups` / `modifiers`   | min_select, max_select, price_delta, stock_item_id                                                    | Topping, tùy chọn có giá cộng thêm                                                                                                                       |
+| `product_option_links`            | product_id, group_id                                                                                  | Sản phẩm dùng nhóm tùy chọn nào                                                                                                                          |
+| `product_branch_scopes`           | product_id, branch_id, organization_id                                                                | Danh sách chi nhánh được bán (`only`) hoặc bị loại trừ (`except`). Khóa chính `(product_id, branch_id)`, index theo chi nhánh và tổ chức, FK `RESTRICT`. |
 
 ### 3.3 Giá
 
@@ -140,10 +140,10 @@ Chi tiết: [06-config-theme.md](06-config-theme.md).
 
 Quyết định: quản lý chi nhánh **tạo được món riêng nhưng phải chờ Admin duyệt** (bật bằng cấu hình `catalog.branch_products_enabled`, mặc định tắt).
 
-- Món riêng có `products.branch_id` = chi nhánh tạo. Chỉ chi nhánh đó thấy và bán; truy vấn catalog của chi nhánh = món toàn chuỗi đang bật + món riêng của chính nó.
+- Phạm vi bán hiện lưu bằng `scope_mode` và `product_branch_scopes`. Luồng duyệt món riêng sẽ bổ sung quy tắc quản lý món của chi nhánh tạo.
 - Món riêng bắt buộc dùng loại mặt hàng, danh mục, nhóm tùy chọn và nguyên liệu **của chuỗi**, để báo cáo, trừ kho và giá vốn vẫn thống nhất.
 - Gửi duyệt tạo một `approval_requests` (`type = product_publish`). Duyệt xong `status = active`; sửa thông tin bán (giá, công thức) sau khi duyệt tạo yêu cầu mới.
-- Admin "nâng lên toàn chuỗi": đặt `branch_id = null`, giữ nguyên `id` nên lịch sử bán không đổi.
+- Admin "nâng lên toàn chuỗi" bằng phạm vi `all`, giữ nguyên `id` và lịch sử bán.
 - Kiểm tra trùng: SKU duy nhất toàn tổ chức; tên trùng với món toàn chuỗi thì cảnh báo khi duyệt.
 
 ### 3.2b Xóa và ngừng bán sản phẩm

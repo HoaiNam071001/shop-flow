@@ -46,7 +46,7 @@ export class ProductsController {
     @CurrentUser() auth: AuthContext,
     @Query(new ZodValidationPipe(productListQuerySchema)) query: ProductListQuery,
   ): Promise<ProductList> {
-    return this.products.list(auth.organizationId, query);
+    return this.products.list(auth, query);
   }
 
   @Get(':id')
@@ -62,7 +62,7 @@ export class ProductsController {
     @CurrentUser() auth: AuthContext,
     @Body(new ZodValidationPipe(createProductSchema)) body: CreateProduct,
   ): Promise<Product> {
-    return this.products.create(auth.organizationId, auth.userId, body);
+    return this.products.create(auth, body);
   }
 
   @Patch(':id')
@@ -72,7 +72,7 @@ export class ProductsController {
     @Param('id', uuid) id: string,
     @Body(new ZodValidationPipe(updateProductSchema)) body: UpdateProduct,
   ): Promise<Product> {
-    return this.products.update(auth.organizationId, id, body);
+    return this.products.update(auth, id, body);
   }
 
   @Put(':id/modifier-groups')

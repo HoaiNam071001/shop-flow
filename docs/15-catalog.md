@@ -51,7 +51,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - **Zod thay cho JSON Schema/Ajv.** Cả repo đã dùng Zod cho contracts; một thư viện validate là đủ, và cùng hàm chạy được ở form web. Hệ quả: không xuất JSON Schema chuẩn ra ngoài. Nếu sau này cần, sinh từ định nghĩa.
 - **Cây danh mục dùng `parent_id`, không dùng `ltree`.** Cây nhỏ (tối đa 500), luôn đọc cả cây, nên không cần extension. Chuyển sang `ltree` được nếu cần truy vấn con cháu trong SQL.
 - **Phân trang bằng cursor** (`cursor`, `limit`, cùng với mọi danh sách khác), không dùng `page`/`pageSize`.
-- **Catalog ở cấp tổ chức**, chưa có `branch_id`. Món riêng chi nhánh và bật/ẩn theo chi nhánh làm cùng sản phẩm (V2 theo kế hoạch).
+- **Catalog ở cấp tổ chức**. Mỗi sản phẩm cấu hình phạm vi bán theo chi nhánh. Luồng duyệt món riêng chi nhánh thuộc V2.
 - Migration đặt các CHECK ngoài Prisma: chỉ `enum` và `multiselect` phải có `options`, `text` và `image` không được bật `filterable`, và danh mục không là cha của chính nó.
 
 ## 4. Sản phẩm, biến thể, nhóm tùy chọn
@@ -63,6 +63,22 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - DB có thêm CHECK: `tax_rate_bps` trong khoảng, `base_price >= 0`.
 - Endpoint: `GET/POST /catalog/option-groups`, `PATCH /:id`, `POST /:id/values`, `PATCH /:id/values/:valueId`; `GET/POST /catalog/products` (lọc `categoryId`, `status`, phân trang cursor), `GET/PATCH /catalog/products/:id`, `POST /:id/variants`, `PATCH /:id/variants/:variantId`. Ghi cần `catalog.manage`, đọc cần `menu.view`.
 - **Web**: `apps/web/src/features/catalog` có form thuộc tính động (`AttributesForm`) sinh từ định nghĩa, validate bằng `buildAttributesSchema`; thuộc tính đã ngừng dùng chỉ hiện khi sản phẩm còn giá trị.
+
+### Phạm vi bán theo chi nhánh
+
+`POST /catalog/products` và `PATCH /catalog/products/:id` nhận trường `scope`, ví dụ `{"mode":"only","branchIds":["0198b000-0000-7000-8000-000000000001"]}`. API trả `scope` khi tạo, sửa, đọc chi tiết và trong từng mục danh sách. Bỏ `scope` khi tạo dùng `{"mode":"all","branchIds":[]}`, cũng là giá trị của dữ liệu cũ và sản phẩm demo. Bỏ `scope` khi sửa giữ phạm vi đã lưu.
+
+| `mode`   | Chi nhánh được bán                          | Chi nhánh mở sau          |
+| -------- | ------------------------------------------- | ------------------------- |
+| `all`    | Toàn bộ, `branchIds` rỗng                   | Được bán                  |
+| `only`   | Chỉ các chi nhánh trong `branchIds`         | Thêm vào danh sách để bán |
+| `except` | Toàn bộ trừ các chi nhánh trong `branchIds` | Được bán                  |
+
+`only` và `except` yêu cầu 1–200 UUID duy nhất. Thêm chi nhánh vào danh sách cần chi nhánh đang hoạt động và thuộc tổ chức hiện tại. Chi nhánh đã ngừng được giữ trong danh sách hiện có. ID không tồn tại, thuộc tổ chức khác hoặc mới thêm khi đã ngừng trả `404 PRODUCT_SCOPE_BRANCH_INVALID`.
+
+`GET /catalog/products?branchId=…` cần `menu.view` tại chi nhánh và chỉ trả sản phẩm `active` bán ở đó. Có thể kết hợp với các bộ lọc khác và phân trang cursor (`limit` tối đa 100). Khi bỏ `branchId`, API trả catalog quản trị của tổ chức. `draft` vẫn lưu được phạm vi. POS trả `404 NOT_FOUND` khi thêm biến thể không bán ở chi nhánh của đơn. Bảng giá tiếp tục xác định giá bán qua API riêng.
+
+Ghi phạm vi cần `catalog.manage`. Người có quyền giới hạn theo chi nhánh chỉ được tạo `only` hoặc sửa từ `only` sang `only` khi mọi chi nhánh trong cả danh sách cũ và mới thuộc quyền của họ. Tạo hoặc sửa phạm vi `all` và `except` cần quyền trên toàn tổ chức. Yêu cầu vượt phạm vi quyền trả `404 NOT_FOUND`. Nếu phạm vi đã đổi trong lúc lưu, API trả `409 CONFLICT`.
 
 ## Bảng giá theo chi nhánh
 
@@ -87,7 +103,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 
 ## 7. Chưa làm
 
-- Bật/ẩn theo chi nhánh.
+- Giao diện cấu hình phạm vi bán trên A12/A13 và truyền chi nhánh vào truy vấn danh mục POS.
 - Upload ảnh thật (chọn nơi lưu: S3/R2...).
 - Danh sách chi nhánh cho web: màn bảng giá đang hiện id chi nhánh vì chưa có endpoint liệt kê chi nhánh.
 - Giao diện quản trị còn thô: badge trạng thái chung một màu, form dài một cột.

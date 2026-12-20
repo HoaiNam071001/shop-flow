@@ -45,6 +45,19 @@ async function addLatte(server: Server, order: Order, quantity = 2): Promise<Ord
   return orderSchema.parse(result.body);
 }
 
+it('refuses to add a variant outside the order branch sale scope', async () => {
+  const { server, world } = await startPos();
+  world.saleScopes.set(TEA, { mode: 'only', branchIds: [BRANCH_SG] });
+  const order = await takeaway(server);
+  const result = await request(server)
+    .post(`${ORDERS}/${order.id}/items`)
+    .send({ version: order.version, variantId: TEA, quantity: 1 })
+    .expect(404);
+  expect(errorResponseSchema.parse(result.body).error.code).toBe(ERROR_CODES.NOT_FOUND);
+  const unchanged = await request(server).get(`${ORDERS}/${order.id}`).expect(200);
+  expect(orderSchema.parse(unchanged.body)).toMatchObject({ items: [], version: order.version });
+});
+
 describe('order lines and totals', () => {
   it('snapshots lines and computes VAT inside prices for an inclusive branch', async () => {
     const { server } = await startPos();

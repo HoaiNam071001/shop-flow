@@ -6,6 +6,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { MODIFIER_GROUP_STORE } from './catalog.constants';
 import { type ModifierGroupStore } from './modifier-groups.types';
 import { PriceStore } from './prices.types';
+import { soldAtBranchWhere } from './product-scope.filter';
 import { type SellableItem, SellableLookup } from './sellable.types';
 
 @Injectable()
@@ -24,7 +25,16 @@ export class SellableRepository extends SellableLookup {
     variantId: string,
   ): Promise<SellableItem | null> {
     const variant = await this.prisma.productVariant.findFirst({
-      where: { id: variantId, organizationId, isActive: true, product: { status: 'active' } },
+      where: {
+        id: variantId,
+        organizationId,
+        isActive: true,
+        product: {
+          organizationId,
+          organization: { branches: { some: { id: branchId } } },
+          ...soldAtBranchWhere(organizationId, branchId),
+        },
+      },
       include: {
         product: {
           select: {

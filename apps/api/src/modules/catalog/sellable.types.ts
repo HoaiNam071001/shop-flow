@@ -13,8 +13,8 @@ export type SellableItem = {
   modifierGroups: ModifierGroup[];
 };
 
-/** The catalog's selling view. A variant that is inactive, of a product not on sale, or of
- * another organization is simply not found. */
+/** The catalog's selling view. Returns null for inactive variants, products outside the
+ * branch's sale scope, products off sale, or variants belonging to another organization. */
 export abstract class SellableLookup {
   abstract find(
     organizationId: string,

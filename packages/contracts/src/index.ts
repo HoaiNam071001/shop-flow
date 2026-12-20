@@ -38,6 +38,7 @@ export {
   attributeUrlSchema,
 } from './catalog-links';
 export * from './catalog-products';
+export * from './catalog-product-scope';
 export * from './catalog-prices';
 export * from './catalog-modifiers';
 export * from './branches';

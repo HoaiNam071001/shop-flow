@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import {
   type CreateProduct,
   type Product,
+  type ProductScope,
   type UpdateProduct,
   type UpdateVariant,
   type Variant,
@@ -14,10 +15,14 @@ import { toInputJsonObject } from '@/common/json';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { type AttributeMatch } from './attribute-filter';
+import { soldAtBranchSql, soldAtBranchWhere } from './product-scope.filter';
+import { checkScopeBranches, replaceScopeLinks } from './product-scope.persistence';
 import { productInclude, toProduct, toVariant } from './products.mapper';
 import { type ProductFilter, type ProductStore } from './products.types';
 
 const DUPLICATE_VARIANT = 'This SKU or barcode is already used by another variant';
+// Prisma may load the product and branch links in separate queries.
+const PRODUCT_READ_SNAPSHOT = { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead };
 
 @Injectable()
 export class ProductRepository implements ProductStore {
@@ -28,25 +33,28 @@ export class ProductRepository implements ProductStore {
     page: { after?: string; take: number },
     filter: ProductFilter,
   ): Promise<Product[]> {
-    if (filter.attributes) {
-      return this.listByAttributes(organizationId, page, {
-        ...filter,
-        attributes: filter.attributes,
+    return this.prisma.$transaction(async (tx) => {
+      if (filter.attributes) {
+        return this.listByAttributes(tx, organizationId, page, {
+          ...filter,
+          attributes: filter.attributes,
+        });
+      }
+      const rows = await tx.product.findMany({
+        where: {
+          organizationId,
+          id: { gt: page.after },
+          categoryId: filter.categoryId,
+          status: filter.status,
+          productTypeId: filter.productTypeId,
+          AND: filter.branchId ? soldAtBranchWhere(organizationId, filter.branchId) : undefined,
+        },
+        orderBy: { id: 'asc' },
+        take: page.take,
+        include: productInclude(organizationId),
       });
-    }
-    const rows = await this.prisma.product.findMany({
-      where: {
-        organizationId,
-        ...(page.after ? { id: { gt: page.after } } : {}),
-        ...(filter.categoryId ? { categoryId: filter.categoryId } : {}),
-        ...(filter.status ? { status: filter.status } : {}),
-        ...(filter.productTypeId ? { productTypeId: filter.productTypeId } : {}),
-      },
-      orderBy: { id: 'asc' },
-      take: page.take,
-      include: productInclude(organizationId),
-    });
-    return rows.map(toProduct);
+      return rows.map(toProduct);
+    }, PRODUCT_READ_SNAPSHOT);
   }
 
   /**
@@ -54,6 +62,7 @@ export class ProductRepository implements ProductStore {
    * `idx_products_attributes_gin`) and every other filter, then loaded with Prisma.
    */
   private async listByAttributes(
+    tx: Prisma.TransactionClient,
     organizationId: string,
     page: { after?: string; take: number },
     filter: ProductFilter & { attributes: AttributeMatch },
@@ -61,7 +70,7 @@ export class ProductRepository implements ProductStore {
     const optional = (value: string | undefined, column: Prisma.Sql, cast: Prisma.Sql) =>
       value === undefined ? Prisma.empty : Prisma.sql`AND ${column} = ${value}::${cast}`;
     const uuid = Prisma.sql`uuid`;
-    const ids = await this.prisma.$queryRaw<{ id: string }[]>`
+    const ids = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM products
       WHERE organization_id = ${organizationId}::uuid
         AND attributes @> ${JSON.stringify(filter.attributes)}::jsonb
@@ -69,9 +78,10 @@ export class ProductRepository implements ProductStore {
         ${optional(filter.categoryId, Prisma.sql`category_id`, uuid)}
         ${optional(filter.productTypeId, Prisma.sql`product_type_id`, uuid)}
         ${optional(filter.status, Prisma.sql`status`, Prisma.sql`product_status`)}
+        ${soldAtBranchSql(filter.branchId)}
       ORDER BY id
       LIMIT ${page.take}`;
-    const rows = await this.prisma.product.findMany({
+    const rows = await tx.product.findMany({
       where: { organizationId, id: { in: ids.map((row) => row.id) } },
       orderBy: { id: 'asc' },
       include: productInclude(organizationId),
@@ -80,10 +90,15 @@ export class ProductRepository implements ProductStore {
   }
 
   async find(organizationId: string, id: string): Promise<Product | null> {
-    const row = await this.prisma.product.findFirst({
-      where: { id, organizationId },
-      include: productInclude(organizationId),
-    });
+    const [row] = await this.prisma.$transaction(
+      [
+        this.prisma.product.findFirst({
+          where: { id, organizationId },
+          include: productInclude(organizationId),
+        }),
+      ],
+      PRODUCT_READ_SNAPSHOT,
+    );
     return row ? toProduct(row) : null;
   }
 
@@ -95,53 +110,81 @@ export class ProductRepository implements ProductStore {
     return found !== null;
   }
 
+  async branchExists(organizationId: string, branchId: string): Promise<boolean> {
+    return (await this.prisma.branch.count({ where: { organizationId, id: branchId } })) > 0;
+  }
+
   async create(
     organizationId: string,
     createdById: string,
     input: CreateProduct,
   ): Promise<Product> {
     const row = await orConflict(
-      this.prisma.product.create({
-        data: {
-          organizationId,
-          productTypeId: input.productTypeId,
-          categoryId: input.categoryId,
-          name: input.name,
-          taxRateBps: input.taxRateBps,
-          imageUrl: input.imageUrl,
-          attributes: toInputJsonObject(input.attributes),
-          createdById,
-          optionLinks: {
-            create: input.optionGroupIds.map((optionGroupId, sort) => ({ optionGroupId, sort })),
+      this.prisma.$transaction(async (tx) => {
+        await checkScopeBranches(tx, organizationId, input.scope);
+        return tx.product.create({
+          data: {
+            organizationId,
+            productTypeId: input.productTypeId,
+            categoryId: input.categoryId,
+            name: input.name,
+            taxRateBps: input.taxRateBps,
+            imageUrl: input.imageUrl,
+            attributes: toInputJsonObject(input.attributes),
+            createdById,
+            scopeMode: input.scope.mode,
+            branchScopes: {
+              create: input.scope.branchIds.map((branchId) => ({ organizationId, branchId })),
+            },
+            optionLinks: {
+              create: input.optionGroupIds.map((optionGroupId, sort) => ({ optionGroupId, sort })),
+            },
+            variants: {
+              create: input.variants.map((variant, sort) => ({
+                organizationId,
+                sku: variant.sku,
+                barcode: variant.barcode,
+                optionValues: variant.optionValues,
+                basePrice: variant.basePrice,
+                sort,
+              })),
+            },
           },
-          variants: {
-            create: input.variants.map((variant, sort) => ({
-              organizationId,
-              sku: variant.sku,
-              barcode: variant.barcode,
-              optionValues: variant.optionValues,
-              basePrice: variant.basePrice,
-              sort,
-            })),
-          },
-        },
-        include: productInclude(organizationId),
+          include: productInclude(organizationId),
+        });
       }),
       DUPLICATE_VARIANT,
     );
     return toProduct(row);
   }
 
-  async update(organizationId: string, id: string, input: UpdateProduct): Promise<Product | null> {
-    const { attributes, ...rest } = input;
-    const changed = await this.prisma.product.updateMany({
-      where: { id, organizationId },
-      data: {
-        ...rest,
-        ...(attributes === undefined ? {} : { attributes: toInputJsonObject(attributes) }),
-      },
+  async update(
+    organizationId: string,
+    id: string,
+    input: UpdateProduct,
+    beforeScope: ProductScope,
+  ): Promise<Product | null> {
+    const { attributes, scope, ...rest } = input;
+    const where = { id, organizationId };
+    return this.prisma.$transaction(async (tx) => {
+      if (scope !== undefined && !(await replaceScopeLinks(tx, where, beforeScope, scope))) {
+        return null;
+      }
+      const changed = await tx.product.updateMany({
+        where,
+        data: {
+          ...rest,
+          scopeMode: scope?.mode,
+          attributes: attributes === undefined ? undefined : toInputJsonObject(attributes),
+        },
+      });
+      if (changed.count === 0) {
+        return null;
+      }
+      return toProduct(
+        await tx.product.findUniqueOrThrow({ where, include: productInclude(organizationId) }),
+      );
     });
-    return changed.count === 0 ? null : this.find(organizationId, id);
   }
 
   async setModifierGroups(

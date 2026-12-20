@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { CATALOG_KEY_PATTERN } from './catalog';
 import { ATTRIBUTE_URL_MAX_LENGTH, imageUrlSchema } from './catalog-links';
+import { productScopeBranchIdSchema, productScopeSchema } from './catalog-product-scope';
 import { nonNegativeMoneySchema } from './money';
 import { cursorQuerySchema, pageSchema } from './pagination';
 
@@ -112,6 +113,8 @@ export const variantSchema = z.object({
 
 // ---- products ----
 
+const productScopeWithDefault = productScopeSchema.default({ mode: 'all', branchIds: [] });
+
 export const createProductSchema = z
   .object({
     productTypeId: idSchema,
@@ -119,6 +122,7 @@ export const createProductSchema = z
     name: nameSchema,
     taxRateBps: z.number().int().min(0).max(TAX_RATE_BPS_MAX).default(0),
     imageUrl: imageUrlSchema.nullable().default(null),
+    scope: productScopeWithDefault,
     /** Checked against the product type's attribute definitions. */
     attributes: z.record(z.string(), z.unknown()).default({}),
     optionGroupIds: z.array(idSchema).max(OPTION_GROUPS_PER_PRODUCT_MAX).default([]),
@@ -134,6 +138,7 @@ export const updateProductSchema = z
     imageUrl: imageUrlSchema.nullable(),
     attributes: z.record(z.string(), z.unknown()),
     status: z.enum(PRODUCT_STATUSES),
+    scope: productScopeSchema,
   })
   .partial()
   .strict();
@@ -144,6 +149,7 @@ export const productSchema = z.object({
   categoryId: idSchema.nullable(),
   name: z.string(),
   status: z.enum(PRODUCT_STATUSES),
+  scope: productScopeWithDefault,
   taxRateBps: z.number().int(),
   imageUrl: z.string().nullable(),
   attributes: z.record(z.string(), z.unknown()),
@@ -163,6 +169,7 @@ export const productListQuerySchema = cursorQuerySchema
     categoryId: idSchema.optional(),
     status: z.enum(PRODUCT_STATUSES).optional(),
     productTypeId: idSchema.optional(),
+    branchId: productScopeBranchIdSchema.optional(),
     attributeKey: z.string().regex(CATALOG_KEY_PATTERN).optional(),
     attributeValue: z.string().min(1).max(ATTRIBUTE_FILTER_VALUE_MAX).optional(),
   })

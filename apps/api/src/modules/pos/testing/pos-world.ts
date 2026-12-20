@@ -1,4 +1,4 @@
-import { type ModifierGroup, type PosTable } from '@shopflow/contracts';
+import { type ModifierGroup, type PosTable, type ProductScope } from '@shopflow/contracts';
 
 import { type SellableItem } from '@/modules/catalog';
 import { nextTestId } from '@/modules/catalog/testing/test-ids';
@@ -66,6 +66,7 @@ export class PosWorld {
   ];
   readonly tables: WorldTable[] = [];
   readonly clientIds = new Map<string, string>();
+  readonly saleScopes = new Map<string, ProductScope>();
   readonly sellables: SellableItem[] = [
     {
       variantId: LATTE,

@@ -60,22 +60,31 @@ model Category {
   @@map("categories")
 }
 
+enum ProductScopeMode {
+  all
+  only
+  except
+
+  @@map("product_scope_mode")
+}
+
 /// A sellable item. Core fields are columns; type-specific ones live in `attributes`, checked
 /// by the API against the product type's definitions.
 model Product {
-  id             String        @id @default(uuid(7)) @db.Uuid
-  organizationId String        @map("organization_id") @db.Uuid
-  productTypeId  String        @map("product_type_id") @db.Uuid
-  categoryId     String?       @map("category_id") @db.Uuid
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  productTypeId  String           @map("product_type_id") @db.Uuid
+  categoryId     String?          @map("category_id") @db.Uuid
   name           String
-  status         ProductStatus @default(draft)
+  status         ProductStatus    @default(draft)
+  scopeMode      ProductScopeMode @default(all) @map("scope_mode")
   /// Basis points: 800 = 8%.
-  imageUrl       String?       @map("image_url")
-  taxRateBps     Int           @default(0) @map("tax_rate_bps")
-  attributes     Json          @default("{}")
-  createdById    String?       @map("created_by_id") @db.Uuid
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  imageUrl       String?          @map("image_url")
+  taxRateBps     Int              @default(0) @map("tax_rate_bps")
+  attributes     Json             @default("{}")
+  createdById    String?          @map("created_by_id") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   productType   ProductType            @relation(fields: [productTypeId], references: [id], onDelete: Restrict)
@@ -83,6 +92,7 @@ model Product {
   variants      ProductVariant[]
   optionLinks   ProductOptionLink[]
   modifierLinks ProductModifierGroup[]
+  branchScopes  ProductBranchScope[]
 
   @@index([organizationId, status], map: "idx_products_organization_id_status")
   @@index([categoryId], map: "idx_products_category_id")
@@ -90,6 +100,21 @@ model Product {
   /// Attribute filters use `attributes @> {...}`; jsonb_path_ops is smaller and serves `@>` only.
   @@index([attributes(ops: JsonbPathOps)], type: Gin, map: "idx_products_attributes_gin")
   @@map("products")
+}
+
+model ProductBranchScope {
+  productId      String @map("product_id") @db.Uuid
+  branchId       String @map("branch_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@id([productId, branchId])
+  @@index([branchId], map: "idx_product_branch_scopes_branch_id")
+  @@index([organizationId], map: "idx_product_branch_scopes_organization_id")
+  @@map("product_branch_scopes")
 }
 
 /// One purchasable combination of a product (Size L + Hot). Price is integer minor units.

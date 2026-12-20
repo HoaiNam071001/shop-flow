@@ -14,13 +14,16 @@ const PRODUCT_INCLUDE = {
   variants: { orderBy: [{ sort: 'asc' }, { sku: 'asc' }] },
   optionLinks: { orderBy: { sort: 'asc' } },
   modifierLinks: { orderBy: { sort: 'asc' } },
+  branchScopes: { select: { branchId: true }, orderBy: { branchId: 'asc' } },
 } satisfies Prisma.ProductInclude;
 
-export function productInclude(
-  organizationId: string,
-): typeof PRODUCT_INCLUDE & { modifierLinks: { where: Prisma.ProductModifierGroupWhereInput } } {
+export function productInclude(organizationId: string): typeof PRODUCT_INCLUDE & {
+  branchScopes: { where: Prisma.ProductBranchScopeWhereInput };
+  modifierLinks: { where: Prisma.ProductModifierGroupWhereInput };
+} {
   return {
     ...PRODUCT_INCLUDE,
+    branchScopes: { ...PRODUCT_INCLUDE.branchScopes, where: { organizationId } },
     modifierLinks: {
       ...PRODUCT_INCLUDE.modifierLinks,
       where: { organizationId, modifierGroup: { organizationId } },
@@ -55,6 +58,7 @@ export function toProduct(row: ProductRow): Product {
     categoryId: row.categoryId,
     name: row.name,
     status: row.status,
+    scope: { mode: row.scopeMode, branchIds: row.branchScopes.map((link) => link.branchId) },
     taxRateBps: row.taxRateBps,
     imageUrl: row.imageUrl,
     attributes: row.attributes,

@@ -38,16 +38,22 @@ import { MemoryCatalogStore } from './memory-catalog-store';
 import { MemoryModifierGroupStore } from './memory-modifier-group-store';
 import { MemoryOptionGroupStore } from './memory-option-group-store';
 import { MemoryPriceStore, TEST_BRANCH } from './memory-price-store';
-import { MemoryProductStore } from './memory-product-store';
+import { MemoryProductStore, type TestBranch } from './memory-product-store';
+import { nextTestId } from './test-ids';
 
 export const ORG_A = '0198a000-0000-7000-8000-000000000001';
 export const ORG_B = '0198a000-0000-7000-8000-000000000002';
 export const ADMIN = 'admin';
 export const CASHIER = 'cashier';
+export const BRANCH_MANAGER = 'branch-manager';
+export const OTHER_BRANCH = nextTestId();
+export const FOREIGN_BRANCH = nextTestId();
+export const CLOSED_BRANCH = nextTestId();
 
 const ROLES: Record<string, PermissionKey[]> = {
   [ADMIN]: [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW],
   [CASHIER]: [PERMISSIONS.MENU_VIEW],
+  [BRANCH_MANAGER]: [PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW],
 };
 
 /**
@@ -64,7 +70,13 @@ class HeaderAuthGuard implements CanActivate {
       organizationId: String(request.headers['x-test-org'] ?? ORG_A),
       email: `${role}@example.com`,
       displayName: role,
-      grants: [{ roleKey: role, branchId: null, permissions: ROLES[role] ?? [] }],
+      grants: [
+        {
+          roleKey: role,
+          branchId: role === BRANCH_MANAGER ? TEST_BRANCH : null,
+          permissions: ROLES[role] ?? [],
+        },
+      ],
     };
     return true;
   }
@@ -76,9 +88,15 @@ function isHttpServer(value: unknown): value is Server {
 
 let app: INestApplication | undefined;
 
-export async function startCatalog(): Promise<{ server: Server }> {
+export async function startCatalog(): Promise<{ server: Server; branches: TestBranch[] }> {
   const catalog = new MemoryCatalogStore();
-  const products = new MemoryProductStore(catalog);
+  const branches = [
+    { id: TEST_BRANCH, organizationId: ORG_A, isActive: true },
+    { id: OTHER_BRANCH, organizationId: ORG_A, isActive: true },
+    { id: CLOSED_BRANCH, organizationId: ORG_A, isActive: false },
+    { id: FOREIGN_BRANCH, organizationId: ORG_B, isActive: true },
+  ];
+  const products = new MemoryProductStore(catalog, branches);
   catalog.setProductCounter((org, id) => products.countInCategory(org, id));
   const moduleRef = await Test.createTestingModule({
     controllers: [
@@ -109,7 +127,7 @@ export async function startCatalog(): Promise<{ server: Server }> {
   await app.init();
   const server: unknown = app.getHttpServer();
   assert(isHttpServer(server));
-  return { server };
+  return { server, branches };
 }
 
 afterEach(async () => {

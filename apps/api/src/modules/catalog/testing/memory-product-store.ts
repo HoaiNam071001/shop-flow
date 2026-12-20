@@ -1,8 +1,10 @@
 import { HttpStatus } from '@nestjs/common';
 import {
   ERROR_CODES,
+  isSoldAtBranch,
   type CreateProduct,
   type Product,
+  type ProductScope,
   type UpdateProduct,
   type UpdateVariant,
   type Variant,
@@ -11,11 +13,13 @@ import {
 
 import { AppError } from '@/common/errors/app-error';
 import { type CatalogStore } from '@/modules/catalog/catalog.types';
+import { assertScopeUnchanged, invalidScopeBranch } from '@/modules/catalog/product-scope.rules';
 import { type ProductFilter, type ProductStore } from '@/modules/catalog/products.types';
 
 import { nextTestId } from './test-ids';
 
 type Owned = Product & { organizationId: string };
+export type TestBranch = { id: string; organizationId: string; isActive: boolean };
 
 const withoutOwner = ({ organizationId: _owner, ...product }: Owned): Product => product;
 
@@ -30,7 +34,28 @@ function containsValue(stored: unknown, filter: unknown): boolean {
 export class MemoryProductStore implements ProductStore {
   private readonly products: Owned[] = [];
 
-  constructor(private readonly catalog: CatalogStore) {}
+  constructor(
+    private readonly catalog: CatalogStore,
+    private readonly branches: TestBranch[],
+  ) {}
+
+  private checkBranches(
+    organizationId: string,
+    scope: ProductScope,
+    retained: string[] = [],
+  ): void {
+    const valid = scope.branchIds.every((id) =>
+      this.branches.some(
+        (branch) =>
+          branch.id === id &&
+          branch.organizationId === organizationId &&
+          (branch.isActive || retained.includes(id)),
+      ),
+    );
+    if (!valid) {
+      throw invalidScopeBranch();
+    }
+  }
 
   private assertUnique(organizationId: string, incoming: readonly VariantInput[]): void {
     const used = this.products
@@ -55,12 +80,18 @@ export class MemoryProductStore implements ProductStore {
     page: { after?: string; take: number },
     filter: ProductFilter,
   ): Promise<Product[]> {
+    const { branchId } = filter;
     return Promise.resolve(
       this.products
         .filter((product) => product.organizationId === organizationId)
         .filter((product) => page.after === undefined || product.id > page.after)
         .filter((product) => !filter.categoryId || product.categoryId === filter.categoryId)
         .filter((product) => !filter.status || product.status === filter.status)
+        .filter(
+          (product) =>
+            branchId === undefined ||
+            (product.status === 'active' && isSoldAtBranch(product.scope, branchId)),
+        )
         .filter(
           (product) => !filter.productTypeId || product.productTypeId === filter.productTypeId,
         )
@@ -94,8 +125,17 @@ export class MemoryProductStore implements ProductStore {
     return all.some((category) => category.id === categoryId);
   }
 
+  branchExists(organizationId: string, branchId: string): Promise<boolean> {
+    return Promise.resolve(
+      this.branches.some(
+        (branch) => branch.id === branchId && branch.organizationId === organizationId,
+      ),
+    );
+  }
+
   create(organizationId: string, _createdById: string, input: CreateProduct): Promise<Product> {
     try {
+      this.checkBranches(organizationId, input.scope);
       this.assertUnique(organizationId, input.variants);
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error('unknown'));
@@ -107,6 +147,7 @@ export class MemoryProductStore implements ProductStore {
       categoryId: input.categoryId,
       name: input.name,
       status: 'draft',
+      scope: input.scope,
       taxRateBps: input.taxRateBps,
       imageUrl: input.imageUrl,
       attributes: input.attributes,
@@ -126,10 +167,19 @@ export class MemoryProductStore implements ProductStore {
     return Promise.resolve(withoutOwner(product));
   }
 
-  update(organizationId: string, id: string, input: UpdateProduct): Promise<Product | null> {
+  update(
+    organizationId: string,
+    id: string,
+    input: UpdateProduct,
+    beforeScope: ProductScope,
+  ): Promise<Product | null> {
     const found = this.products.find((p) => p.id === id && p.organizationId === organizationId);
     if (!found) {
       return Promise.resolve(null);
+    }
+    if (input.scope !== undefined) {
+      assertScopeUnchanged(beforeScope, found.scope);
+      this.checkBranches(organizationId, input.scope, found.scope.branchIds);
     }
     Object.assign(found, input);
     return Promise.resolve(withoutOwner(found));
