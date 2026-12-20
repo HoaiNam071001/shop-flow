@@ -10,12 +10,13 @@ export function modifierGroupsKey(userId: string): readonly [string, string] {
   return [MODIFIER_GROUPS_PATH, userId];
 }
 
-export function useModifierGroups({
-  token,
-  userId,
-}: ModifierGroupsCaller): ReturnType<typeof useQuery<ModifierGroup[]>> {
+export function useModifierGroups(
+  { token, userId }: ModifierGroupsCaller,
+  enabled = true,
+): ReturnType<typeof useQuery<ModifierGroup[]>> {
   return useQuery({
     queryKey: modifierGroupsKey(userId),
+    enabled,
     queryFn: ({ signal }) => all(MODIFIER_GROUPS_PATH, modifierGroupPageSchema, { token, signal }),
   });
 }

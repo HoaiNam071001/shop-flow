@@ -143,3 +143,19 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.sf-dropdown-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sf-dropdown-settings,
+.sf-dropdown-manage {
+  color: var(--accent-text);
+}
+
+.sf-dropdown-manage {
+  border-top: var(--size-border) solid var(--border);
+}

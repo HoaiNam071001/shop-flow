@@ -4,6 +4,7 @@ import {
   type ProductListQuery,
   type ProductScope,
   type UpdateProduct,
+  type UpdateProductOptions,
   type UpdateVariant,
   type Variant,
   type VariantInput,
@@ -13,7 +14,7 @@ import { type AttributeMatch } from './attribute-filter';
 
 export type ProductFilter = Pick<
   ProductListQuery,
-  'branchId' | 'categoryId' | 'status' | 'productTypeId'
+  'branchId' | 'categoryId' | 'status' | 'productTypeId' | 'q'
 > & {
   /** Products whose `attributes` contain these pairs (jsonb `@>`, served by the GIN index). */
   attributes?: AttributeMatch;
@@ -41,10 +42,17 @@ export type ProductStore = {
     beforeScope: ProductScope,
   ): Promise<Product | null>;
   setModifierGroups(organizationId: string, id: string, ids: string[]): Promise<Product | null>;
+  setOptions(
+    organizationId: string,
+    id: string,
+    options: UpdateProductOptions,
+    validate: (product: Product) => void,
+  ): Promise<Product | null>;
   addVariant(
     organizationId: string,
     productId: string,
     input: VariantInput,
+    validate: (product: Product) => void,
   ): Promise<Variant | null>;
   updateVariant(
     organizationId: string,

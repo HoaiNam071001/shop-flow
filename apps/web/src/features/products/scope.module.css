@@ -1,0 +1,80 @@
+.scope,
+.picker,
+.branches {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--size-keypad) / 2)), 1fr));
+  gap: var(--space-3);
+}
+
+.mode,
+.picker,
+.summary {
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.mode,
+.toolbar,
+.branch,
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mode {
+  align-items: start;
+  cursor: pointer;
+}
+
+.mode:has(:checked),
+.summary {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.mode:has(:disabled) {
+  cursor: default;
+}
+
+.mode input {
+  accent-color: var(--accent);
+}
+
+.mode small,
+.summary small {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.toolbar {
+  flex-wrap: wrap;
+}
+
+.toolbar a {
+  margin-inline-end: auto;
+}
+
+.branches {
+  max-height: var(--size-keypad);
+  overflow: auto;
+}
+
+.branch {
+  justify-content: space-between;
+  border-bottom: var(--size-border) solid var(--border);
+  padding: var(--space-2);
+}
+
+.summary[data-error='true'] {
+  border-color: var(--danger-text);
+  background: var(--danger-subtle);
+}

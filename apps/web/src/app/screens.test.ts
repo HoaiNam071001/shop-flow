@@ -35,7 +35,7 @@ describe('screen table', () => {
   });
 
   it('when catalog is allowed then the admin workspace starts on its first screen', () => {
-    const admin = spacesFor(new Set([PERMISSIONS.CATALOG_MANAGE])).find(
+    const admin = spacesFor(new Set([PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW])).find(
       (space) => space.id === 'admin',
     );
     expect(admin?.href).toBe(ROUTES.products);
@@ -62,7 +62,7 @@ describe('screen table', () => {
       permission: PERMISSIONS.MENU_VIEW,
     });
     expect(spacesFor(new Set([PERMISSIONS.MENU_VIEW]))).toMatchObject([
-      { id: 'admin', href: ROUTES.categories },
+      { id: 'admin', href: ROUTES.products },
     ]);
   });
 

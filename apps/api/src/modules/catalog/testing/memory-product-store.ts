@@ -6,6 +6,7 @@ import {
   type Product,
   type ProductScope,
   type UpdateProduct,
+  type UpdateProductOptions,
   type UpdateVariant,
   type Variant,
   type VariantInput,
@@ -14,6 +15,7 @@ import {
 import { AppError } from '@/common/errors/app-error';
 import { type CatalogStore } from '@/modules/catalog/catalog.types';
 import { assertScopeUnchanged, invalidScopeBranch } from '@/modules/catalog/product-scope.rules';
+import { normalizeProductSearch } from '@/modules/catalog/product-search';
 import { type ProductFilter, type ProductStore } from '@/modules/catalog/products.types';
 
 import { nextTestId } from './test-ids';
@@ -80,10 +82,17 @@ export class MemoryProductStore implements ProductStore {
     page: { after?: string; take: number },
     filter: ProductFilter,
   ): Promise<Product[]> {
-    const { branchId } = filter;
+    const { branchId, q } = filter;
+    const needle = q === undefined ? undefined : normalizeProductSearch(q);
     return Promise.resolve(
       this.products
         .filter((product) => product.organizationId === organizationId)
+        .filter(
+          (product) =>
+            needle === undefined ||
+            normalizeProductSearch(product.name).includes(needle) ||
+            product.variants.some(({ sku }) => sku.toLowerCase().includes(needle)),
+        )
         .filter((product) => page.after === undefined || product.id > page.after)
         .filter((product) => !filter.categoryId || product.categoryId === filter.categoryId)
         .filter((product) => !filter.status || product.status === filter.status)
@@ -194,10 +203,33 @@ export class MemoryProductStore implements ProductStore {
     return Promise.resolve(withoutOwner(found));
   }
 
+  setOptions(
+    organizationId: string,
+    id: string,
+    options: UpdateProductOptions,
+    validate: (product: Product) => void,
+  ): Promise<Product | null> {
+    const product = this.products.find(
+      (item) => item.id === id && item.organizationId === organizationId,
+    );
+    if (!product) {
+      return Promise.resolve(null);
+    }
+    validate(product);
+    product.optionGroupIds = options.optionGroupIds;
+    product.variants = product.variants.map((row) => ({
+      ...row,
+      optionValues:
+        options.variants.find((variant) => variant.id === row.id)?.optionValues ?? row.optionValues,
+    }));
+    return Promise.resolve(withoutOwner(product));
+  }
+
   addVariant(
     organizationId: string,
     productId: string,
     input: VariantInput,
+    validate: (product: Product) => void,
   ): Promise<Variant | null> {
     const found = this.products.find(
       (p) => p.id === productId && p.organizationId === organizationId,
@@ -206,6 +238,7 @@ export class MemoryProductStore implements ProductStore {
       return Promise.resolve(null);
     }
     try {
+      validate(found);
       this.assertUnique(organizationId, [input]);
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error('unknown'));

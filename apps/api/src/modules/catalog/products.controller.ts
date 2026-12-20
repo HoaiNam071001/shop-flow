@@ -16,6 +16,8 @@ import {
   createProductSchema,
   productListQuerySchema,
   updateProductSchema,
+  updateProductOptionsSchema,
+  type UpdateProductOptions,
   updateProductModifierGroupsSchema,
   type UpdateProductModifierGroups,
   updateVariantSchema,
@@ -84,6 +86,16 @@ export class ProductsController {
     body: UpdateProductModifierGroups,
   ): Promise<Product> {
     return this.products.setModifierGroups(auth.organizationId, id, body.modifierGroupIds);
+  }
+
+  @Put(':id/options')
+  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
+  setOptions(
+    @CurrentUser() auth: AuthContext,
+    @Param('id', uuid) id: string,
+    @Body(new ZodValidationPipe(updateProductOptionsSchema)) body: UpdateProductOptions,
+  ): Promise<Product> {
+    return this.products.setOptions(auth.organizationId, id, body);
   }
 
   @Post(':id/variants')

@@ -29,3 +29,16 @@ export function holdsOrganizationWide(
     (grant) => grant.branchId === null && grant.permissions.includes(permission),
   );
 }
+
+/** The branches for one permission; undefined means the grant is organization-wide. */
+export function branchesForPermission(
+  user: Pick<AuthUser, 'grants'>,
+  permission: PermissionKey,
+): string[] | undefined {
+  if (holdsOrganizationWide(user, permission)) {
+    return undefined;
+  }
+  return grantedBranchIds({
+    grants: user.grants.filter((grant) => grant.permissions.includes(permission)),
+  });
+}

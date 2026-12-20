@@ -19,6 +19,7 @@ export const PRODUCT_STATUS_TRANSITIONS: Record<ProductStatus, readonly ProductS
 };
 
 export const PRODUCT_NAME_MAX_LENGTH = 160;
+export const PRODUCT_SEARCH_MAX_LENGTH = PRODUCT_NAME_MAX_LENGTH;
 export const SKU_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 export const BARCODE_PATTERN = /^[0-9A-Za-z-]{4,32}$/;
 export const VARIANTS_PER_PRODUCT_MAX = 100;
@@ -130,6 +131,18 @@ export const createProductSchema = z
   })
   .strict();
 
+export const updateProductOptionsSchema = z
+  .object({
+    optionGroupIds: z.array(idSchema).max(OPTION_GROUPS_PER_PRODUCT_MAX),
+    variants: z
+      .array(z.object({ id: idSchema, optionValues: optionSelectionSchema }).strict())
+      .min(1)
+      .max(VARIANTS_PER_PRODUCT_MAX),
+  })
+  .strict();
+
+export type UpdateProductOptions = z.infer<typeof updateProductOptionsSchema>;
+
 export const updateProductSchema = z
   .object({
     name: nameSchema,
@@ -166,6 +179,7 @@ export const ATTRIBUTE_FILTER_VALUE_MAX = ATTRIBUTE_URL_MAX_LENGTH;
  */
 export const productListQuerySchema = cursorQuerySchema
   .extend({
+    q: z.string().trim().min(1).max(PRODUCT_SEARCH_MAX_LENGTH).optional(),
     categoryId: idSchema.optional(),
     status: z.enum(PRODUCT_STATUSES).optional(),
     productTypeId: idSchema.optional(),

@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { PERMISSIONS } from '@shopflow/contracts';
+import { ERROR_CODES, PERMISSIONS } from '@shopflow/contracts';
 import {
   attributeDefinitionInputSchema,
   createCategorySchema,
@@ -31,8 +31,9 @@ import {
   type UpdateProductType,
 } from '@shopflow/contracts';
 
+import { AppError } from '@/common/errors/app-error';
 import { ZodValidationPipe } from '@/common/validation/zod-validation.pipe';
-import { CurrentUser, RequirePermission, type AuthContext } from '@/modules/auth';
+import { CurrentUser, RequirePermission, hasPermission, type AuthContext } from '@/modules/auth';
 
 import { CategoriesService } from './categories.service';
 import { ProductTypesService, type ProductTypeList } from './product-types.service';
@@ -47,11 +48,18 @@ export class CatalogController {
   ) {}
 
   @Get('product-types')
-  @RequirePermission(PERMISSIONS.CATALOG_MANAGE)
   listTypes(
     @CurrentUser() auth: AuthContext,
     @Query(new ZodValidationPipe(cursorQuerySchema)) query: CursorQuery,
   ): Promise<ProductTypeList> {
+    if (
+      !hasPermission(auth, PERMISSIONS.MENU_VIEW) &&
+      !hasPermission(auth, PERMISSIONS.CATALOG_MANAGE)
+    ) {
+      throw new AppError(ERROR_CODES.FORBIDDEN, 'Product types require catalog or menu access', {
+        status: HttpStatus.FORBIDDEN,
+      });
+    }
     return this.types.list(auth.organizationId, query);
   }
 

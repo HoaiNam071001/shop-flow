@@ -5,6 +5,7 @@ import {
   type Product,
   type ProductScope,
   type UpdateProduct,
+  type UpdateProductOptions,
   type UpdateVariant,
   type Variant,
   type VariantInput,
@@ -14,9 +15,10 @@ import { orConflict } from '@/common/errors/unique-conflict';
 import { toInputJsonObject } from '@/common/json';
 import { PrismaService } from '@/prisma/prisma.service';
 
-import { type AttributeMatch } from './attribute-filter';
+import { lockProduct, replaceProductOptions } from './product-options.persistence';
 import { soldAtBranchSql, soldAtBranchWhere } from './product-scope.filter';
 import { checkScopeBranches, replaceScopeLinks } from './product-scope.persistence';
+import { productSearchSql } from './product-search';
 import { productInclude, toProduct, toVariant } from './products.mapper';
 import { type ProductFilter, type ProductStore } from './products.types';
 
@@ -34,11 +36,8 @@ export class ProductRepository implements ProductStore {
     filter: ProductFilter,
   ): Promise<Product[]> {
     return this.prisma.$transaction(async (tx) => {
-      if (filter.attributes) {
-        return this.listByAttributes(tx, organizationId, page, {
-          ...filter,
-          attributes: filter.attributes,
-        });
+      if (filter.attributes || filter.q) {
+        return this.listMatching(tx, organizationId, page, filter);
       }
       const rows = await tx.product.findMany({
         where: {
@@ -61,11 +60,11 @@ export class ProductRepository implements ProductStore {
    * Prisma has no jsonb containment operator: the page of ids is selected with `@>` (served by
    * `idx_products_attributes_gin`) and every other filter, then loaded with Prisma.
    */
-  private async listByAttributes(
+  private async listMatching(
     tx: Prisma.TransactionClient,
     organizationId: string,
     page: { after?: string; take: number },
-    filter: ProductFilter & { attributes: AttributeMatch },
+    filter: ProductFilter,
   ): Promise<Product[]> {
     const optional = (value: string | undefined, column: Prisma.Sql, cast: Prisma.Sql) =>
       value === undefined ? Prisma.empty : Prisma.sql`AND ${column} = ${value}::${cast}`;
@@ -73,7 +72,8 @@ export class ProductRepository implements ProductStore {
     const ids = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM products
       WHERE organization_id = ${organizationId}::uuid
-        AND attributes @> ${JSON.stringify(filter.attributes)}::jsonb
+        ${filter.attributes ? Prisma.sql`AND attributes @> ${JSON.stringify(filter.attributes)}::jsonb` : Prisma.empty}
+        ${productSearchSql(filter.q)}
         ${page.after === undefined ? Prisma.empty : Prisma.sql`AND id > ${page.after}::uuid`}
         ${optional(filter.categoryId, Prisma.sql`category_id`, uuid)}
         ${optional(filter.productTypeId, Prisma.sql`product_type_id`, uuid)}
@@ -215,29 +215,49 @@ export class ProductRepository implements ProductStore {
     });
   }
 
+  async setOptions(
+    organizationId: string,
+    id: string,
+    options: UpdateProductOptions,
+    validate: (product: Product) => void,
+  ): Promise<Product | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const product = await lockProduct(tx, organizationId, id);
+      if (!product) {
+        return null;
+      }
+      validate(product);
+      await replaceProductOptions(tx, organizationId, id, options);
+      return toProduct(
+        await tx.product.findUniqueOrThrow({
+          where: { organizationId, id },
+          include: productInclude(organizationId),
+        }),
+      );
+    });
+  }
+
   async addVariant(
     organizationId: string,
     productId: string,
     input: VariantInput,
+    validate: (product: Product) => void,
   ): Promise<Variant | null> {
-    const product = await this.prisma.product.findFirst({
-      where: { id: productId, organizationId },
-      select: { id: true },
-    });
-    if (!product) {
-      return null;
-    }
-    const last = await this.prisma.productVariant.aggregate({
-      where: { productId },
-      _max: { sort: true },
-    });
-    const row = await orConflict(
-      this.prisma.productVariant.create({
-        data: { ...input, organizationId, productId, sort: (last._max.sort ?? -1) + 1 },
+    return orConflict(
+      this.prisma.$transaction(async (tx) => {
+        const product = await lockProduct(tx, organizationId, productId);
+        if (!product) {
+          return null;
+        }
+        validate(product);
+        const last = product.variants.at(-1);
+        const row = await tx.productVariant.create({
+          data: { ...input, organizationId, productId, sort: (last?.sort ?? -1) + 1 },
+        });
+        return toVariant(row);
       }),
       DUPLICATE_VARIANT,
     );
-    return toVariant(row);
   }
 
   async updateVariant(

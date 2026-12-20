@@ -25,7 +25,14 @@ export type AdminScreen = {
 };
 
 export type AdminPage =
-  'catalog' | 'branches' | 'staff' | 'roles' | 'productTypes' | 'categories' | 'modifierGroups';
+  | 'catalog'
+  | 'products'
+  | 'branches'
+  | 'staff'
+  | 'roles'
+  | 'productTypes'
+  | 'categories'
+  | 'modifierGroups';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -38,8 +45,8 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         label: 'nav.products',
         icon: 'box',
         href: ROUTES.products,
-        permission: PERMISSIONS.CATALOG_MANAGE,
-        page: 'catalog',
+        permission: PERMISSIONS.MENU_VIEW,
+        page: 'products',
         prefix: `${ROUTES.products}/`,
       },
       {

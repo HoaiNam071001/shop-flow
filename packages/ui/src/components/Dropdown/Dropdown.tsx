@@ -6,10 +6,15 @@ import { cx } from '@/lib/cx';
 
 export type DropdownOption = { label: string; value: string; disabled?: boolean };
 
+export type DropdownManage = { href: string; label: string };
+
 export type DropdownProps = {
   /** Names the control. Shown above it unless `hideLabel` is set. */
   label: string;
   hideLabel?: boolean;
+  /** Settings action in the list and beside a visible label. Opens in a new tab. */
+  manage?: DropdownManage;
+  onBlur?: () => void;
   options: readonly DropdownOption[];
   value: string;
   onChange: (value: string) => void;
@@ -28,25 +33,73 @@ const enabledIndexes = (options: readonly DropdownOption[]): number[] =>
   options.flatMap((option, index) => (option.disabled ? [] : [index]));
 
 /** The enabled option `step` places after `from`, wrapping around. */
-function neighbor(options: readonly DropdownOption[], from: number, step: 1 | -1): number {
-  const indexes = enabledIndexes(options);
+function neighbor(indexes: number[], from: number, step: 1 | -1): number {
   const position = indexes.indexOf(from);
   const start = step === 1 ? 0 : indexes.length - 1;
   const next = position === -1 ? start : position + step;
   return indexes[(next + indexes.length) % indexes.length] ?? from;
 }
 
-function useDropdown({ options, value, onChange }: DropdownProps) {
+type KeyboardState = {
+  open: boolean;
+  active: number;
+  indexes: number[];
+  show: (button: HTMLElement) => void;
+  choose: (index: number) => void;
+  setActive: (index: number) => void;
+  setOpen: (open: boolean) => void;
+};
+
+function handleDropdownKey(event: KeyboardEvent<HTMLButtonElement>, state: KeyboardState): void {
+  const { open, active, indexes, show, choose, setActive, setOpen } = state;
+  const moves: Record<string, () => number> = {
+    ArrowDown: () => neighbor(indexes, active, 1),
+    ArrowUp: () => neighbor(indexes, active, -1),
+    Home: () => indexes[0] ?? active,
+    End: () => indexes.at(-1) ?? active,
+  };
+  const move = moves[event.key];
+  if (move) {
+    event.preventDefault();
+    if (open) {
+      setActive(move());
+    } else {
+      show(event.currentTarget);
+    }
+  } else if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    if (open) {
+      choose(active);
+    } else {
+      show(event.currentTarget);
+    }
+  } else if (event.key === 'Escape' && open) {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  }
+}
+
+function useDropdown({ options, value, onChange, manage }: DropdownProps) {
+  const indexes = enabledIndexes(options);
+  if (manage) {
+    indexes.push(options.length);
+  }
   const selected = options.findIndex((option) => option.value === value);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(selected);
   const [anchor, setAnchor] = useState<DOMRect>();
   const show = (button: HTMLElement): void => {
     setAnchor(button.getBoundingClientRect());
-    setActive(selected === -1 ? (enabledIndexes(options)[0] ?? -1) : selected);
+    setActive(selected === -1 ? (indexes[0] ?? -1) : selected);
     setOpen(true);
   };
   const choose = (index: number): void => {
+    if (manage && index === options.length) {
+      window.open(manage.href, '_blank', 'noopener,noreferrer');
+      setOpen(false);
+      return;
+    }
     const option = options[index];
     if (option && !option.disabled) {
       onChange(option.value);
@@ -54,32 +107,7 @@ function useDropdown({ options, value, onChange }: DropdownProps) {
     }
   };
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
-    const moves: Record<string, () => number> = {
-      ArrowDown: () => neighbor(options, active, 1),
-      ArrowUp: () => neighbor(options, active, -1),
-      Home: () => enabledIndexes(options)[0] ?? active,
-      End: () => enabledIndexes(options).at(-1) ?? active,
-    };
-    const move = moves[event.key];
-    if (move) {
-      event.preventDefault();
-      if (open) {
-        setActive(move());
-      } else {
-        show(event.currentTarget);
-      }
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (open) {
-        choose(active);
-      } else {
-        show(event.currentTarget);
-      }
-    } else if (event.key === 'Escape' && open) {
-      event.preventDefault();
-      event.stopPropagation();
-      setOpen(false);
-    }
+    handleDropdownKey(event, { open, active, indexes, setActive, setOpen, show, choose });
   };
   return { selected, open, active, anchor, setActive, setOpen, show, choose, onKeyDown };
 }
@@ -88,9 +116,37 @@ type OptionListProps = {
   id: string;
   options: readonly DropdownOption[];
   state: ReturnType<typeof useDropdown>;
+  manage?: DropdownManage;
 };
 
-function OptionList({ id, options, state }: OptionListProps): ReactNode {
+function manageOption(
+  id: string,
+  index: number,
+  state: OptionListProps['state'],
+  manage: DropdownManage,
+): ReactNode {
+  return (
+    <li
+      id={`${id}-${String(index)}`}
+      role="option"
+      aria-selected={false}
+      className={cx('sf-dropdown-option sf-dropdown-manage', state.active === index && 'is-active')}
+      onMouseEnter={() => {
+        state.setActive(index);
+      }}
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      onClick={() => {
+        state.choose(index);
+      }}
+    >
+      {manage.label}
+    </li>
+  );
+}
+
+function OptionList({ id, options, state, manage }: OptionListProps): ReactNode {
   const { selected, active, anchor } = state;
   // Drawn on the page, not inside the dropdown, so a scrolling dialog body cannot clip it.
   return createPortal(
@@ -130,6 +186,7 @@ function OptionList({ id, options, state }: OptionListProps): ReactNode {
           {index === selected ? <Icon name="check" /> : null}
         </li>
       ))}
+      {manage ? manageOption(id, options.length, state, manage) : null}
     </ul>,
     document.body,
   );
@@ -177,25 +234,44 @@ function DropdownButton({ id, text, invalid, described, disabled, state }: Butto
   );
 }
 
+function dropdownHeading(id: string, { label, hideLabel, manage }: DropdownProps): ReactNode {
+  return (
+    <div className="sf-dropdown-heading">
+      <span id={`${id}-label`} className={cx('sf-label', hideLabel && 'sf-visually-hidden')}>
+        {label}
+      </span>
+      {!hideLabel && manage ? (
+        <a
+          className="sf-dropdown-settings"
+          href={manage.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {manage.label}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * A select drawn by the design system instead of the browser: a button that opens a list of
  * options. Keyboard: arrows move, Enter or Space picks, Escape closes, Tab leaves.
  */
 export function Dropdown(props: DropdownProps): ReactNode {
-  const { label, hideLabel, options, hint, error, disabled, placeholder, className } = props;
+  const { options, hint, error, disabled, placeholder, className, manage, onBlur } = props;
   const id = useId();
   const state = useDropdown(props);
   const message = error ?? hint;
   return (
     <div className={cx('sf-field', className)}>
-      <span id={`${id}-label`} className={cx('sf-label', hideLabel && 'sf-visually-hidden')}>
-        {label}
-      </span>
+      {dropdownHeading(id, props)}
       <div
         className="sf-dropdown"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             state.setOpen(false);
+            onBlur?.();
           }
         }}
       >
@@ -207,7 +283,7 @@ export function Dropdown(props: DropdownProps): ReactNode {
           disabled={disabled}
           state={state}
         />
-        {state.open ? <OptionList id={id} options={options} state={state} /> : null}
+        {state.open ? <OptionList id={id} options={options} state={state} manage={manage} /> : null}
       </div>
       {message ? (
         <span id={`${id}-message`} className={error ? 'sf-error' : 'sf-hint'}>

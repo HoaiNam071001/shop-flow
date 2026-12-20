@@ -1,86 +1,18 @@
-import { PERMISSIONS, type AuthUser } from '@shopflow/contracts';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { PERMISSIONS } from '@shopflow/contracts';
+import { screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthProvider, type AuthState } from '@/features/auth';
-import { CATEGORIES_PATH, MODIFIER_GROUPS_PATH } from '@/lib/catalog-api';
-
-import { App } from './App';
+import {
+  CENTER,
+  DISTRICT,
+  WORKSPACE_KEY,
+  rememberChoice,
+  renderApp,
+  stubApi,
+  userWith,
+} from './app-test-support';
 import { ROUTES } from './routes';
-
-const ORG = '0198a000-0000-7000-8000-000000000001';
-const CENTER = { id: '0198a000-0000-7000-8000-0000000000b1', name: 'CN Trung tâm' };
-const DISTRICT = { id: '0198a000-0000-7000-8000-0000000000b2', name: 'CN Quận 7' };
-const WORKSPACE_KEY = 'shopflow.workspace';
-
-type Grant = AuthUser['grants'][number];
-
-function userWith(...grants: Grant[]): AuthUser {
-  return {
-    id: '0198a000-0000-7000-8000-0000000000c1',
-    organizationId: ORG,
-    email: 'owner@example.com',
-    displayName: 'An Nguyen',
-    grants,
-  };
-}
-
-const OWNER = userWith({
-  roleKey: 'owner',
-  branchId: null,
-  permissions: [PERMISSIONS.TABLE_VIEW, PERMISSIONS.CATALOG_MANAGE, PERMISSIONS.MENU_VIEW],
-});
-
-function branch({ id, name }: { id: string; name: string }) {
-  return { id, name, code: name, timezone: 'Asia/Ho_Chi_Minh', pricesIncludeTax: true };
-}
-
-type Api = { branches?: (typeof CENTER)[]; healthy?: boolean };
-
-function stubApi({ branches = [CENTER, DISTRICT], healthy = true }: Api = {}): void {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((url: string) => {
-      const path = new URL(url).pathname;
-      if (path === '/health') {
-        return healthy
-          ? Promise.resolve(Response.json({ status: 'ok' }))
-          : Promise.reject(new TypeError('Failed to fetch'));
-      }
-      if (path === '/api/v1/branches') {
-        return Promise.resolve(Response.json({ items: branches.map(branch), nextCursor: null }));
-      }
-      if (path === MODIFIER_GROUPS_PATH) {
-        return Promise.resolve(Response.json({ items: [], nextCursor: null }));
-      }
-      const reply =
-        path === CATEGORIES_PATH ? Response.json([]) : new Response(null, { status: 404 });
-      return Promise.resolve(reply);
-    }),
-  );
-}
-
-function renderApp({ user = OWNER, route = '#/' }: { user?: AuthUser; route?: string } = {}) {
-  window.location.hash = route;
-  const state: AuthState = {
-    status: 'authenticated',
-    session: { accessToken: 'access-token', expiresAt: Date.now() + 15 * 60 * 1000, user },
-  };
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <AuthProvider initialState={state}>
-        <App />
-      </AuthProvider>
-    </QueryClientProvider>,
-  );
-}
-
-function rememberChoice(branchId: string, space: 'pos' | 'admin', user = OWNER): void {
-  localStorage.setItem(WORKSPACE_KEY, JSON.stringify({ userId: user.id, branchId, space }));
-}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -136,7 +68,7 @@ describe('C02 workspace choice', () => {
     renderApp({ user: manager });
 
     await waitFor(() => {
-      expect(window.location.hash).toBe('#/products');
+      expect(window.location.hash).toBe(ROUTES.productTypes);
     });
   });
 
@@ -260,7 +192,7 @@ describe('workspace choice over time', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Vào làm việc' }));
 
     await waitFor(() => {
-      expect(window.location.hash).toBe('#/products');
+      expect(window.location.hash).toBe(ROUTES.productTypes);
     });
     expect(window.history.length).toBe(before);
   });

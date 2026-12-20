@@ -1,4 +1,9 @@
-import { type OptionGroup, type VariantInput } from '@shopflow/contracts';
+import {
+  type OptionGroup,
+  type UpdateProductOptions,
+  type Variant,
+  type VariantInput,
+} from '@shopflow/contracts';
 
 type Selection = VariantInput['optionValues'];
 
@@ -10,7 +15,11 @@ export function combinationKey(selection: Selection): string {
     .join('&');
 }
 
-function selectionProblem(groups: readonly OptionGroup[], selection: Selection): string | null {
+function selectionProblem(
+  groups: readonly OptionGroup[],
+  selection: Selection,
+  retained: Selection = {},
+): string | null {
   const wanted = new Set(groups.map((group) => group.id));
   const given = Object.keys(selection);
   if (given.length !== wanted.size || given.some((id) => !wanted.has(id))) {
@@ -21,7 +30,7 @@ function selectionProblem(groups: readonly OptionGroup[], selection: Selection):
     if (!value) {
       return `The chosen value does not belong to option group "${group.name}"`;
     }
-    if (value.deprecated) {
+    if (value.deprecated && retained[group.id] !== value.id) {
       return `Option value "${value.label}" is no longer offered`;
     }
   }
@@ -54,6 +63,34 @@ export function variantProblem(
     }
     skus.add(sku);
     combinations.add(combination);
+  }
+  return null;
+}
+
+export function replacementProblem(
+  groups: readonly OptionGroup[],
+  current: readonly Variant[],
+  incoming: UpdateProductOptions['variants'],
+): string | null {
+  const choices = new Map(incoming.map(({ id, optionValues }) => [id, optionValues]));
+  if (current.length !== incoming.length || choices.size !== incoming.length) {
+    return 'Supply the option values of each current variant';
+  }
+  const combinations = new Set<string>();
+  for (const variant of current) {
+    const selection = choices.get(variant.id);
+    if (!selection) {
+      return 'Supply the option values of each current variant';
+    }
+    const problem = selectionProblem(groups, selection, variant.optionValues);
+    if (problem) {
+      return problem;
+    }
+    const key = combinationKey(selection);
+    if (combinations.has(key)) {
+      return 'Two variants have the same combination of options';
+    }
+    combinations.add(key);
   }
   return null;
 }

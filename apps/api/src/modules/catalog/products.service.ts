@@ -11,6 +11,7 @@ import {
   type ProductListQuery,
   type ProductType,
   type UpdateProduct,
+  type UpdateProductOptions,
   type UpdateVariant,
   type Variant,
   type VariantInput,
@@ -31,7 +32,7 @@ import type { ModifierGroupStore } from './modifier-groups.types';
 import { type OptionGroupStore } from './option-groups.types';
 import { checkScopeWrite } from './product-scope.rules';
 import { type ProductStore } from './products.types';
-import { variantProblem } from './variant-rules';
+import { replacementProblem, variantProblem } from './variant-rules';
 
 export type ProductList = { items: Product[]; nextCursor: string | null };
 
@@ -138,25 +139,54 @@ export class ProductsService {
     return product;
   }
 
+  async setOptions(
+    organizationId: string,
+    id: string,
+    input: UpdateProductOptions,
+  ): Promise<Product> {
+    const groups = await this.groupsFor(organizationId, input.optionGroupIds);
+    const product = await this.products.setOptions(organizationId, id, input, (current) => {
+      const problem = replacementProblem(groups, current.variants, input.variants);
+      if (problem) {
+        throw invalid(problem);
+      }
+    });
+    if (!product) {
+      throw notFound('Product');
+    }
+    return product;
+  }
+
   async addVariant(
     organizationId: string,
     productId: string,
     input: VariantInput,
   ): Promise<Variant> {
     const product = await this.get(organizationId, productId);
-    if (product.variants.length >= VARIANTS_PER_PRODUCT_MAX) {
-      throw conflict('Too many variants on this product');
-    }
     const groups = await this.groupsFor(organizationId, product.optionGroupIds);
-    const problem = variantProblem(groups, [input], product.variants);
-    if (problem) {
-      throw invalid(problem);
-    }
-    const added = await this.products.addVariant(organizationId, productId, input);
+    const added = await this.products.addVariant(organizationId, productId, input, (current) => {
+      this.checkNewVariant(current, groups, input);
+    });
     if (!added) {
       throw notFound('Product');
     }
     return added;
+  }
+
+  private checkNewVariant(product: Product, groups: OptionGroup[], input: VariantInput): void {
+    if (
+      product.optionGroupIds.some((id) => !groups.some((group) => group.id === id)) ||
+      product.optionGroupIds.length !== groups.length
+    ) {
+      throw conflict('Product option groups changed');
+    }
+    if (product.variants.length >= VARIANTS_PER_PRODUCT_MAX) {
+      throw conflict('Too many variants on this product');
+    }
+    const problem = variantProblem(groups, [input], product.variants);
+    if (problem) {
+      throw invalid(problem);
+    }
   }
 
   async updateVariant(

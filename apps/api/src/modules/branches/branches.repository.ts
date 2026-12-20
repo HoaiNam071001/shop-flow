@@ -9,6 +9,7 @@ const BRANCH_SELECT = {
   id: true,
   code: true,
   name: true,
+  address: true,
   timezone: true,
   pricesIncludeTax: true,
 } as const;

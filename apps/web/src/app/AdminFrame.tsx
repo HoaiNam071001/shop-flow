@@ -1,5 +1,6 @@
 import { PERMISSIONS, type AuthUser, type Branch } from '@shopflow/contracts';
 import { type ReactNode } from 'react';
+import { z } from 'zod';
 
 import { AdminShell } from '@/features/admin-shell';
 import { BranchesScreen } from '@/features/branches';
@@ -8,11 +9,12 @@ import { CategoriesScreen } from '@/features/categories';
 import { HealthBadge } from '@/features/health';
 import { ModifierGroupsScreen } from '@/features/modifier-groups';
 import { ProductTypesScreen } from '@/features/product-types';
+import { ProductDetailScreen, ProductsScreen, type ProductFrame } from '@/features/products';
 import { RolesScreen } from '@/features/roles';
 import { StaffScreen } from '@/features/staff';
 import { ThemeToggle } from '@/features/theme';
 import { t, tf } from '@/i18n';
-import { grantedBranchIds, holdsOrganizationWide } from '@/lib/access';
+import { grantedBranchIds, holdsOrganizationWide, branchesForPermission } from '@/lib/access';
 
 import { ROUTES } from './routes';
 import { adminGroupsFor, type AdminGroup, type AdminScreen, spacesFor } from './screens';
@@ -29,7 +31,7 @@ type AdminFrameProps = {
   onSignOut: () => void;
 };
 
-type Frame = (actions: ReactNode, content: ReactNode) => ReactNode;
+type Frame = ProductFrame;
 
 /** The a00 shell with the navigation this user may see, around one page. */
 function shellFor(props: AdminFrameProps): Frame {
@@ -44,16 +46,18 @@ function shellFor(props: AdminFrameProps): Frame {
     })),
   }));
   const canSell = spacesFor(permissions).some((space) => space.id === 'pos');
-  return (actions, content) => (
+  return (actions, content, page) => (
     <AdminShell
       nav={{ sections, current: found.screen.id, posHref: canSell ? ROUTES.pos : undefined }}
-      page={{
-        title: t(found.screen.title ?? found.screen.label),
-        crumb: tf('shell.crumb', {
-          group: t(found.screen.crumbGroup ?? found.group.title),
-          screen: t(found.screen.label),
-        }),
-      }}
+      page={
+        page ?? {
+          title: t(found.screen.title ?? found.screen.label),
+          crumb: tf('shell.crumb', {
+            group: t(found.screen.crumbGroup ?? found.group.title),
+            screen: t(found.screen.label),
+          }),
+        }
+      }
       branch={{ list: props.branches, current: branchId, onChange: props.onBranchChange }}
       user={{
         name: user.displayName,
@@ -97,6 +101,8 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       return <CategoriesScreen {...access} frame={frame} />;
     case 'modifierGroups':
       return <ModifierGroupsScreen {...access} frame={frame} />;
+    case 'products':
+      return productScreen(props, frame, access.manage);
     case 'catalog':
       return frame(
         null,
@@ -107,4 +113,37 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
       return unknown;
     }
   }
+}
+
+function productScreen(
+  { route, token, user }: AdminFrameProps,
+  frame: Frame,
+  manage: boolean,
+): ReactNode {
+  const access = {
+    token,
+    userId: user.id,
+    manage,
+    scopeBranches: branchesForPermission(user, PERMISSIONS.CATALOG_MANAGE),
+    viewBranches: branchesForPermission(user, PERMISSIONS.MENU_VIEW),
+  };
+  if (route === ROUTES.products) {
+    return <ProductsScreen access={access} frame={frame} />;
+  }
+  if (route === ROUTES.create) {
+    return manage ? (
+      <ProductDetailScreen key={route} access={access} frame={frame} />
+    ) : (
+      frame(null, <p>{t('denied')}</p>)
+    );
+  }
+  const id = z
+    .string()
+    .uuid()
+    .safeParse(route.slice(ROUTES.edit('').length));
+  return id.success ? (
+    <ProductDetailScreen key={route} id={id.data} access={access} frame={frame} />
+  ) : (
+    frame(null, <p>{t('products.notFound')}</p>)
+  );
 }

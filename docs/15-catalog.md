@@ -33,16 +33,16 @@ Kế hoạch: [04-data-model.md](04-data-model.md) mục 3.2 và [ADR-0004](adr/
 
 Tất cả cần đăng nhập. Mọi truy vấn lọc theo `organization_id` của người gọi: bản ghi của tổ chức khác trả 404.
 
-| Method và đường dẫn                                           | Quyền            |
-| ------------------------------------------------------------- | ---------------- |
-| `GET /catalog/product-types?cursor&limit`                     | `catalog.manage` |
-| `POST /catalog/product-types`                                 | `catalog.manage` |
-| `PATCH /catalog/product-types/:id`                            | `catalog.manage` |
-| `POST /catalog/product-types/:id/attributes`                  | `catalog.manage` |
-| `PATCH /catalog/product-types/:id/attributes/:attributeId`    | `catalog.manage` |
-| `GET /catalog/categories`                                     | `menu.view`      |
-| `POST /catalog/categories`                                    | `catalog.manage` |
-| `PATCH /catalog/categories/:id` (đổi tên, sắp xếp, di chuyển) | `catalog.manage` |
+| Method và đường dẫn                                           | Quyền                             |
+| ------------------------------------------------------------- | --------------------------------- |
+| `GET /catalog/product-types?cursor&limit`                     | `menu.view` hoặc `catalog.manage` |
+| `POST /catalog/product-types`                                 | `catalog.manage`                  |
+| `PATCH /catalog/product-types/:id`                            | `catalog.manage`                  |
+| `POST /catalog/product-types/:id/attributes`                  | `catalog.manage`                  |
+| `PATCH /catalog/product-types/:id/attributes/:attributeId`    | `catalog.manage`                  |
+| `GET /catalog/categories`                                     | `menu.view`                       |
+| `POST /catalog/categories`                                    | `catalog.manage`                  |
+| `PATCH /catalog/categories/:id` (đổi tên, sắp xếp, di chuyển) | `catalog.manage`                  |
 
 Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng khóa, quá 50 thuộc tính, quá 5 cấp, di chuyển danh mục vào chính nó hoặc con cháu nó). Với danh mục, `409` mang mã riêng: `CATEGORY_DEPTH_EXCEEDED`, `CATEGORY_CYCLE`, `CATEGORY_LIMIT_REACHED`, `CATEGORY_DUPLICATE_NAME` (trùng tên trong cùng cấp cha). `GET /catalog/categories` trả thêm `productCount` (số sản phẩm gắn trực tiếp vào danh mục; màn A11 tự cộng cây con).
 
@@ -62,7 +62,7 @@ Lỗi: `VALIDATION_FAILED` (400), `NOT_FOUND` (404), `CONFLICT` (409: trùng kh�
 - **Trạng thái**: `draft → active`, `active → discontinued`, `discontinued → active`; không quay về `draft`. Chuyển sang `active` cần ít nhất một biến thể đang bán.
 - DB có thêm CHECK: `tax_rate_bps` trong khoảng, `base_price >= 0`.
 - Endpoint: `GET/POST /catalog/option-groups`, `PATCH /:id`, `POST /:id/values`, `PATCH /:id/values/:valueId`; `GET/POST /catalog/products` (lọc `categoryId`, `status`, phân trang cursor), `GET/PATCH /catalog/products/:id`, `POST /:id/variants`, `PATCH /:id/variants/:variantId`. Ghi cần `catalog.manage`, đọc cần `menu.view`.
-- **Web**: `apps/web/src/features/catalog` có form thuộc tính động (`AttributesForm`) sinh từ định nghĩa, validate bằng `buildAttributesSchema`; thuộc tính đã ngừng dùng chỉ hiện khi sản phẩm còn giá trị.
+- **Web**: `apps/web/src/features/products` dựng form thuộc tính động bằng `buildAttributesSchema`. Thuộc tính đã ngừng dùng hiện khi sản phẩm còn giá trị. Xem mục 8.
 
 ### Phạm vi bán theo chi nhánh
 
@@ -97,17 +97,23 @@ Ghi phạm vi cần `catalog.manage`. Người có quyền giới hạn theo chi
 ## 6. Lọc theo thuộc tính, ảnh sản phẩm, dữ liệu demo
 
 - **Lọc theo thuộc tính** với `GET /catalog/products?productTypeId=…&attributeKey=…&attributeValue=…`. Thuộc tính phải bật `filterable` và thuộc kiểu có thể lọc. Giá trị được đọc theo kiểu của thuộc tính rồi so khớp bằng, kể cả số nguyên `money` và chuỗi `url`. Với `multiselect`, gửi một khóa lựa chọn để tìm sản phẩm có chứa khóa đó, ví dụ `attributes @> '{"colors":["red"]}'`. Bộ lọc sai trả `400 VALIDATION_FAILED`. Truy vấn dùng `@>` trên GIN index `idx_products_attributes_gin` (`jsonb_path_ops`). Prisma không có toán tử `@>` nên trang id được chọn bằng SQL có tham số rồi nạp bằng Prisma.
-- **Ảnh sản phẩm**: cột `products.image_url` (URL https hoặc đường dẫn trong web app, ví dụ `/demo/products/banh-mi.webp`). Danh sách sản phẩm hiện ảnh thu nhỏ; danh sách trống hiện hình minh họa. Chưa có upload: cột này chỉ lưu ảnh nằm ở đâu.
+- **Ảnh sản phẩm**: cột `products.image_url` (URL https hoặc đường dẫn trong web app, ví dụ `/demo/products/banh-mi.webp`). Danh sách sản phẩm hiện ảnh thu nhỏ. Chưa có upload: cột này chỉ lưu ảnh nằm ở đâu.
 - **Dữ liệu demo**: `pnpm db:seed:demo` (sau `pnpm db:seed`) tạo 4 loại mặt hàng, 4 danh mục, nhóm size và 12 sản phẩm có ảnh. Chạy lại an toàn: sản phẩm có SKU đã tồn tại được bỏ qua; loại có sẵn được bổ sung thuộc tính còn thiếu, và nếu dữ liệu demo không khớp định nghĩa đang lưu thì dừng, không ghi gì. Chỉ dùng cho máy dev và ảnh chụp màn hình.
 - **Schema Prisma tách file**: `prisma/schema.prisma` (nền tảng, auth, audit) và `prisma/catalog.prisma`; `prisma.config.mts` trỏ Prisma vào cả thư mục `prisma/`.
 
 ## 7. Chưa làm
 
-- Giao diện cấu hình phạm vi bán trên A12/A13 và truyền chi nhánh vào truy vấn danh mục POS.
+- Truyền chi nhánh vào truy vấn danh mục POS.
 - Upload ảnh thật (chọn nơi lưu: S3/R2...).
 - Danh sách chi nhánh cho web: màn bảng giá đang hiện id chi nhánh vì chưa có endpoint liệt kê chi nhánh.
-- Giao diện quản trị còn thô: badge trạng thái chung một màu, form dài một cột.
 - Audit log cho thay đổi catalog (`catalog.*`).
 - Sửa `options` của thuộc tính `enum` sau khi tạo (cần quy tắc cho sản phẩm đang dùng giá trị bị bỏ).
 - Xóa danh mục (cần biết sản phẩm nào đang dùng).
 - Test tích hợp với DB thật trong CI: các test hiện tại dùng store trong bộ nhớ; luồng DB đã được kiểm tay trên PostgreSQL 16.
+
+## 8. Web A12 và A13
+
+- **A12, Danh sách sản phẩm**. Tìm theo tên hoặc SKU, lọc theo loại mặt hàng, danh mục, chi nhánh bán, thuộc tính và trạng thái. Danh sách dùng cursor, hiển thị ảnh, giá gốc, trạng thái và phạm vi bán. Người có quyền quản lý có thể ngừng bán, bán lại và mở hộp thoại sửa phạm vi trong quyền được cấp.
+- **A13, Chi tiết sản phẩm**. Tạo và sửa từ các tab Thông tin chung, Thuộc tính, Biến thể và giá, Phạm vi bán. Loại có cờ `has_options` hiện thêm tab Tùy chọn và mục thêm. Form dùng schema chung với API, báo lỗi ở tab tương ứng và hỏi trước khi rời trang có thay đổi chưa lưu. Các ô chọn dữ liệu cấu hình có liên kết mở màn thiết lập trong tab mới.
+- **API phục vụ hai màn**. `GET /catalog/products?q=…` tìm chuỗi con trong tên hoặc SKU trước khi phân trang và kết hợp được với các bộ lọc. `PUT /catalog/products/:id/options` nhận `optionGroupIds` và cặp `{ id, optionValues }` của từng biến thể hiện có. API kiểm tra tổ hợp và cập nhật các liên kết cùng giá trị tùy chọn trong một giao dịch. Lệnh ghi cần `catalog.manage`. Danh sách loại mặt hàng đọc được với `menu.view` hoặc `catalog.manage`.
+- **Khác mock**. Loại mặt hàng và SKU đã lưu được giữ cố định theo API. Contract chưa có mô tả, tồn kho hoặc số lần bán trong dữ liệu sản phẩm. Đợt này chưa có nút xóa sản phẩm và chưa làm các tab Chế biến, Lô và hạn dùng, Số serial, Dịch vụ. Ảnh chỉ lưu địa chỉ. Chỉ báo số lượng trên A12 đếm các sản phẩm đã tải vì API cursor chưa trả tổng số.

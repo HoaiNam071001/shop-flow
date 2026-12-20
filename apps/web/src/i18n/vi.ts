@@ -2,6 +2,7 @@ import { viBranches } from './vi-branches';
 import { viCategories } from './vi-categories';
 import { viModifierGroups } from './vi-modifier-groups';
 import { viProductTypes } from './vi-product-types';
+import { viProducts } from './vi-products';
 import { viRoles } from './vi-roles';
 import { viStaff } from './vi-staff';
 
@@ -11,6 +12,7 @@ export const vi = {
   ...viCategories,
   ...viModifierGroups,
   ...viProductTypes,
+  ...viProducts,
   ...viStaff,
   ...viRoles,
   pos: 'Bán hàng',

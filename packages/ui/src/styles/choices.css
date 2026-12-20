@@ -163,3 +163,11 @@
 .sf-group > .sf-btn:hover {
   position: relative;
 }
+
+.sf-tab-error {
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--danger-text);
+}
