@@ -11,7 +11,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
   const env = getEnv();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule.forRoot());
   app.useLogger(app.get(Logger));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.setGlobalPrefix(API_PREFIX, { exclude: HTTP_PATHS_WITHOUT_PREFIX });

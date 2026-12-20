@@ -5,11 +5,12 @@ import {
   DEFAULT_API_PORT,
   DEFAULT_CORS_ORIGIN,
   DEFAULT_REFRESH_TOKEN_TTL_SECONDS,
+  DEVELOPMENT_ENV,
   JWT_SECRET_MIN_LENGTH,
 } from './constants';
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z.enum([DEVELOPMENT_ENV, 'test', 'production']).default(DEVELOPMENT_ENV),
   API_PORT: z.coerce.number().int().positive().default(DEFAULT_API_PORT),
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),

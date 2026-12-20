@@ -27,6 +27,8 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 
 ## Trạng thái
 
+Trang chỉ đọc [Trạng thái migration](http://localhost:3000/api/v1/dev/migrations) chỉ có ở môi trường `development`. Cổng lấy từ `API_PORT` (mặc định `3000`).
+
 Màn quản trị web A10 **Loại mặt hàng và thuộc tính** đã có tại `#/product-types`.
 API, A10 và form sản phẩm A13 hỗ trợ [10 kiểu thuộc tính](15-catalog.md#kiểu-dữ-liệu-thuộc-tính).
 API sản phẩm và POS hỗ trợ [phạm vi bán theo chi nhánh](15-catalog.md#phạm-vi-bán-theo-chi-nhánh). Giao diện A12/A13 đã dựng lại theo mock và nối API này.

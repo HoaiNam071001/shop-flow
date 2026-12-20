@@ -1,4 +1,5 @@
 export const DEFAULT_API_PORT = 3000;
+export const DEVELOPMENT_ENV = 'development';
 export const DEFAULT_CORS_ORIGIN = 'http://localhost:5173';
 export const REQUEST_ID_HEADER = 'x-request-id';
 /** Incoming request ids are reused only when short and safe to log. */

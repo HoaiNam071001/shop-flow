@@ -1,14 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { Module } from '@nestjs/common';
+import { Module, type DynamicModule } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 
 import { RateLimitModule } from '@/common/rate-limit';
-import { REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
+import { DEVELOPMENT_ENV, REQUEST_ID_HEADER, REQUEST_ID_PATTERN } from '@/config/constants';
 import { getEnv } from '@/config/env';
 import { AuthModule } from '@/modules/auth';
 import { BranchesModule } from '@/modules/branches';
 import { CatalogModule } from '@/modules/catalog';
+import { DevToolsModule } from '@/modules/dev-tools';
 import { HealthModule } from '@/modules/health';
 import { PosModule } from '@/modules/pos';
 import { RolesModule } from '@/modules/roles';
@@ -47,4 +48,11 @@ function requestIdFrom(header: string | string[] | undefined): string {
     HealthModule,
   ],
 })
-export class AppModule {}
+export class AppModule {
+  static forRoot(): DynamicModule {
+    return {
+      module: AppModule,
+      imports: getEnv().NODE_ENV === DEVELOPMENT_ENV ? [DevToolsModule] : [],
+    };
+  }
+}
