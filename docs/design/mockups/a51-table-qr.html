@@ -51,6 +51,7 @@
           </div>
         </header>
         <div class="content">
+          <p class="alert warning" id="no-access" role="alert" hidden></p>
           <p class="alert warning section-head" id="qr-off" role="status" hidden>
             <span>Gọi món bằng QR đang tắt ở chi nhánh này. Khách quét mã sẽ thấy trang “Chưa mở gọi món”.</span>
             <button type="button" class="btn sm secondary" id="turn-on">Bật gọi món QR</button>
@@ -102,6 +103,13 @@
           <button type="button" data-preview="empty" aria-pressed="false">Chưa có bàn</button>
           <button type="button" data-preview="off" aria-pressed="false">QR đang tắt</button>
           <button type="button" data-preview="many" aria-pressed="false">Quá 100 bàn</button>
+        </div>
+        <div class="review-states" id="roles" role="group" aria-label="Xem với tư cách">
+          <b>Xem với tư cách</b>
+          <button type="button" data-role="owner" aria-pressed="true">Chủ cửa hàng</button>
+          <button type="button" data-role="manager" aria-pressed="false">Quản lý CN này</button>
+          <button type="button" data-role="other" aria-pressed="false">Quản lý CN khác</button>
+          <button type="button" data-role="cashier" aria-pressed="false">Thu ngân</button>
         </div>
       </div>
       <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>

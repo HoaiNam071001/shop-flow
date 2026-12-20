@@ -13,6 +13,13 @@ const makeTables = (count) => Array.from({ length: count }, (_, i) => ({
   code: `${['T1', 'T2', 'SV'][i % 3]}-${String(Math.floor(i / 3) + 1).padStart(2, '0')}`,
   zone: i % 3, token: i % 7 === 3 ? '' : (i * 2654435761 >>> 0).toString(36),
 }));
+const ROLES = {
+  owner: { name: 'Chủ cửa hàng', can: true },
+  manager: { name: 'Quản lý Nguyễn Văn Bình', can: true, note: 'Bạn là quản lý CN Trung tâm nên in được QR của chi nhánh này.' },
+  other: { name: 'Quản lý Trần Thị Hoa', can: false, note: 'Bạn quản lý chi nhánh khác nên không in được QR của CN Trung tâm.' },
+  cashier: { name: 'Thu ngân Lê Minh', can: false, note: 'Cần quyền quản lý chi nhánh (branch.manage) để tạo và in QR bàn. Thu ngân chỉ xem được sơ đồ bàn.' },
+};
+let role = 'owner';
 let preview = 'ok';
 let tables = makeTables(14);
 let selected = new Set();
@@ -110,8 +117,8 @@ function update() {
   show('limit', over || missing > 0);
   $('limit').textContent = over ? `Mỗi lần chỉ in tối đa ${MAX_PRINT} bàn. Bỏ bớt ${selected.size - MAX_PRINT} bàn.` : `${missing} bàn đã chọn chưa có mã QR. Bấm Tạo mã ở bàn đó trước khi in.`;
   const blocked = over || missing > 0 || selected.size === 0;
-  $('print').disabled = blocked;
-  $('pdf').disabled = blocked;
+  $('print').disabled = blocked || !ROLES[role].can;
+  $('pdf').disabled = blocked || !ROLES[role].can;
   drawRows();
   sheet();
 }
@@ -122,8 +129,15 @@ function render() {
   show('empty', preview === 'empty');
   show('layout', ready && preview !== 'empty');
   show('qr-off', preview === 'off');
-  for (const id of ['print', 'pdf']) { $(id).disabled = !ready || preview === 'empty'; }
+  const allowed = ROLES[role].can;
+  show('no-access', !allowed || Boolean(ROLES[role].note));
+  $('no-access').className = `alert ${allowed ? 'info' : 'warning'}`;
+  $('no-access').textContent = ROLES[role].note ?? '';
+  for (const id of ['print', 'pdf']) { $(id).disabled = !ready || preview === 'empty' || !allowed; }
   if (ready && preview !== 'empty') { update(); }
+  if (!allowed) {
+    for (const c of document.querySelectorAll('#layout input, #layout button, #turn-on')) { c.disabled = true; }
+  }
 }
 function setPreview(next) {
   preview = next;
@@ -133,6 +147,14 @@ function setPreview(next) {
   render();
 }
 for (const b of document.querySelectorAll('#review button')) { b.onclick = () => setPreview(b.dataset.preview); }
+for (const b of document.querySelectorAll('#roles button')) {
+  b.onclick = () => {
+    role = b.dataset.role;
+    for (const x of document.querySelectorAll('#roles button')) { x.setAttribute('aria-pressed', String(x === b)); }
+    document.querySelector('.me b').textContent = ROLES[role].name;
+    render();
+  };
+}
 $('all').onchange = (e) => { for (const t of visible()) { e.target.checked ? selected.add(t.code) : selected.delete(t.code); } update(); };
 for (const id of ['title', 'line', 'wifi', 'logo', 'code']) { $(id).oninput = sheet; }
 $('search').oninput = drawRows;
