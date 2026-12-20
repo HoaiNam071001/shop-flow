@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P12 Đơn mang về · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="p01.css" />
+    <link rel="stylesheet" href="p12.css" />
+  </head>
+  <body>
+    <div class="pos">
+      <header class="bar">
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <span class="muted">CN Trung tâm</span>
+        <a class="btn sm secondary" href="p02-table-map.html">← Sơ đồ bàn</a>
+        <span class="spacer"></span>
+        <span class="muted" id="clock"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <span class="me"><span class="avatar" aria-hidden="true">L</span>Lê Minh</span>
+      </header>
+
+      <main>
+        <div class="head">
+          <div>
+            <h1 tabindex="-1">Đơn mang về</h1>
+            <p class="muted" id="sub"></p>
+          </div>
+          <a class="btn primary big" href="p03-sales.html" id="new">+ Đơn mang về mới</a>
+        </div>
+
+        <div class="tools">
+          <div class="segmented" id="filters" role="group" aria-label="Lọc theo trạng thái"></div>
+          <label class="search"><span class="sr-only">Tìm theo số thứ tự, tên hoặc số điện thoại</span><input id="q" type="search" placeholder="Tìm số thứ tự, tên, số điện thoại" autocomplete="off" /></label>
+          <button type="button" class="btn sm secondary" id="refresh">Làm mới</button>
+        </div>
+
+        <div id="offline" class="alert warning" role="status" hidden>Mất kết nối. Đang hiện danh sách lần cuối lúc <span id="stamp"></span>; chưa thể giao khách hay hủy đơn.</div>
+        <div id="loading" class="list skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải đơn mang về…</p></div>
+        <div id="load-error" class="alert danger" role="alert" hidden>Không tải được danh sách đơn mang về.<button type="button" class="btn secondary" id="retry">Thử lại</button></div>
+        <section id="empty" class="card empty" hidden>
+          <h2 id="empty-title"></h2>
+          <p class="muted" id="empty-text"></p>
+        </section>
+        <ul class="list" id="list" aria-live="polite"></ul>
+        <p class="hint" id="rules"></p>
+      </main>
+
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có đơn</button>
+          <button type="button" data-preview="offline" aria-pressed="false">Mất kết nối</button>
+          <button type="button" data-preview="nokitchen" aria-pressed="false">Chi nhánh tắt bếp</button>
+          <button type="button" data-preview="noserve" aria-pressed="false">Tắt bước giao/phục vụ</button>
+          <button type="button" data-preview="cashier" aria-pressed="false">Không có quyền giao đơn</button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="actions"><button type="button" class="btn secondary" id="confirm-no">Giữ đơn</button><button type="button" class="btn danger" id="confirm-yes">Hủy đơn</button></div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="p12.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

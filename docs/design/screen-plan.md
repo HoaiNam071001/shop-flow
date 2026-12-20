@@ -46,7 +46,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
 | 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Đã duyệt (`p01-open-shift.html`)                            | Làm API → code                     |
 | 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                             | Dựng lại theo mock                 |
-| 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 chưa có                              | Dựng lại P03, P04; mock → code P12 |
+| 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 chờ duyệt (`p12-takeaway.html`)      | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
 | 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Chờ duyệt (`k02-kitchen.html`)                              | Duyệt mock → API → code            |
 | 18   | K05 Báo hết nguyên liệu · P14 Báo hết món nhanh                          | Hết món giữa ca phải chặn bán ngay                                      | Chưa có                                                     | Làm mock → code                    |
@@ -95,7 +95,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | P09 | Chờ chuyển khoản / VietQR         | MVP | Chưa có                              | Chưa | Làm mock           |
 | P10 | Hoàn tất và hóa đơn               | MVP | Chưa có                              | Chưa | Làm mock           |
 | P11 | Hàng chờ đơn QR và gọi nhân viên  | MVP | Chưa có                              | Chưa | Làm mock           |
-| P12 | Đơn mang về                       | MVP | Chưa có                              | Chưa | Làm mock           |
+| P12 | Đơn mang về                       | MVP | Chờ duyệt (`p12-takeaway.html`)      | Chưa | Duyệt mock → code  |
 | P13 | Lịch sử đơn trong ca/ngày         | MVP | Chưa có                              | Chưa | Làm mock           |
 | P14 | Báo hết món nhanh                 | MVP | Chưa có                              | Chưa | Làm mock           |
 | P15 | Chốt ca                           | MVP | Chưa có                              | Chưa | Làm mock           |
