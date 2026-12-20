@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A52 Trạm chế biến và máy in · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+    <link rel="stylesheet" href="a52.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg><span>CN Trung tâm</span></div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b id="who">Chủ cửa hàng</b><div class="hint">CN Trung tâm</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a11-categories.html">Danh mục</a>
+        <a href="a10-product-types.html">Loại mặt hàng</a>
+        <a href="a14-option-groups.html">Nhóm tùy chọn</a>
+        <a href="a15-price-books.html">Bảng giá</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn</a>
+        <a href="a51-table-qr.html">In QR bàn</a>
+        <a href="a52-stations.html" aria-current="page">Trạm và máy in</a>
+      </aside>
+      <main>
+        <header class="toolbar">
+          <div><nav class="crumbs" aria-label="Đường dẫn">Cấu hình / Trạm và máy in</nav><h1 tabindex="-1">Trạm chế biến và máy in</h1></div>
+          <div class="actions"><button type="button" class="btn sm primary" id="add"></button></div>
+        </header>
+        <div class="content">
+          <div class="tabbar" role="tablist" aria-label="Nội dung">
+            <button type="button" role="tab" id="tab-stations" aria-controls="pane-stations" aria-selected="true">Trạm chế biến</button>
+            <button type="button" role="tab" id="tab-printers" aria-controls="pane-printers" aria-selected="false">Máy in</button>
+          </div>
+          <p class="alert warning" id="no-access" role="alert" hidden></p>
+          <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải…</p></div>
+          <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được dữ liệu.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+
+          <section class="pane" id="pane-stations" role="tabpanel" aria-labelledby="tab-stations">
+            <p class="pane-note">Mỗi món gửi bếp đi vào <b>một trạm</b>. Thứ tự tìm trạm: <b>trạm riêng của sản phẩm</b> → <b>danh mục</b> → <b>loại mặt hàng</b> → <b>trạm mặc định</b>. Trạm riêng của sản phẩm đặt ở <a class="link" href="a13-product-detail.html#edit-fnb">chi tiết sản phẩm</a>.</p>
+            <p class="alert warning" id="unrouted" role="status" hidden></p>
+            <div class="surface default-row">
+              <div class="field"><label for="default-station">Trạm mặc định (món không khớp luật nào)</label><select id="default-station" data-manage="station"></select></div>
+            </div>
+            <div id="empty-stations" class="empty" role="status" hidden>Chưa có trạm. Tạo trạm đầu tiên để món gửi bếp biết đi đâu.</div>
+            <div class="table-wrap" id="station-table" tabindex="0" role="region" aria-label="Danh sách trạm">
+              <table>
+                <thead><tr><th scope="col">Trạm</th><th scope="col">Nhận món</th><th scope="col">Máy in</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="station-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="pane" id="pane-printers" role="tabpanel" aria-labelledby="tab-printers" hidden>
+            <p class="pane-note">Máy in dùng cho <b>phiếu bếp</b> của trạm và <b>hóa đơn</b> ở quầy. Trình duyệt không nói chuyện được với máy in LAN, nên việc in đi qua <b>thiết bị đã đăng ký</b> ở chi nhánh.</p>
+            <div id="empty-printers" class="empty" role="status" hidden>Chưa có máy in. Thêm máy in để in phiếu bếp và hóa đơn.</div>
+            <div class="table-wrap" id="printer-table" tabindex="0" role="region" aria-label="Danh sách máy in">
+              <table>
+                <thead><tr><th scope="col">Máy in</th><th scope="col">Kết nối</th><th scope="col">Khổ giấy</th><th scope="col">Đang dùng cho</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="printer-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có gì</button>
+        </div>
+        <div class="review-states" id="roles" role="group" aria-label="Xem với tư cách">
+          <b>Xem với tư cách</b>
+          <button type="button" data-role="owner" aria-pressed="true">Chủ cửa hàng</button>
+          <button type="button" data-role="manager" aria-pressed="false">Quản lý CN này</button>
+          <button type="button" data-role="other" aria-pressed="false">Quản lý CN khác</button>
+          <button type="button" data-role="cashier" aria-pressed="false">Thu ngân</button>
+        </div>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog id="sdetail" aria-labelledby="sdetail-title">
+      <form id="sform" novalidate>
+        <header><h2 id="sdetail-title"></h2></header>
+        <div class="dialog-body fields">
+          <div class="form-grid">
+            <div class="field"><label for="sname">Tên trạm</label><input id="sname" maxlength="40" aria-describedby="sname-err" /><small class="field-error" id="sname-err" hidden></small></div>
+            <div class="field"><label for="sprinter">Máy in phiếu bếp</label><select id="sprinter" data-manage="printer"></select><span class="hint">Để trống nếu trạm chỉ xem trên màn bếp.</span></div>
+          </div>
+          <fieldset class="field"><legend class="field-label">Màu nhận diện</legend><div class="swatches" id="swatches" role="radiogroup" aria-label="Màu nhận diện"></div></fieldset>
+          <fieldset class="field"><div class="manage-row"><legend class="field-label">Nhận món thuộc loại mặt hàng</legend><span id="type-manage"></span></div><div class="pick-list" id="type-list"></div><span class="hint">Chỉ hiện loại mặt hàng bật hành vi “Cần chế biến”.</span></fieldset>
+          <fieldset class="field"><div class="manage-row"><legend class="field-label">Nhận món thuộc danh mục</legend><span id="cat-manage"></span></div><div class="pick-list" id="cat-list"></div></fieldset>
+          <p class="alert warning" id="move-note" role="status" hidden></p>
+          <div class="checks">
+            <label class="switch"><input type="checkbox" role="switch" id="sauto" /> Tự in phiếu khi nhận món</label>
+            <label class="switch"><input type="checkbox" role="switch" id="sscreen" /> Hiện trên màn hình bếp</label>
+          </div>
+          <p class="alert danger" id="sform-err" role="alert" hidden></p>
+        </div>
+        <footer><button type="button" class="btn sm secondary" data-close="sdetail">Hủy</button><button type="submit" class="btn sm primary">Lưu</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="pdetail" aria-labelledby="pdetail-title">
+      <form id="pform" novalidate>
+        <header><h2 id="pdetail-title"></h2></header>
+        <div class="dialog-body fields">
+          <div class="form-grid">
+            <div class="field"><label for="pname">Tên máy in</label><input id="pname" maxlength="40" aria-describedby="pname-err" /><small class="field-error" id="pname-err" hidden></small></div>
+            <div class="field"><label for="pconn">Kiểu kết nối</label><select id="pconn" data-system-enum></select></div>
+            <div class="field" id="addr-field"><label for="paddr">Địa chỉ IP</label><input id="paddr" inputmode="decimal" placeholder="192.168.1.50" aria-describedby="paddr-err" /><small class="field-error" id="paddr-err" hidden></small></div>
+            <div class="field" id="port-field"><label for="pport">Cổng</label><input id="pport" type="number" min="1" max="65535" aria-describedby="pport-err" /><small class="field-error" id="pport-err" hidden></small></div>
+            <div class="field"><label for="ppaper">Khổ giấy</label><select id="ppaper" data-system-enum></select></div>
+            <div class="field"><label for="pcopies">Số bản mỗi phiếu</label><input id="pcopies" type="number" min="1" max="5" /></div>
+          </div>
+          <p class="alert danger" id="pform-err" role="alert" hidden></p>
+        </div>
+        <footer><button type="button" class="btn sm secondary" data-close="pdetail">Hủy</button><button type="button" class="btn sm secondary" id="ptest">In thử</button><button type="submit" class="btn sm primary">Lưu</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <header><h2 id="confirm-title"></h2></header>
+      <p class="dialog-body" id="confirm-text"></p>
+      <footer><button type="button" class="btn sm secondary" data-close="confirm" autofocus>Hủy</button><button type="button" class="btn sm danger" id="confirm-ok"></button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a52.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

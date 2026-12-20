@@ -406,7 +406,18 @@ window.PLAN = (() => {
         note: 'Có API tạo/sửa bàn, chưa có màn web. Mock in QR (a51-table-qr.html) đã duyệt; chưa có API tạo mã QR theo bàn.',
       },
     ],
-    ['A52', 'Trạm chế biến và máy in', 'MVP', 'none', 'no', 'Làm mock'],
+    [
+      'A52',
+      'Trạm chế biến và máy in',
+      'MVP',
+      'pending',
+      'no',
+      'Duyệt mock → làm API → code',
+      {
+        mocks: ['a52-stations.html'],
+        note: 'Mock chờ duyệt. Chưa có bảng trạm, máy in và luật định tuyến món trong backend; chưa có chương trình in qua thiết bị chi nhánh.',
+      },
+    ],
     [
       'A53',
       'Phương thức thanh toán, tài khoản VietQR',
