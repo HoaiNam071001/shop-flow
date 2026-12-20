@@ -16,6 +16,7 @@ Danh sách cố định của hệ thống, như trạng thái bán, FEFO/FIFO, 
 | `staff` | A40 · Nhân viên | [Có](a40-staff.html) |
 | `station` | A52 · Trạm chế biến | [Có](a52-stations.html) |
 | `printer` | A52 · Máy in | [Có](a52-stations.html#printers) |
+| `bankAccount` | A53 · Tài khoản nhận tiền | [Có](a53-payments.html#accounts) |
 | `product` | A12 · Danh sách sản phẩm | [Có](a12-products.html) |
 | `priceBook` | A15 · Bảng giá | [Có](a15-price-books.html) |
 | `floorZone` | A51 · Khu vực của sơ đồ bàn | [Có](p02b-floor-editor.html) |

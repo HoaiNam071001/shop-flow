@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A53 Phương thức thanh toán · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+    <link rel="stylesheet" href="a52.css" />
+    <link rel="stylesheet" href="a53.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg><span>CN Trung tâm</span></div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b id="who">Chủ cửa hàng</b><div class="hint">Toàn tổ chức</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a15-price-books.html">Bảng giá</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn</a>
+        <a href="a52-stations.html">Trạm và máy in</a>
+        <a href="a53-payments.html" aria-current="page">Thanh toán</a>
+        <a href="a54-receipt.html">Mẫu hóa đơn</a>
+      </aside>
+      <main>
+        <header class="toolbar">
+          <div><nav class="crumbs" aria-label="Đường dẫn">Cấu hình / Thanh toán</nav><h1 tabindex="-1">Phương thức thanh toán</h1></div>
+          <div class="actions"><button type="button" class="btn sm primary" id="add" hidden>Thêm tài khoản</button></div>
+        </header>
+        <div class="content">
+          <div class="tabbar" role="tablist" aria-label="Nội dung">
+            <button type="button" role="tab" id="tab-methods" aria-controls="pane-methods" aria-selected="true">Phương thức</button>
+            <button type="button" role="tab" id="tab-accounts" aria-controls="pane-accounts" aria-selected="false">Tài khoản nhận tiền</button>
+          </div>
+          <p class="alert warning" id="no-access" role="alert" hidden></p>
+          <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải…</p></div>
+          <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được cấu hình thanh toán.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+
+          <section class="pane" id="pane-methods" role="tabpanel" aria-labelledby="tab-methods">
+            <div class="surface default-row">
+              <div class="field"><label for="branch">Cấu hình cho chi nhánh</label><select id="branch" data-manage="branch"></select><span class="hint">Mỗi chi nhánh bật tắt phương thức riêng. Làm tròn áp dụng chung cả tổ chức.</span></div>
+            </div>
+            <p class="alert warning" id="warn" role="status" hidden></p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Phương thức thanh toán">
+              <table>
+                <thead><tr><th scope="col">Phương thức</th><th scope="col">Cấu hình</th><th scope="col">Bật</th><th scope="col">Thứ tự trên POS</th></tr></thead>
+                <tbody id="method-rows"></tbody>
+              </table>
+            </div>
+            <section class="surface fields" aria-labelledby="round-title">
+              <div class="section-head"><h2 id="round-title">Làm tròn tiền thanh toán</h2><span class="badge">Cả tổ chức</span></div>
+              <div class="form-grid">
+                <div class="field"><label for="rounding">Làm tròn tới</label><select id="rounding" data-system-enum></select><span class="hint" id="round-hint"></span></div>
+                <div class="field"><label for="round-mode">Cách làm tròn</label><select id="round-mode" data-system-enum></select></div>
+              </div>
+              <p class="hint">Phần chênh lệch làm tròn ghi riêng vào đơn, không làm sai tổng tiền hàng và thuế.</p>
+            </section>
+          </section>
+
+          <section class="pane" id="pane-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden>
+            <p class="pane-note">Tài khoản ngân hàng dùng cho <b>chuyển khoản</b> và <b>VietQR</b>. Hệ thống tạo mã QR theo số tiền và mã đơn. <b>Xác nhận tiền về tự động</b> chưa bật, thu ngân xác nhận thủ công kèm lý do.</p>
+            <div id="empty-accounts" class="empty" role="status" hidden>Chưa có tài khoản. Thêm tài khoản để bật chuyển khoản và VietQR.</div>
+            <div class="table-wrap" id="account-table" tabindex="0" role="region" aria-label="Tài khoản nhận tiền">
+              <table>
+                <thead><tr><th scope="col">Ngân hàng</th><th scope="col">Số tài khoản</th><th scope="col">Chủ tài khoản</th><th scope="col">Đang dùng ở</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="account-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có tài khoản</button>
+        </div>
+        <div class="review-states" id="roles" role="group" aria-label="Xem với tư cách">
+          <b>Xem với tư cách</b>
+          <button type="button" data-role="owner" aria-pressed="true">Chủ cửa hàng</button>
+          <button type="button" data-role="manager" aria-pressed="false">Quản lý</button>
+          <button type="button" data-role="cashier" aria-pressed="false">Thu ngân</button>
+        </div>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog id="mdetail" aria-labelledby="mdetail-title">
+      <form id="mform" novalidate>
+        <header><h2 id="mdetail-title"></h2></header>
+        <div class="dialog-body fields">
+          <div class="field" id="macc-field"><label for="macc">Tài khoản nhận tiền</label><select id="macc" data-manage="bankAccount"></select><small class="field-error" id="macc-err" hidden></small></div>
+          <div class="field" id="mprefix-field"><label for="mprefix">Tiền tố nội dung chuyển khoản</label><input id="mprefix" maxlength="8" aria-describedby="mprefix-help mprefix-err" /><span class="hint" id="mprefix-help">Nội dung gửi ngân hàng: tiền tố + mã đơn, ví dụ <b id="mprefix-demo"></b>. Chỉ chữ không dấu và số, tối đa 8 ký tự.</span><small class="field-error" id="mprefix-err" hidden></small></div>
+          <div class="checks">
+            <label class="switch"><input type="checkbox" role="switch" id="mmanual" /> Cho thu ngân xác nhận thủ công</label>
+            <label class="switch"><input type="checkbox" role="switch" id="mref" /> Bắt buộc ghi mã giao dịch</label>
+          </div>
+          <p class="hint" id="mnote"></p>
+        </div>
+        <footer><button type="button" class="btn sm secondary" data-close="mdetail">Hủy</button><button type="submit" class="btn sm primary">Lưu</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="adetail" aria-labelledby="adetail-title">
+      <form id="aform" novalidate>
+        <header><h2 id="adetail-title"></h2></header>
+        <div class="dialog-body fields">
+          <div class="form-grid">
+            <div class="field"><label for="abank">Ngân hàng</label><select id="abank" data-system-enum></select></div>
+            <div class="field"><label for="anumber">Số tài khoản</label><input id="anumber" inputmode="numeric" maxlength="19" aria-describedby="anumber-err" /><small class="field-error" id="anumber-err" hidden></small></div>
+            <div class="field"><label for="aowner">Tên chủ tài khoản</label><input id="aowner" maxlength="60" aria-describedby="aowner-help aowner-err" /><span class="hint" id="aowner-help">Viết hoa, không dấu, đúng như ngân hàng đăng ký.</span><small class="field-error" id="aowner-err" hidden></small></div>
+          </div>
+          <div class="qr-preview"><svg viewBox="0 0 25 25" id="aqr" role="img" aria-label="Mã QR minh họa"></svg><p class="hint">Xem trước mã VietQR 10.000đ. Quét thử bằng app ngân hàng để kiểm tra đúng tài khoản trước khi lưu.</p></div>
+          <p class="alert danger" id="aform-err" role="alert" hidden></p>
+        </div>
+        <footer><button type="button" class="btn sm secondary" data-close="adetail">Hủy</button><button type="submit" class="btn sm primary">Lưu</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <header><h2 id="confirm-title"></h2></header>
+      <p class="dialog-body" id="confirm-text"></p>
+      <footer><button type="button" class="btn sm secondary" data-close="confirm" autofocus>Hủy</button><button type="button" class="btn sm danger" id="confirm-ok"></button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a53.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

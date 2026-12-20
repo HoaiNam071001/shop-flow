@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A54 Mẫu hóa đơn · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+    <link rel="stylesheet" href="a52.css" />
+    <link rel="stylesheet" href="a53.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg><span>CN Trung tâm</span></div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b id="who">Chủ cửa hàng</b><div class="hint">Toàn tổ chức</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a15-price-books.html">Bảng giá</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn</a>
+        <a href="a52-stations.html">Trạm và máy in</a>
+        <a href="a53-payments.html">Thanh toán</a>
+        <a href="a54-receipt.html" aria-current="page">Mẫu hóa đơn</a>
+      </aside>
+      <main>
+        <header class="toolbar">
+          <div><nav class="crumbs" aria-label="Đường dẫn">Cấu hình / Mẫu hóa đơn</nav><h1 tabindex="-1">Mẫu hóa đơn</h1></div>
+          <div class="actions"><span id="dirty" role="status" hidden>Chưa lưu</span><button type="button" class="btn sm secondary" id="test">In thử</button><button type="submit" form="rform" class="btn sm primary" id="save">Lưu</button></div>
+        </header>
+        <div class="content">
+          <p class="alert warning" id="no-access" role="alert" hidden></p>
+          <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải…</p></div>
+          <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được mẫu hóa đơn.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+          <p class="alert danger" id="save-error" role="alert" hidden>Không lưu được mẫu hóa đơn. Thử lại sau.</p>
+          <div class="editor-grid" id="editor">
+            <form id="rform" class="fields" novalidate>
+              <section class="surface fields" aria-labelledby="scope-title">
+                <h2 id="scope-title">Áp dụng cho</h2>
+                <div class="form-grid">
+                  <div class="field"><label for="branch">Chi nhánh</label><select id="branch" data-manage="branch"></select></div>
+                  <div class="field"><label for="paper">Khổ giấy</label><select id="paper" data-system-enum></select></div>
+                </div>
+                <div class="field"><label for="printer">Máy in thử</label><select id="printer" data-manage="printer"></select><span class="hint">Chỉ dùng cho nút In thử, không đổi máy in của trạm.</span></div>
+              </section>
+              <section class="surface fields" aria-labelledby="head-title">
+                <h2 id="head-title">Đầu hóa đơn</h2>
+                <label class="switch"><input type="checkbox" role="switch" id="logo" /> Hiện logo cửa hàng</label>
+                <div class="form-grid">
+                  <div class="field"><label for="shop">Tên cửa hàng</label><input id="shop" maxlength="40" aria-describedby="shop-err" /><small class="field-error" id="shop-err" hidden></small></div>
+                  <div class="field"><label for="title">Tiêu đề hóa đơn</label><input id="title" maxlength="30" aria-describedby="title-err" /><small class="field-error" id="title-err" hidden></small></div>
+                </div>
+                <p class="hint">Địa chỉ, số điện thoại và mã số thuế lấy từ thông tin chi nhánh. <a class="link" href="a50-branches.html" target="_blank" rel="noopener">Quản lý chi nhánh ↗</a></p>
+              </section>
+              <section class="surface fields" aria-labelledby="body-title">
+                <h2 id="body-title">Nội dung</h2>
+                <div class="stack-checks" role="group" aria-label="Thông tin hiện trên hóa đơn">
+                  <label class="switch"><input type="checkbox" id="f-table" /> Số bàn</label>
+                  <label class="switch"><input type="checkbox" id="f-cashier" /> Thu ngân</label>
+                  <label class="switch"><input type="checkbox" id="f-time" /> Giờ in</label>
+                  <label class="switch"><input type="checkbox" id="f-customer" /> Khách thành viên và điểm</label>
+                  <label class="switch"><input type="checkbox" id="f-tax" /> Chi tiết thuế VAT</label>
+                  <label class="switch"><input type="checkbox" id="f-options" /> Tùy chọn và mục thêm dưới từng món</label>
+                </div>
+              </section>
+              <section class="surface fields" aria-labelledby="foot-title">
+                <h2 id="foot-title">Cuối hóa đơn</h2>
+                <div class="field"><label for="thanks">Lời cảm ơn</label><textarea id="thanks" rows="3" maxlength="400" aria-describedby="thanks-help thanks-err"></textarea><span class="hint" id="thanks-help"><span id="thanks-count"></span> / 200 ký tự. Xuống dòng được.</span><small class="field-error" id="thanks-err" hidden></small></div>
+                <div class="field"><label for="qr">Mã QR cuối hóa đơn</label><select id="qr" data-system-enum></select></div>
+                <div class="field" id="qr-field"><label for="qr-text">Nội dung mã QR</label><input id="qr-text" maxlength="120" aria-describedby="qr-err" /><small class="field-error" id="qr-err" hidden></small></div>
+              </section>
+            </form>
+            <section class="surface fields" aria-labelledby="view-title">
+              <div class="section-head"><h2 id="view-title">Xem trước</h2><span class="hint">Đơn mẫu, không phải đơn thật</span></div>
+              <div class="receipt-wrap"><div class="receipt" id="receipt" aria-label="Bản xem trước hóa đơn"></div></div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="save-error" aria-pressed="false">Lỗi lưu</button>
+        </div>
+        <div class="review-states" id="roles" role="group" aria-label="Xem với tư cách">
+          <b>Xem với tư cách</b>
+          <button type="button" data-role="owner" aria-pressed="true">Chủ cửa hàng</button>
+          <button type="button" data-role="manager" aria-pressed="false">Quản lý</button>
+          <button type="button" data-role="cashier" aria-pressed="false">Thu ngân</button>
+        </div>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a54.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

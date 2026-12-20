@@ -1,0 +1,21 @@
+.qr-preview { display: flex; align-items: center; gap: var(--space-4); }
+.qr-preview svg { width: var(--size-card); max-width: 40%; height: auto; stroke: none; fill: #111; background: #fff; padding: var(--space-2); border: var(--size-border) solid var(--border); border-radius: var(--radius-sm); shape-rendering: crispEdges; flex: none; }
+.row-actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.soon { color: var(--text-secondary); }
+.switch-cell { display: flex; align-items: center; gap: var(--space-2); }
+.receipt-wrap { overflow: auto; padding: var(--space-3); background: var(--bg-subtle); border-radius: var(--radius-md); }
+.receipt { --w: 80; width: calc(var(--w) * 3.4px); max-width: 100%; margin-inline: auto; padding: var(--space-3); background: #fff; color: #111; font: 12px/1.45 ui-monospace, Menlo, monospace; border: var(--size-border) solid var(--border); box-shadow: var(--shadow-popover); }
+.receipt .c { text-align: center; }
+.receipt .b { font-weight: 700; }
+.receipt hr { border: 0; border-top: 1px dashed #777; margin: var(--space-2) 0; }
+.receipt .r { display: flex; justify-content: space-between; gap: var(--space-2); }
+.receipt .r span:first-child { overflow-wrap: anywhere; }
+.receipt .big { font-size: 14px; font-weight: 700; }
+.receipt .mark { display: inline-grid; place-items: center; width: var(--size-control-md); height: var(--size-control-md); background: #111; color: #fff; border-radius: var(--radius-sm); font-weight: 700; }
+.receipt svg { width: 40%; height: auto; display: block; margin: var(--space-2) auto 0; stroke: none; fill: #111; shape-rendering: crispEdges; }
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.editor-grid > .fields { min-width: 0; }
+.stack-checks { display: grid; gap: var(--space-2); }
+@media (max-width: 64rem) { .editor-grid { grid-template-columns: minmax(0, 1fr); } }
+#dirty { color: var(--warning-text); font: var(--type-caption); }
+textarea { width: 100%; min-height: var(--size-control-lg); padding: var(--space-1) var(--space-2); font: inherit; color: inherit; border: var(--size-border) solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-field); resize: vertical; }
