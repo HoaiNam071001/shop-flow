@@ -534,7 +534,7 @@ window.PLAN = (() => {
           '2b',
           'Luồng đơn cấu hình được',
           'Cửa hàng không có bếp vẫn bán được: bước chế biến, phục vụ tắt được theo chi nhánh.',
-          'Backend: Codex đang chờ chạy (hạn mức hết đến 17:46). Mock mục Luồng đơn trong A50 đã duyệt, sau backend là làm giao diện.',
+          'Backend xong (orderFlow theo chi nhánh, lỗi ORDER_STEP_DISABLED). Đang làm cờ Quản lý tiền theo ca ở backend, rồi giao diện: mục Luồng đơn trong form chi nhánh và màn phục vụ.',
           'doing',
           ['A50'],
         ),
