@@ -11,6 +11,8 @@ const ManageLink = (() => {
     staff: { label: 'Quản lý nhân viên', code: 'A40', href: 'a40-staff.html' },
     station: { label: 'Quản lý trạm chế biến', code: 'A52', href: 'a52-stations.html' },
     printer: { label: 'Quản lý máy in', code: 'A52', href: 'a52-stations.html#printers' },
+    stockItem: { label: 'Quản lý mặt hàng kho', code: 'A22', href: 'a22-stock-items.html' },
+    unit: { label: 'Quản lý đơn vị tính', code: 'A22', href: 'a22-stock-items.html#units' },
     bankAccount: { label: 'Quản lý tài khoản nhận tiền', code: 'A53', href: 'a53-payments.html#accounts' },
     product: { label: 'Quản lý sản phẩm', code: 'A12', href: 'a12-products.html' },
     priceBook: { label: 'Quản lý bảng giá', code: 'A15', href: 'a15-price-books.html' },

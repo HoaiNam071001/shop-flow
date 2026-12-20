@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A23 Phiếu nhập · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+    <link rel="stylesheet" href="a52.css" />
+    <link rel="stylesheet" href="a53.css" />
+    <link rel="stylesheet" href="a22.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg><span>CN Trung tâm</span></div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b id="who">Chủ cửa hàng</b><div class="hint">Toàn tổ chức</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a15-price-books.html">Bảng giá</a>
+        <div class="group">Kho</div>
+        <a href="a22-stock-items.html">Mặt hàng kho</a>
+        <a href="a23-receipts.html" aria-current="page">Phiếu nhập</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn</a>
+        <a href="a52-stations.html">Trạm và máy in</a>
+        <a href="a53-payments.html">Thanh toán</a>
+        <a href="a54-receipt.html">Mẫu hóa đơn</a>
+      </aside>
+      <main>
+        <section id="list-view">
+          <header class="toolbar">
+            <div><nav class="crumbs" aria-label="Đường dẫn">Kho / Phiếu nhập</nav><h1 id="list-title" tabindex="-1">Phiếu nhập</h1></div>
+            <div class="actions"><button type="button" class="btn sm primary" id="add">Tạo phiếu nhập</button></div>
+          </header>
+          <div class="content">
+            <p class="alert warning" id="no-access" role="alert" hidden></p>
+            <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải…</p></div>
+            <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được danh sách phiếu nhập.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+            <div class="surface filters" id="filters">
+              <div class="field"><label for="search">Mã phiếu hoặc nhà cung cấp</label><input type="search" id="search" placeholder="Tìm theo mã hoặc tên" /></div>
+              <div class="field"><label for="status-filter">Trạng thái</label><select id="status-filter" data-system-enum></select></div>
+            </div>
+            <span class="hint" id="count" role="status"></span>
+            <div id="empty" class="empty" role="status" hidden></div>
+            <div class="table-wrap" id="table" tabindex="0" role="region" aria-label="Danh sách phiếu nhập">
+              <table>
+                <thead><tr><th scope="col">Mã phiếu</th><th scope="col">Ngày nhập</th><th scope="col">Nhà cung cấp</th><th scope="col" class="num">Số dòng</th><th scope="col" class="num">Tổng tiền</th><th scope="col">Trạng thái</th></tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="detail-view" hidden>
+          <header class="toolbar">
+            <div><nav class="crumbs" aria-label="Đường dẫn">Kho / <a href="a23-receipts.html" id="crumb">Phiếu nhập</a> / <span id="crumb-code"></span></nav><h1 id="detail-title" tabindex="-1"></h1></div>
+            <div class="actions">
+              <span id="dirty" role="status" hidden>Chưa lưu</span>
+              <button type="button" class="btn sm secondary" id="back">Về danh sách</button>
+              <button type="button" class="btn sm secondary" id="cancel-receipt" hidden>Hủy phiếu</button>
+              <button type="button" class="btn sm secondary" id="save-draft">Lưu nháp</button>
+              <button type="button" class="btn sm primary" id="post">Nhập kho</button>
+            </div>
+          </header>
+          <div class="content editor">
+            <p class="alert warning" id="locked" role="status" hidden></p>
+            <p class="alert danger" id="detail-err" role="alert" hidden></p>
+            <section class="surface fields" aria-labelledby="gen-title">
+              <h2 id="gen-title">Thông tin phiếu</h2>
+              <div class="form-grid">
+                <div class="field"><label for="supplier">Nhà cung cấp</label><input id="supplier" maxlength="80" list="suppliers" aria-describedby="supplier-help supplier-err" /><datalist id="suppliers"><option value="Công ty Sữa Việt"></option><option value="Cà phê Tây Nguyên"></option><option value="Đại lý Nước Suối An"></option></datalist><span class="hint" id="supplier-help">Gõ tên hoặc chọn nhà cung cấp đã nhập trước đó.</span><small class="field-error" id="supplier-err" hidden></small></div>
+                <div class="field"><label for="doc">Số chứng từ nhà cung cấp</label><input id="doc" maxlength="40" placeholder="Số hóa đơn hoặc phiếu giao hàng" /></div>
+                <div class="field"><label for="date">Ngày nhập</label><input id="date" type="date" aria-describedby="date-err" /><small class="field-error" id="date-err" hidden></small></div>
+                <div class="field"><label for="branch">Nhập vào chi nhánh</label><input id="branch" value="CN Trung tâm" readonly /></div>
+              </div>
+              <div class="field"><label for="note">Ghi chú</label><textarea id="note" rows="2" maxlength="200"></textarea></div>
+            </section>
+            <section class="surface fields" aria-labelledby="lines-title">
+              <div class="section-head"><div><h2 id="lines-title">Dòng hàng</h2><p class="hint" id="line-count" role="status"></p></div><div class="manage-row"><button type="button" class="btn sm secondary" id="line-add">Thêm dòng</button><span id="item-manage"></span></div></div>
+              <div class="table-wrap line-table" tabindex="0" role="region" aria-label="Các dòng hàng">
+                <table>
+                  <thead><tr><th scope="col">Mặt hàng</th><th scope="col">Đơn vị</th><th scope="col">Số lượng</th><th scope="col">Đơn giá</th><th scope="col">Lô</th><th scope="col">Hạn dùng</th><th scope="col" class="num">Thành tiền</th><th scope="col"><span class="sr-only">Xóa</span></th></tr></thead>
+                  <tbody id="line-rows"></tbody>
+                </table>
+              </div>
+              <p class="empty" id="lines-empty" hidden>Chưa có dòng hàng. Thêm mặt hàng cần nhập.</p>
+              <div class="total-row"><span>Tổng tiền</span><span id="total"></span></div>
+              <p class="hint">Giá vốn của mặt hàng được tính theo đơn vị gốc từ đơn giá nhập. Sau khi nhập kho, phiếu không sửa được.</p>
+            </section>
+          </div>
+        </section>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có phiếu</button>
+          <button type="button" data-preview="post-error" aria-pressed="false">Lỗi nhập kho</button>
+        </div>
+        <div class="review-states" id="roles" role="group" aria-label="Xem với tư cách">
+          <b>Xem với tư cách</b>
+          <button type="button" data-role="keeper" aria-pressed="true">Thủ kho</button>
+          <button type="button" data-role="manager" aria-pressed="false">Quản lý</button>
+          <button type="button" data-role="cashier" aria-pressed="false">Thu ngân</button>
+        </div>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+
+    <dialog id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <header><h2 id="confirm-title"></h2></header>
+      <p class="dialog-body" id="confirm-text"></p>
+      <footer><button type="button" class="btn sm secondary" data-close="confirm" autofocus>Quay lại</button><button type="button" class="btn sm primary" id="confirm-ok"></button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a23.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

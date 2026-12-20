@@ -37,7 +37,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Một phần (`p02b-floor-editor.html`); mock in QR đã duyệt (`a51-table-qr.html`)               | Code thiết kế sơ đồ và in QR                          |
 | 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Làm API → code                                        |
 | 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
-| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động                      | Chưa có                                                                                      | Làm mock → code                                       |
+| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động                      | Chờ duyệt (`a22-stock-items.html`, `a23-receipts.html`)                                      | Duyệt mock → API → code                               |
 | 12b  | A13m Tab module của chi tiết sản phẩm                                                      | Chế biến, lô và hạn dùng, serial, dịch vụ cần kho và bếp có sẵn                   | Đã duyệt (trong `a13-product-detail.html`)                                                   | Code sau khi có backend kho/bếp                       |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
@@ -176,17 +176,17 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 ### 6.3 Kho
 
-| Mã  | Màn                           | Đợt | Mock    | Code | Bước     |
-| --- | ----------------------------- | --- | ------- | ---- | -------- |
-| A20 | Tồn kho                       | MVP | Chưa có | Chưa | Làm mock |
-| A21 | Thẻ kho (sổ cái mặt hàng)     | MVP | Chưa có | Chưa | Làm mock |
-| A22 | Nguyên liệu và đơn vị quy đổi | MVP | Chưa có | Chưa | Làm mock |
-| A23 | Phiếu nhập                    | MVP | Chưa có | Chưa | Làm mock |
-| A24 | Phiếu xuất / hủy              | MVP | Chưa có | Chưa | Làm mock |
-| A25 | Kiểm kê                       | MVP | Chưa có | Chưa | Làm mock |
-| A26 | Chuyển kho                    | V2  | Chưa có | Chưa | Chờ      |
-| A27 | Nhà cung cấp và công nợ       | V2  | Chưa có | Chưa | Chờ      |
-| A28 | Đặt hàng nhà cung cấp         | V2  | Chưa có | Chưa | Chờ      |
+| Mã  | Màn                           | Đợt | Mock                               | Code | Bước                    |
+| --- | ----------------------------- | --- | ---------------------------------- | ---- | ----------------------- |
+| A20 | Tồn kho                       | MVP | Chưa có                            | Chưa | Làm mock                |
+| A21 | Thẻ kho (sổ cái mặt hàng)     | MVP | Chưa có                            | Chưa | Làm mock                |
+| A22 | Nguyên liệu và đơn vị quy đổi | MVP | Chờ duyệt (`a22-stock-items.html`) | Chưa | Duyệt mock → API → code |
+| A23 | Phiếu nhập                    | MVP | Chờ duyệt (`a23-receipts.html`)    | Chưa | Duyệt mock → API → code |
+| A24 | Phiếu xuất / hủy              | MVP | Chưa có                            | Chưa | Làm mock                |
+| A25 | Kiểm kê                       | MVP | Chưa có                            | Chưa | Làm mock                |
+| A26 | Chuyển kho                    | V2  | Chưa có                            | Chưa | Chờ                     |
+| A27 | Nhà cung cấp và công nợ       | V2  | Chưa có                            | Chưa | Chờ                     |
+| A28 | Đặt hàng nhà cung cấp         | V2  | Chưa có                            | Chưa | Chờ                     |
 
 ### 6.4 Khuyến mãi, khách hàng, loyalty (V2)
 
@@ -215,8 +215,8 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 | A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                                                            | Có                                             | Xong                         |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Một phần: thiết kế sơ đồ (`p02b-floor-editor.html`); in QR đã duyệt (`a51-table-qr.html`) | Một phần (có API tạo/sửa bàn, chưa có màn web) | Code thiết kế sơ đồ và in QR |
 | A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                                                            | Chưa                                           | Làm API → code               |
-| A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Chờ duyệt (`a53-payments.html`)                                                           | Chưa                                           | Duyệt mock → code            |
-| A54 | Mẫu hóa đơn                              | MVP | Chờ duyệt (`a54-receipt.html`)                                                            | Chưa                                           | Duyệt mock → code            |
+| A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                                                            | Chưa                                           | Làm API → code               |
+| A54 | Mẫu hóa đơn                              | MVP | Đã duyệt (`a54-receipt.html`)                                                             | Chưa                                           | Làm API → code               |
 | A55 | Cấu hình hệ thống                        | V2  | Chưa có                                                                                   | Chưa                                           | Chờ                          |
 | A56 | Theme                                    | V2  | Chưa có                                                                                   | Chưa                                           | Chờ                          |
 | A57 | Module và feature flag                   | V2  | Chưa có                                                                                   | Chưa                                           | Chờ                          |
