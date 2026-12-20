@@ -252,3 +252,35 @@ describe('connection and theme', () => {
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 });
+
+describe('floor editor route', () => {
+  it('opens the read-only editor for a table reader while hiding it from settings navigation', async () => {
+    stubApi();
+    const viewer = userWith({
+      roleKey: 'viewer',
+      branchId: CENTER.id,
+      permissions: [PERMISSIONS.TABLE_VIEW],
+    });
+    rememberChoice(CENTER.id, 'pos', viewer);
+    renderApp({ user: viewer, route: ROUTES.floorEditor });
+    expect(await screen.findByRole('heading', { name: 'Thiết kế sơ đồ bàn' })).toBeVisible();
+    expect(await screen.findByText('Bạn chỉ có quyền xem sơ đồ bàn.')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Sơ đồ bàn và QR' })).toBeNull();
+  });
+
+  it('shows the settings link and editor tools to a branch manager', async () => {
+    stubApi();
+    const manager = userWith({
+      roleKey: 'manager',
+      branchId: CENTER.id,
+      permissions: [PERMISSIONS.TABLE_VIEW, PERMISSIONS.BRANCH_MANAGE],
+    });
+    rememberChoice(CENTER.id, 'admin', manager);
+    renderApp({ user: manager, route: ROUTES.floorEditor });
+    expect(await screen.findByRole('link', { name: 'Sơ đồ bàn và QR' })).toHaveAttribute(
+      'href',
+      ROUTES.floorEditor,
+    );
+    expect(await screen.findByRole('button', { name: '+ Khu vực' })).toBeEnabled();
+  });
+});

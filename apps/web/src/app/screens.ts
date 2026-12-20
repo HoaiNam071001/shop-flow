@@ -17,6 +17,7 @@ export type AdminScreen = {
   icon: IconProps['name'];
   href: string;
   permission: PermissionKey;
+  readPermission?: PermissionKey;
   /** Extra routes that belong to this screen (for example the edit form of a list). */
   prefix?: string;
   /** Which feature draws the screen. */
@@ -32,7 +33,8 @@ export type AdminPage =
   | 'productTypes'
   | 'categories'
   | 'modifierGroups'
-  | 'priceBooks';
+  | 'priceBooks'
+  | 'floorEditor';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -125,6 +127,16 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         href: ROUTES.branches,
         permission: PERMISSIONS.BRANCH_MANAGE,
         page: 'branches',
+      },
+      {
+        id: 'P02b',
+        label: 'floor.nav',
+        title: 'floor.title',
+        icon: 'grid',
+        href: ROUTES.floorEditor,
+        permission: PERMISSIONS.BRANCH_MANAGE,
+        readPermission: PERMISSIONS.TABLE_VIEW,
+        page: 'floorEditor',
       },
     ],
   },

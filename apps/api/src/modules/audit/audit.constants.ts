@@ -11,6 +11,7 @@ export const AUDIT_ACTIONS = {
   ORDER_TRANSFERRED: 'order.transfer',
   ORDER_MERGED: 'order.merge',
   ORDER_SPLIT: 'order.split',
+  FLOOR_PLAN_UPDATED: 'floor_plan.update',
   BRANCH_CREATED: 'branch.create',
   BRANCH_UPDATED: 'branch.update',
   BRANCH_DEACTIVATED: 'branch.deactivate',

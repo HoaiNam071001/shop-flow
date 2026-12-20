@@ -55,6 +55,9 @@ export function stubApi({ branches = [CENTER, DISTRICT], healthy = true }: Api =
       if (path === '/api/v1/branches') {
         return Promise.resolve(Response.json({ items: branches.map(branch), nextCursor: null }));
       }
+      if (path === `/api/v1/branches/${CENTER.id}/floor-plan`) {
+        return Promise.resolve(Response.json({ version: 0, zones: [], unassigned: [] }));
+      }
       if ([MODIFIER_GROUPS_PATH, PRODUCTS_PATH, PRODUCT_TYPES_PATH].includes(path)) {
         return Promise.resolve(Response.json({ items: [], nextCursor: null }));
       }

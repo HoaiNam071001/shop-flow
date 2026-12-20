@@ -27,7 +27,9 @@ export function InWorkspace(props: InWorkspaceProps): ReactNode {
   if (!pos && !found) {
     return <NotFound />;
   }
-  const permission = found ? found.screen.permission : posPermission();
+  const permission = found
+    ? (found.screen.readPermission ?? found.screen.permission)
+    : posPermission();
   if (!permissions.has(permission)) {
     return <Forbidden permission={permission} route={route} onSwitchAccount={onSignOut} />;
   }

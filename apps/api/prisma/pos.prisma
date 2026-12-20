@@ -36,6 +36,8 @@ model PosTable {
   branchId       String   @map("branch_id") @db.Uuid
   code           String
   zone           String?
+  zoneId         String?  @map("zone_id") @db.Uuid
+  layout         Json?
   seats          Int?
   sort           Int      @default(0)
   isActive       Boolean  @default(true) @map("is_active")
@@ -45,9 +47,11 @@ model PosTable {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
   orders       Order[]
+  floorZone    FloorZone?   @relation(fields: [zoneId], references: [id], onDelete: Restrict)
 
   @@unique([branchId, code], map: "uq_tables_branch_id_code")
   @@index([organizationId], map: "idx_tables_organization_id")
+  @@index([zoneId], map: "idx_tables_zone_id")
   @@map("tables")
 }
 

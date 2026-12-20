@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { OPEN_ORDER_STATUSES } from '@shopflow/contracts';
 
+import { notFound } from './order-errors';
 import { itemData } from './orders.rows';
 import { TableBusyError, type OrderChange } from './orders.types';
 
@@ -19,6 +20,25 @@ export function isUniqueViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION;
 }
 
+/** Locks a table against removal until its order assignment commits. */
+export async function lockOrderTable(
+  tx: Tx,
+  organizationId: string,
+  branchId: string,
+  tableId?: string | null,
+): Promise<void> {
+  if (!tableId) {
+    return;
+  }
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "tables" WHERE id = ${tableId}::uuid AND organization_id = ${organizationId}::uuid
+      AND branch_id = ${branchId}::uuid AND is_active
+    FOR SHARE`;
+  if (rows.length === 0) {
+    throw notFound('Table');
+  }
+}
+
 /** Writes one order change if the order is still at the expected version. */
 export async function writeChange(
   tx: Tx,
@@ -26,6 +46,16 @@ export async function writeChange(
   id: string,
   change: OrderChange,
 ): Promise<boolean> {
+  if (change.order.tableId) {
+    const order = await tx.order.findUnique({
+      where: { id, organizationId, version: change.expectedVersion },
+      select: { branchId: true },
+    });
+    if (!order) {
+      return false;
+    }
+    await lockOrderTable(tx, organizationId, order.branchId, change.order.tableId);
+  }
   const updated = await tx.order.updateMany({
     where: { id, organizationId, version: change.expectedVersion },
     data: { ...change.order, version: { increment: 1 } },

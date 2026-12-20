@@ -95,3 +95,14 @@ describe('screen table', () => {
     expect(findAdminScreen('#/productsx')).toBeUndefined();
   });
 });
+
+it('lists P02b in settings for managers and allows its direct route to table readers', () => {
+  const found = findAdminScreen(ROUTES.floorEditor);
+  expect(found?.screen).toMatchObject({
+    id: 'P02b',
+    permission: PERMISSIONS.BRANCH_MANAGE,
+    readPermission: PERMISSIONS.TABLE_VIEW,
+  });
+  expect(found?.group.title).toBe('nav.settings');
+  expect(adminGroupsFor(new Set([PERMISSIONS.TABLE_VIEW]))).toEqual([]);
+});

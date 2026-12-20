@@ -432,7 +432,8 @@ window.PLAN = (() => {
       {
         mocks: ['p02b-floor-editor.html', 'a51-table-qr.html'],
         docs: ['pos'],
-        note: 'Có API tạo/sửa bàn, chưa có màn web. Mock in QR (a51-table-qr.html) đã duyệt; chưa có API tạo mã QR theo bàn.',
+        routes: ['#/floor-editor'],
+        note: 'Đã code màn thiết kế sơ đồ (#/floor-editor): khu vực, kéo vẽ bàn, tường/cửa/quầy, hoàn tác, lưu cả sơ đồ trong một giao dịch. Còn in QR (a51-table-qr.html): chưa có API tạo mã QR theo bàn, chưa có màn in. POS (P02) chưa vẽ theo bố cục.',
       },
     ],
     [
@@ -595,8 +596,8 @@ window.PLAN = (() => {
           '9',
           'Thiết kế sơ đồ bàn và in QR',
           'Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR.',
-          'Code phần thiết kế; làm mock in QR.',
-          'todo',
+          'Lượt 1 xong: màn thiết kế sơ đồ. Lượt 2: in QR theo bàn.',
+          'doing',
           ['A51'],
         ),
         step(

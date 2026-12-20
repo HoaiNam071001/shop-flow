@@ -49,3 +49,6 @@ export * from './pos-orders';
 export * from './pos-bills';
 export * from './roles';
 export * from './staff';
+
+export * from './floor-cells';
+export * from './floor-plan';

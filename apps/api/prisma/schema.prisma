@@ -41,6 +41,7 @@ enum AttributeDataType {
 }
 
 model Organization {
+  floorZones     FloorZone[]
   posTables      PosTable[]
   orders         Order[]
   priceBooks     PriceBook[]
@@ -68,6 +69,8 @@ model Organization {
 }
 
 model Branch {
+  floorZones          FloorZone[]
+  floorPlanVersion    Int                  @default(0) @map("floor_plan_version")
   posTables           PosTable[]
   orders              Order[]
   orderSequences      OrderSequence[]

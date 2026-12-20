@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { type Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import {
   OPEN_ORDER_STATUSES,
   type CreateTable,
@@ -10,6 +10,8 @@ import {
 import { orConflict } from '@/common/errors/unique-conflict';
 import { PrismaService } from '@/prisma/prisma.service';
 
+import { advanceFloorVersion } from './floor-branch';
+import { ensureFloorZone, tableCells } from './floor-plan-rows';
 import { TableStore } from './tables.types';
 
 const DUPLICATE_CODE = 'A table with this code already exists in the branch';
@@ -30,11 +32,32 @@ function toTable(row: TableRow): PosTable {
     branchId: row.branchId,
     code: row.code,
     zone: row.zone,
+    zoneId: row.zoneId,
+    cells: tableCells(row.layout),
     seats: row.seats,
     sort: row.sort,
     isActive: row.isActive,
     openOrderId: row.orders.find((order) => order.splitFromId === null)?.id ?? null,
     openOrderIds: row.orders.map((order) => order.id),
+  };
+}
+
+async function legacyPatch(
+  tx: Prisma.TransactionClient,
+  scope: { organizationId: string; branchId: string },
+  current: Pick<TableRow, 'zone' | 'zoneId' | 'isActive'>,
+  input: UpdateTable,
+): Promise<Prisma.PosTableUncheckedUpdateInput> {
+  const name = input.zone === undefined ? current.zone : input.zone;
+  const zone = name === null ? null : await ensureFloorZone(tx, scope, name);
+  const changedActive = (input.isActive ?? current.isActive) !== current.isActive;
+  const zoneId = zone?.id ?? null;
+  const changedZone = current.zoneId !== zoneId;
+  return {
+    ...input,
+    zone: zone ? zone.name : null,
+    zoneId,
+    layout: changedZone || changedActive ? Prisma.DbNull : undefined,
   };
 }
 
@@ -68,14 +91,19 @@ export class TablesRepository extends TableStore {
   }
 
   async create(organizationId: string, branchId: string, input: CreateTable): Promise<PosTable> {
-    const row = await orConflict(
-      this.prisma.posTable.create({
-        data: { ...input, organizationId, branchId },
-        include: TABLE_INCLUDE,
+    const scope = { organizationId, branchId };
+    return orConflict(
+      this.prisma.$transaction(async (tx) => {
+        await advanceFloorVersion(tx, scope);
+        const zone = input.zone === null ? null : await ensureFloorZone(tx, scope, input.zone);
+        const row = await tx.posTable.create({
+          data: { ...input, ...scope, zone: zone?.name ?? null, zoneId: zone?.id ?? null },
+          include: TABLE_INCLUDE,
+        });
+        return toTable(row);
       }),
       DUPLICATE_CODE,
     );
-    return toTable(row);
   }
 
   async update(
@@ -84,14 +112,23 @@ export class TablesRepository extends TableStore {
     id: string,
     input: UpdateTable,
   ): Promise<PosTable | null> {
-    const found = await this.prisma.posTable.count({ where: { id, organizationId, branchId } });
-    if (found === 0) {
+    const scope = { organizationId, branchId };
+    const where = { id, ...scope };
+    if (!(await this.prisma.posTable.count({ where }))) {
       return null;
     }
-    const row = await orConflict(
-      this.prisma.posTable.update({ where: { id }, data: input, include: TABLE_INCLUDE }),
+    return orConflict(
+      this.prisma.$transaction(async (tx) => {
+        await advanceFloorVersion(tx, scope);
+        const current = await tx.posTable.findUnique({ where });
+        if (!current) {
+          return null;
+        }
+        const data = await legacyPatch(tx, scope, current, input);
+        const row = await tx.posTable.update({ where, data, include: TABLE_INCLUDE });
+        return toTable(row);
+      }),
       DUPLICATE_CODE,
     );
-    return toTable(row);
   }
 }

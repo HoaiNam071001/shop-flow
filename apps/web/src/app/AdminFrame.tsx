@@ -6,6 +6,7 @@ import { AdminShell } from '@/features/admin-shell';
 import { BranchesScreen } from '@/features/branches';
 import { Catalog } from '@/features/catalog';
 import { CategoriesScreen } from '@/features/categories';
+import { FloorEditorScreen } from '@/features/floor-editor';
 import { HealthBadge } from '@/features/health';
 import { ModifierGroupsScreen } from '@/features/modifier-groups';
 import { PriceBooksScreen } from '@/features/price-books';
@@ -78,10 +79,21 @@ function shellFor(props: AdminFrameProps): Frame {
 
 /** An admin screen inside the shell; `screen.page` in app/screens.ts says which feature draws it. */
 export function AdminFrame(props: AdminFrameProps): ReactNode {
-  const { route, user, token, permissions, found } = props;
+  const page = props.found.screen.page;
+  return page === 'floorEditor' ? floorScreen(props) : adminScreen(props, page);
+}
+
+function adminScreen(
+  props: AdminFrameProps,
+  page: Exclude<AdminScreen['page'], 'floorEditor'>,
+): ReactNode {
+  const { user, token } = props;
   const frame = shellFor(props);
-  const access = { token, userId: user.id, manage: permissions.has(PERMISSIONS.CATALOG_MANAGE) };
-  const page = found.screen.page;
+  const access = {
+    token,
+    userId: user.id,
+    manage: props.permissions.has(PERMISSIONS.CATALOG_MANAGE),
+  };
   switch (page) {
     case 'branches':
       return (
@@ -105,26 +117,32 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
     case 'products':
       return productScreen(props, frame, access.manage);
     case 'priceBooks':
-      return (
-        <PriceBooksScreen
-          route={route}
-          frame={frame}
-          access={{
-            ...access,
-            branches: props.branches,
-            currentBranch: props.branchId,
-            writeBranches: branchesForPermission(user, PERMISSIONS.CATALOG_MANAGE),
-            viewBranches: branchesForPermission(user, PERMISSIONS.MENU_VIEW),
-          }}
-        />
-      );
+      return priceScreen(props, frame, access);
     case 'catalog':
       return frame(null, <Catalog {...access} />);
-    default: {
-      const unknown: never = page;
-      return unknown;
-    }
+    default:
+      return page satisfies never;
   }
+}
+
+function priceScreen(
+  { route, branches, branchId, user }: AdminFrameProps,
+  frame: Frame,
+  access: { token: string; userId: string; manage: boolean },
+): ReactNode {
+  return (
+    <PriceBooksScreen
+      route={route}
+      frame={frame}
+      access={{
+        ...access,
+        branches,
+        currentBranch: branchId,
+        writeBranches: branchesForPermission(user, PERMISSIONS.CATALOG_MANAGE),
+        viewBranches: branchesForPermission(user, PERMISSIONS.MENU_VIEW),
+      }}
+    />
+  );
 }
 
 function productScreen(
@@ -157,5 +175,24 @@ function productScreen(
     <ProductDetailScreen key={route} id={id.data} access={access} frame={frame} />
   ) : (
     frame(null, <p>{t('products.notFound')}</p>)
+  );
+}
+
+function floorScreen(props: AdminFrameProps): ReactNode {
+  return (
+    <FloorEditorScreen
+      branchId={props.branchId}
+      token={props.token}
+      userId={props.user.id}
+      manage={props.permissions.has(PERMISSIONS.BRANCH_MANAGE)}
+      navigation={{ changeBranch: props.onBranchChange, signOut: props.onSignOut }}
+      frame={(actions, content, navigation) =>
+        shellFor({
+          ...props,
+          onBranchChange: navigation?.changeBranch ?? props.onBranchChange,
+          onSignOut: navigation?.signOut ?? props.onSignOut,
+        })(actions, content)
+      }
+    />
   );
 }

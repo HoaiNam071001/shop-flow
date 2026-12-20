@@ -4,6 +4,9 @@ import { AuditModule } from '@/modules/audit';
 import { CatalogModule } from '@/modules/catalog';
 import { PrismaModule } from '@/prisma/prisma.module';
 
+import { FloorPlanController } from './floor-plan.controller';
+import { FloorPlanRepository } from './floor-plan.repository';
+import { FloorPlanService } from './floor-plan.service';
 import { OrderAccess } from './order-access';
 import { OrderActionsController } from './order-actions.controller';
 import { OrderBillsController } from './order-bills.controller';
@@ -22,7 +25,13 @@ import { TableStore } from './tables.types';
 /** POS: tables and orders of a branch (docs/16-pos.md). */
 @Module({
   imports: [PrismaModule, CatalogModule, AuditModule],
-  controllers: [TablesController, OrdersController, OrderActionsController, OrderBillsController],
+  controllers: [
+    FloorPlanController,
+    TablesController,
+    OrdersController,
+    OrderActionsController,
+    OrderBillsController,
+  ],
   providers: [
     { provide: OrderStore, useClass: OrdersRepository },
     { provide: TableStore, useClass: TablesRepository },
@@ -32,6 +41,8 @@ import { TableStore } from './tables.types';
     OrderFlowService,
     OrderBillsService,
     TablesService,
+    FloorPlanRepository,
+    FloorPlanService,
   ],
 })
 export class PosModule {}

@@ -1,0 +1,20 @@
+model FloorZone {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  name           String   @db.VarChar(60)
+  width          Int      @default(17)
+  height         Int      @default(11)
+  sort           Int      @default(0)
+  decor          Json     @default("[]")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tables       PosTable[]
+
+  @@unique([branchId, name], map: "uq_floor_zones_branch_id_name")
+  @@index([organizationId], map: "idx_floor_zones_organization_id")
+  @@map("floor_zones")
+}

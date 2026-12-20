@@ -15,6 +15,7 @@ export const ROUTES = {
   priceBook: (id: string): string => `#/price-books/${id}`,
   createPriceBook: '#/price-books/new',
   branches: '#/branches',
+  floorEditor: '#/floor-editor',
   staff: '#/staff',
   roles: '#/roles',
   products: '#/products',

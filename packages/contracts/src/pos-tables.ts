@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { floorCellsSchema } from './floor-cells';
 import { cursorQuerySchema, pageSchema } from './pagination';
 
 export const TABLE_CODE_MAX_LENGTH = 20;
@@ -37,6 +38,8 @@ export const tableSchema = z.object({
   branchId: id,
   code: z.string(),
   zone: z.string().nullable(),
+  zoneId: id.nullable().optional(),
+  cells: floorCellsSchema.nullable().optional(),
   seats: z.number().int().nullable(),
   sort: z.number().int(),
   isActive: z.boolean(),

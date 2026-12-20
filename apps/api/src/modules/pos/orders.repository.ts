@@ -8,6 +8,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { orderCode } from './order-code';
 import {
   StaleWrite,
+  lockOrderTable,
   busyTable,
   isUniqueViolation,
   nextNumber,
@@ -86,6 +87,7 @@ export class OrdersRepository extends OrderStore {
   async create(input: NewOrder): Promise<OrderRecord> {
     try {
       const row = await this.prisma.$transaction(async (tx) => {
+        await lockOrderTable(tx, input.organizationId, input.branch.id, input.tableId);
         const seq = await nextNumber(tx, input.branch.id, input.day);
         return tx.order.create({
           data: {

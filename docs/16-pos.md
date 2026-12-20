@@ -53,6 +53,8 @@ Tiền tố `/api/v1`. Ngoài quyền ở cột phải, service kiểm tra chi n
 | `GET /branches`                             | Đăng nhập                                                        |
 | `GET /branches/:branchId/tables`            | `table.view`                                                     |
 | `POST`, `PATCH /branches/:branchId/tables`  | `branch.manage`                                                  |
+| `GET /branches/:branchId/floor-plan`        | `table.view`                                                     |
+| `PUT /branches/:branchId/floor-plan`        | `branch.manage`                                                  |
 | `GET /orders?branchId=`, `GET /orders/:id`  | `order.create`                                                   |
 | `POST /orders`                              | `order.create`                                                   |
 | `PATCH /orders/:id` (số khách, ghi chú)     | `order.edit`                                                     |
@@ -77,3 +79,10 @@ Quyền mới: `table.view`, `order.edit`, `order.send` (Phục vụ trở lên)
 - Web chưa hiện nút hủy đơn đã gửi bếp: session web chỉ có vai trò, chưa có danh sách quyền theo chi nhánh để biết người dùng có `order.void`.
 - Màn quản lý bàn và cấu hình VAT chi nhánh trên web (API bàn đã có; đổi `prices_include_tax` chưa có API).
 - Test tích hợp với DB thật trong CI (chung với các module khác).
+
+## Thiết kế sơ đồ bàn (A51, P02b)
+
+- Màn web `#/floor-editor` (nhóm Cấu hình, quyền `branch.manage`; người chỉ có `table.view` xem được ở chế độ chỉ xem).
+- Dữ liệu: bảng `floor_zones` (tên, số cột/hàng 1–60, `decor` jsonb là tường/cửa/quầy) và `tables.zone_id`, `tables.layout` (`{ cells: [x, y][] }`). Cột `tables.zone` (chuỗi) vẫn giữ và được đồng bộ theo tên khu vực để POS chạy như cũ; bỏ cột này ở một bước contract sau. Migration `20261226000000_floor_zones_layout` tạo khu vực từ các giá trị `zone` đang có.
+- `PUT /branches/:branchId/floor-plan` lưu cả sơ đồ trong một giao dịch và ghi audit. Bàn vắng trong payload: chưa từng có đơn thì xóa; từng có đơn thì `is_active=false`; đang có đơn mở thì 409 `CONFLICT` kèm mã bàn. Payload mang phiên bản đã đọc; lệch phiên bản → 409.
+- Chưa làm: in QR theo bàn (mock `a51-table-qr.html`), POS vẽ sơ đồ theo `layout`.
