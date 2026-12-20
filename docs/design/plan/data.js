@@ -399,11 +399,11 @@ window.PLAN = (() => {
       'MVP',
       'partial',
       'partial',
-      'Duyệt mock in QR → code',
+      'Code thiết kế sơ đồ và in QR',
       {
         mocks: ['p02b-floor-editor.html', 'a51-table-qr.html'],
         docs: ['pos'],
-        note: 'Có API tạo/sửa bàn, chưa có màn web. Mock in QR (a51-table-qr.html) chờ duyệt; chưa có API tạo mã QR theo bàn.',
+        note: 'Có API tạo/sửa bàn, chưa có màn web. Mock in QR (a51-table-qr.html) đã duyệt; chưa có API tạo mã QR theo bàn.',
       },
     ],
     ['A52', 'Trạm chế biến và máy in', 'MVP', 'none', 'no', 'Làm mock'],
