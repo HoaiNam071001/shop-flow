@@ -1,6 +1,7 @@
 import {
   type Order,
   type OrderChannel,
+  type OrderFlow,
   type OrderItem,
   type OrderItemModifier,
   type OrderStatus,
@@ -9,7 +10,13 @@ import {
 /** An order as stored, with the fields the API does not return. */
 export type OrderRecord = Order & { organizationId: string; lastBatch: number };
 
-export type BranchInfo = { id: string; code: string; timezone: string; pricesIncludeTax: boolean };
+export type BranchInfo = {
+  id: string;
+  code: string;
+  timezone: string;
+  pricesIncludeTax: boolean;
+  orderFlow: OrderFlow;
+};
 
 export type NewOrder = {
   organizationId: string;

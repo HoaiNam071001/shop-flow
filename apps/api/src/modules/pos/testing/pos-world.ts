@@ -1,4 +1,9 @@
-import { type ModifierGroup, type PosTable, type ProductScope } from '@shopflow/contracts';
+import {
+  type ModifierGroup,
+  type OrderFlow,
+  type PosTable,
+  type ProductScope,
+} from '@shopflow/contracts';
 
 import { type SellableItem } from '@/modules/catalog';
 import { nextTestId } from '@/modules/catalog/testing/test-ids';
@@ -18,7 +23,7 @@ export const EXTRA_SHOT = '0198d000-0000-7000-8000-000000000001';
 export const OAT_MILK = '0198d000-0000-7000-8000-000000000002';
 export const ICE_LEVEL_LESS = '0198d000-0000-7000-8000-000000000003';
 
-type WorldBranch = { organizationId: string; info: BranchInfo };
+type WorldBranch = { organizationId: string; info: Omit<BranchInfo, 'orderFlow'> };
 type WorldTable = PosTable & { organizationId: string };
 
 const extras: ModifierGroup = {
@@ -65,6 +70,7 @@ export class PosWorld {
     },
   ];
   readonly tables: WorldTable[] = [];
+  readonly orderFlows = new Map<string, OrderFlow>();
   readonly clientIds = new Map<string, string>();
   readonly saleScopes = new Map<string, ProductScope>();
   readonly sellables: SellableItem[] = [

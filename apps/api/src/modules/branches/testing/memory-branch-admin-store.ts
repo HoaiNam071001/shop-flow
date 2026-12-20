@@ -1,4 +1,9 @@
-import { type BranchDetail, type CreateBranch, type UpdateBranch } from '@shopflow/contracts';
+import {
+  DEFAULT_ORDER_FLOW,
+  type BranchDetail,
+  type CreateBranch,
+  type UpdateBranch,
+} from '@shopflow/contracts';
 
 import {
   BranchAdminStore,
@@ -13,11 +18,15 @@ type Stored = BranchDetail & { organizationId: string; openOrders: number };
 export class MemoryBranchAdminStore extends BranchAdminStore {
   readonly rows: Stored[] = [];
 
-  seed(row: Partial<Stored> & Pick<Stored, 'id' | 'code' | 'organizationId'>): void {
+  seed({
+    orderFlow = structuredClone(DEFAULT_ORDER_FLOW),
+    ...row
+  }: Partial<Stored> & Pick<Stored, 'id' | 'code' | 'organizationId'>): void {
     this.rows.push({
       name: row.code,
       timezone: 'Asia/Ho_Chi_Minh',
       pricesIncludeTax: true,
+      orderFlow,
       address: null,
       businessDayCutoff: '04:00',
       openingHours: null,

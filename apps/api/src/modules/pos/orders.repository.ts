@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { type Prisma } from '@prisma/client';
 import { OPEN_ORDER_STATUSES } from '@shopflow/contracts';
 
+import { readBranchOrderFlow } from '@/modules/branches';
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { orderCode } from './order-code';
@@ -34,10 +35,11 @@ export class OrdersRepository extends OrderStore {
   }
 
   async branch(organizationId: string, branchId: string): Promise<BranchInfo | null> {
-    return this.prisma.branch.findFirst({
+    const row = await this.prisma.branch.findFirst({
       where: { id: branchId, organizationId },
-      select: { id: true, code: true, timezone: true, pricesIncludeTax: true },
+      select: { id: true, code: true, timezone: true, pricesIncludeTax: true, orderFlow: true },
     });
+    return row ? { ...row, orderFlow: readBranchOrderFlow(branchId, row.orderFlow) } : null;
   }
 
   async tableIsUsable(organizationId: string, branchId: string, tableId: string): Promise<boolean> {

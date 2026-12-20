@@ -16,31 +16,76 @@ export type OrderChannel = (typeof ORDER_CHANNELS)[number];
  * docs/04-data-model.md §4. `paid` and `refunded` arrive with payments (week 5).
  * `merged`: the order's lines moved into another order (`mergedIntoId`); it is closed.
  */
-export const ORDER_STATUSES = [
+export const ORDER_FLOW_SEQUENCE = [
   'draft',
   'confirmed',
   'in_progress',
   'ready',
   'served',
   'paid',
-  'cancelled',
-  'refunded',
-  'merged',
 ] as const;
+
+export const ORDER_STATUSES = [...ORDER_FLOW_SEQUENCE, 'cancelled', 'refunded', 'merged'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-/** Allowed status changes. Anything not listed is refused with 409. */
-export const ORDER_STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
-  draft: ['confirmed', 'cancelled'],
-  confirmed: ['in_progress', 'cancelled'],
-  in_progress: ['ready'],
-  ready: ['served'],
-  served: ['paid'],
-  paid: ['refunded'],
-  cancelled: [],
-  refunded: [],
-  merged: [],
+export const KITCHEN_STEPS = ['in_progress', 'ready'] as const;
+export const ORDER_FLOW_OPTIONAL_STEPS = [...KITCHEN_STEPS, 'served'] as const;
+
+export const orderFlowSchema = z
+  .object({ optionalSteps: z.array(z.enum(ORDER_FLOW_OPTIONAL_STEPS)) })
+  .strict()
+  .superRefine(({ optionalSteps }, ctx) => {
+    if (new Set(optionalSteps).size !== optionalSteps.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['optionalSteps'],
+        message: 'Optional order steps cannot contain duplicates',
+      });
+    }
+    const kitchenSteps = KITCHEN_STEPS.filter((step) => optionalSteps.includes(step));
+    if (kitchenSteps.length > 0 && kitchenSteps.length < KITCHEN_STEPS.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['optionalSteps'],
+        message: 'in_progress and ready must be enabled or disabled together',
+      });
+    }
+  });
+
+export type OrderFlow = z.infer<typeof orderFlowSchema>;
+export const DEFAULT_ORDER_FLOW: OrderFlow = {
+  optionalSteps: [...ORDER_FLOW_OPTIONAL_STEPS],
 };
+
+export function isOrderStatusEnabled(flow: OrderFlow, status: OrderStatus): boolean {
+  return ORDER_FLOW_OPTIONAL_STEPS.every(
+    (step) => step !== status || flow.optionalSteps.includes(step),
+  );
+}
+
+export function orderTransitions(flow: OrderFlow): Record<OrderStatus, readonly OrderStatus[]> {
+  // Start at the current position even if a branch has since disabled that step.
+  const next = (status: (typeof ORDER_FLOW_SEQUENCE)[number]): OrderStatus[] =>
+    ORDER_FLOW_SEQUENCE.slice(ORDER_FLOW_SEQUENCE.indexOf(status) + 1)
+      .filter((step) => isOrderStatusEnabled(flow, step))
+      .slice(0, 1);
+
+  return {
+    draft: [...next('draft'), 'cancelled'],
+    confirmed: [...next('confirmed'), 'cancelled'],
+    in_progress: next('in_progress'),
+    ready: next('ready'),
+    served: next('served'),
+    paid: ['refunded'],
+    cancelled: [],
+    refunded: [],
+    merged: [],
+  };
+}
+
+/** Allowed status changes for the default branch configuration. */
+export const ORDER_STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> =
+  orderTransitions(DEFAULT_ORDER_FLOW);
 
 /** An order still being worked on. A table has at most one open order besides split bills. */
 export const OPEN_ORDER_STATUSES = [

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { type Branch } from '@shopflow/contracts';
 
 import { PrismaService } from '@/prisma/prisma.service';
 
-import { BranchStore, type BranchFilter } from './branches.types';
+import { readBranchOrderFlow } from './branch-order-flow';
+import { BranchStore, type BranchFilter, type BranchListItem } from './branches.types';
 
 const BRANCH_SELECT = {
   id: true,
@@ -12,6 +12,7 @@ const BRANCH_SELECT = {
   address: true,
   timezone: true,
   pricesIncludeTax: true,
+  orderFlow: true,
 } as const;
 
 @Injectable()
@@ -21,8 +22,8 @@ export class BranchesRepository extends BranchStore {
   }
 
   /** Active branches ordered by code. */
-  list(filter: BranchFilter): Promise<Branch[]> {
-    return this.prisma.branch.findMany({
+  async list(filter: BranchFilter): Promise<BranchListItem[]> {
+    const rows = await this.prisma.branch.findMany({
       where: {
         organizationId: filter.organizationId,
         isActive: true,
@@ -33,5 +34,9 @@ export class BranchesRepository extends BranchStore {
       orderBy: { code: 'asc' },
       take: filter.take,
     });
+    return rows.map(({ orderFlow, ...row }) => ({
+      ...row,
+      orderFlow: readBranchOrderFlow(row.id, orderFlow),
+    }));
   }
 }

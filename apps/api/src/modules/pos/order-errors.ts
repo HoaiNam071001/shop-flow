@@ -12,6 +12,11 @@ export const conflict = (message: string, details?: unknown): AppError =>
 export const invalid = (message: string, details?: unknown): AppError =>
   new AppError(ERROR_CODES.VALIDATION_FAILED, message, { status: HttpStatus.BAD_REQUEST, details });
 
+export const stepDisabled = (): AppError =>
+  new AppError(ERROR_CODES.ORDER_STEP_DISABLED, 'This order step is disabled at the branch', {
+    status: HttpStatus.CONFLICT,
+  });
+
 /** The client edited an order someone else changed since: it must reload, never overwrite. */
 export const staleVersion = (currentVersion?: number): AppError =>
   new AppError(ERROR_CODES.ORDER_VERSION_CONFLICT, 'The order was changed by someone else', {

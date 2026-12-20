@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { branchSchema } from './branches';
 import { cursorQuerySchema, pageSchema } from './pagination';
+import { DEFAULT_ORDER_FLOW, orderFlowSchema } from './pos-orders';
 
 /** A50 Chi nhánh: the admin view of a branch, its settings and its life cycle. */
 
@@ -43,10 +44,13 @@ const branchFields = z
     businessDayCutoff: clockTimeSchema,
     pricesIncludeTax: z.boolean(),
     openingHours: openingHoursSchema,
+    orderFlow: orderFlowSchema,
   })
   .strict();
 
-export const createBranchSchema = branchFields;
+export const createBranchSchema = branchFields.extend({
+  orderFlow: orderFlowSchema.default(DEFAULT_ORDER_FLOW),
+});
 /** `code` can change only while the branch has no order: it prefixes every order code. */
 export const updateBranchSchema = branchFields.partial().strict();
 
@@ -82,8 +86,8 @@ export type BranchTimezone = (typeof BRANCH_TIMEZONES)[number];
 export type BranchStatusFilter = (typeof BRANCH_STATUSES)[number];
 export type OpeningSlot = z.infer<typeof openingSlotSchema>;
 export type OpeningHours = z.infer<typeof openingHoursSchema>;
-export type CreateBranch = z.infer<typeof createBranchSchema>;
+export type CreateBranch = z.input<typeof createBranchSchema>;
 export type UpdateBranch = z.infer<typeof updateBranchSchema>;
-export type BranchDetail = z.infer<typeof branchDetailSchema>;
+export type BranchDetail = z.input<typeof branchDetailSchema>;
 export type BranchAdminQuery = z.infer<typeof branchAdminQuerySchema>;
 export type BranchConflict = z.infer<typeof branchConflictSchema>;

@@ -18,9 +18,9 @@ Kế hoạch: [02-features-roadmap.md](02-features-roadmap.md) tuần 3, [03-arc
 
 ### Vòng đời đơn
 
-`draft → confirmed → in_progress → ready → served → paid`, nhánh phụ `draft|confirmed → cancelled`, `paid → refunded`. Bảng chuyển trạng thái là dữ liệu: `ORDER_STATUS_TRANSITIONS` trong `packages/contracts/src/pos-orders.ts`. `paid`/`refunded` chờ tuần 5 (thanh toán).
+`draft → confirmed → in_progress → ready → served → paid` là luồng mặc định, với nhánh `draft|confirmed → cancelled` và `paid → refunded`. Cấu hình `orderFlow.optionalSteps` của chi nhánh bật hoặc tắt cặp bước bếp (`in_progress`, `ready`) và bước phục vụ (`served`). Khi tắt bếp, đơn đi từ `confirmed` sang `served` nếu bước phục vụ bật. Đơn đang ở một bước vừa tắt đi tiếp đến bước bật kế tiếp. API trả 409 `ORDER_STEP_DISABLED` khi yêu cầu chuyển vào bước đã tắt. `paid`/`refunded` chờ tuần 5 (thanh toán).
 
-- Món mới ở trạng thái `pending`. "Gửi bếp" chuyển mọi món `pending` sang `sent` với số đợt kế tiếp (1, 2...), và đưa đơn `draft` sang `confirmed`.
+- Món mới ở trạng thái `pending`. Gửi đơn chuyển mọi món `pending` sang `sent` với số đợt kế tiếp (1, 2...) và đưa đơn `draft` sang `confirmed` ở mọi chi nhánh.
 - Chỉ sửa/xóa được món `pending`. Món đã gửi chỉ hủy theo cả đơn (cần `order.void`).
 - Mỗi bàn chỉ có một đơn đang mở: index duy nhất một phần `uq_orders_open_table`. Mở bàn đang bận → 409 `CONFLICT`, `details.openOrderId` là đơn đang mở.
 - `clientId` (UUID do client sinh) làm tạo đơn idempotent: gửi lại cùng `clientId` trả đơn cũ.

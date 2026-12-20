@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ORDER_FLOW,
   ERROR_CODES,
   branchDetailPageSchema,
   branchDetailSchema,
@@ -49,12 +50,23 @@ describe('A50 branches: list and create', () => {
   it('when the owner adds a branch then the code is upper-cased and the change is audited', async () => {
     const { server, audit } = await startBranches();
     const created = await request(server).post('/branches').send(newBranch).expect(201);
+    expect(created.body).toMatchObject({ orderFlow: DEFAULT_ORDER_FLOW });
     expect(branchDetailSchema.parse(created.body)).toMatchObject({
       code: 'TD',
       openingHours: hours,
       isActive: true,
     });
     expect(audit).toHaveBeenCalledWith(expect.objectContaining({ action: 'branch.create' }));
+  });
+
+  it('creates a branch with an explicitly configured order flow', async () => {
+    const { server } = await startBranches();
+    const orderFlow = { optionalSteps: [] };
+    const created = await request(server)
+      .post('/branches')
+      .send({ ...newBranch, orderFlow })
+      .expect(201);
+    expect(created.body).toMatchObject({ orderFlow });
   });
 
   it('when the code is taken then the conflict names the branch that uses it', async () => {
@@ -81,6 +93,44 @@ describe('A50 branches: list and create', () => {
 });
 
 describe('A50 branches: edit and life cycle', () => {
+  it('validates, saves and audits order flow changes within the manager branch', async () => {
+    const { server, audit } = await startBranches();
+    const path = `/branches/${BRANCH_TT}`;
+    const orderFlow = { optionalSteps: ['served'] };
+    const invalid = await request(server)
+      .patch(path)
+      .set('x-test-role', 'manager')
+      .send({ orderFlow: { optionalSteps: ['in_progress'] } })
+      .expect(400);
+    expect(errorResponseSchema.parse(invalid.body).error).toMatchObject({
+      code: ERROR_CODES.VALIDATION_FAILED,
+      details: [expect.objectContaining({ path: 'orderFlow.optionalSteps' })],
+    });
+    expect(audit).not.toHaveBeenCalled();
+
+    const updated = await request(server)
+      .patch(path)
+      .set('x-test-role', 'manager')
+      .send({ orderFlow })
+      .expect(200);
+    expect(updated.body).toMatchObject({ orderFlow });
+    expect(audit.mock.lastCall?.[0]).toMatchObject({
+      action: 'branch.update',
+      branchId: BRANCH_TT,
+      before: { orderFlow: DEFAULT_ORDER_FLOW },
+      after: { orderFlow },
+    });
+
+    await request(server).patch(path).send({ name: 'Mới' }).expect(200);
+    const listed = await request(server).get('/branches/manage').expect(200);
+    expect(branchDetailPageSchema.parse(listed.body).items).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: BRANCH_TT, orderFlow }),
+        expect.objectContaining({ id: BRANCH_Q7, orderFlow: DEFAULT_ORDER_FLOW }),
+      ]),
+    );
+  });
+
   it('when a manager edits their branch then it saves; another branch is not found', async () => {
     const { server } = await startBranches();
     const edited = await request(server)

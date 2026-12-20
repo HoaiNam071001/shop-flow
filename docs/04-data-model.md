@@ -156,6 +156,8 @@ Quyết định: quản lý chi nhánh **tạo được món riêng nhưng phả
 
 ## 4. Vòng đời đơn hàng (state machine)
 
+`branches.order_flow` là JSONB bắt buộc, mặc định `{"optionalSteps":["in_progress","ready","served"]}`. Cấu hình này dùng để tính bước kế tiếp của đơn theo chi nhánh. Chi nhánh có thể bật hoặc tắt cặp bước bếp (`in_progress`, `ready`) và bước `served`. Sơ đồ dưới đây là luồng mặc định.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Draft

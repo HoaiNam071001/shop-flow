@@ -12,6 +12,7 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { BranchAdminStore, type BranchAdminFilter, type BranchRef } from './branch-admin.types';
+import { readBranchOrderFlow } from './branch-order-flow';
 
 const SELECT = {
   id: true,
@@ -22,15 +23,21 @@ const SELECT = {
   address: true,
   businessDayCutoff: true,
   openingHours: true,
+  orderFlow: true,
   isActive: true,
   orders: { select: { id: true }, take: 1 },
 } satisfies Prisma.BranchSelect;
 
 type Row = Prisma.BranchGetPayload<{ select: typeof SELECT }>;
 
-function toDetail({ orders, openingHours, ...row }: Row): BranchDetail {
+function toDetail({ orders, openingHours, orderFlow, ...row }: Row): BranchDetail {
   const hours = openingHoursSchema.safeParse(openingHours);
-  return { ...row, openingHours: hours.success ? hours.data : null, codeLocked: orders.length > 0 };
+  return {
+    ...row,
+    openingHours: hours.success ? hours.data : null,
+    orderFlow: readBranchOrderFlow(row.id, orderFlow),
+    codeLocked: orders.length > 0,
+  };
 }
 
 /** `undefined` leaves the column alone; an empty address is stored as NULL. */
@@ -111,6 +118,7 @@ export class BranchAdminRepository extends BranchAdminStore {
         businessDayCutoff: input.businessDayCutoff,
         pricesIncludeTax: input.pricesIncludeTax,
         openingHours: toJson(input.openingHours),
+        orderFlow: input.orderFlow,
       },
       select: SELECT,
     });

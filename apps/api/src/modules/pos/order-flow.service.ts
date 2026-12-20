@@ -1,23 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ORDER_STATUS_TRANSITIONS,
   PERMISSIONS,
   isOrderOpen,
+  isOrderStatusEnabled,
+  orderTransitions,
   type CancelOrder,
   type ChangeOrderStatus,
   type Order,
+  type OrderFlow,
   type OrderStatus,
   type PermissionKey,
 } from '@shopflow/contracts';
 
 import { AUDIT_ACTIONS, AuditService, type AuditAction } from '@/modules/audit';
-import { type AuthContext } from '@/modules/auth';
+import { hasPermission, type AuthContext } from '@/modules/auth';
 
 import { OrderAccess } from './order-access';
-import { conflict } from './order-errors';
+import { conflict, notFound, stepDisabled } from './order-errors';
 import { orderTotals, sendChange } from './order-lines';
 import { toOrder } from './orders.mapper';
-import { type OrderRecord } from './orders.types';
+import { OrderStore, type OrderRecord } from './orders.types';
 
 /**
  * Statuses this endpoint may set, with the permission each needs. `confirmed` comes from sending,
@@ -28,6 +30,7 @@ const STATUS_PERMISSIONS: Partial<Record<OrderStatus, PermissionKey>> = {
   ready: PERMISSIONS.KITCHEN_UPDATE,
   served: PERMISSIONS.ORDER_SEND,
 };
+const STATUS_CHANGE_PERMISSIONS = Object.values(STATUS_PERMISSIONS);
 
 /** Who may cancel from which status: a draft is the cashier's to drop, a sent order needs a void. */
 const CANCEL_PERMISSIONS: Partial<Record<OrderStatus, PermissionKey>> = {
@@ -40,6 +43,7 @@ export class OrderFlowService {
   constructor(
     private readonly access: OrderAccess,
     private readonly audit: AuditService,
+    private readonly store: OrderStore,
   ) {}
 
   /** Sends every pending line as the next batch. A draft becomes confirmed. */
@@ -66,8 +70,17 @@ export class OrderFlowService {
     if (!permission) {
       throw conflict(`An order cannot be set to "${input.status}" this way`);
     }
-    const order = await this.access.loadAt(auth, id, input.version, permission);
-    this.assertTransition(order, input.status);
+    // A caller with status access in this branch can learn that a step is disabled.
+    const order = await this.access.load(auth, id, ...STATUS_CHANGE_PERMISSIONS);
+    const flow = await this.branchFlow(order);
+    if (!isOrderStatusEnabled(flow, input.status)) {
+      throw stepDisabled();
+    }
+    if (!hasPermission(auth, permission, order.branchId)) {
+      throw notFound('Order');
+    }
+    this.access.assertVersion(order, input.version);
+    this.assertTransition(flow, order, input.status);
     const saved = await this.access.commit(auth, order, {
       expectedVersion: order.version,
       order: { ...orderTotals(order.items, order.pricesIncludeTax), status: input.status },
@@ -86,7 +99,7 @@ export class OrderFlowService {
       throw conflict(`A ${peek.status} order cannot be cancelled`);
     }
     const order = await this.access.loadAt(auth, id, input.version, permission);
-    this.assertTransition(order, 'cancelled');
+    this.assertTransition(await this.branchFlow(order), order, 'cancelled');
     const saved = await this.access.commit(auth, order, {
       expectedVersion: order.version,
       order: {
@@ -106,8 +119,16 @@ export class OrderFlowService {
     return toOrder(saved);
   }
 
-  private assertTransition(order: OrderRecord, to: OrderStatus): void {
-    if (!ORDER_STATUS_TRANSITIONS[order.status].includes(to)) {
+  private async branchFlow(order: OrderRecord): Promise<OrderFlow> {
+    const branch = await this.store.branch(order.organizationId, order.branchId);
+    if (!branch) {
+      throw notFound('Branch');
+    }
+    return branch.orderFlow;
+  }
+
+  private assertTransition(flow: OrderFlow, order: OrderRecord, to: OrderStatus): void {
+    if (!orderTransitions(flow)[order.status].includes(to)) {
       throw conflict(`An order cannot go from "${order.status}" to "${to}"`);
     }
   }

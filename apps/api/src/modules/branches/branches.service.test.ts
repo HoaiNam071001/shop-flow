@@ -1,3 +1,4 @@
+import { DEFAULT_ORDER_FLOW } from '@shopflow/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { type AuthContext } from '@/modules/auth';
@@ -13,6 +14,7 @@ const branch = (code: string) => ({
   name: code,
   timezone: 'Asia/Ho_Chi_Minh',
   pricesIncludeTax: true,
+  orderFlow: DEFAULT_ORDER_FLOW,
 });
 
 function setup(branchId: string | null) {

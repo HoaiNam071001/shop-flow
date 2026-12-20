@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { type Branch, type CursorQuery } from '@shopflow/contracts';
+import { type CursorQuery } from '@shopflow/contracts';
 
 import { type AuthContext } from '@/modules/auth';
 
-import { BranchStore } from './branches.types';
+import { BranchStore, type BranchListItem } from './branches.types';
 
-export type BranchPage = { items: Branch[]; nextCursor: string | null };
+export type BranchPage = { items: BranchListItem[]; nextCursor: string | null };
 
 /**
  * Active branches the caller works in: every branch of the organization for an organization-wide

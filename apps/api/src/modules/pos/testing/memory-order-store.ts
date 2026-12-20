@@ -1,4 +1,4 @@
-import { isOrderOpen, type OrderItem } from '@shopflow/contracts';
+import { DEFAULT_ORDER_FLOW, isOrderOpen, type OrderItem } from '@shopflow/contracts';
 
 import { orderCode } from '@/modules/pos/order-code';
 import {
@@ -30,7 +30,8 @@ export class MemoryOrderStore extends OrderStore {
     const found = this.world.branches.find(
       (b) => b.info.id === branchId && b.organizationId === organizationId,
     );
-    return Promise.resolve(found ? structuredClone(found.info) : null);
+    const orderFlow = this.world.orderFlows.get(branchId) ?? DEFAULT_ORDER_FLOW;
+    return Promise.resolve(found ? structuredClone({ ...found.info, orderFlow }) : null);
   }
 
   tableIsUsable(organizationId: string, branchId: string, tableId: string): Promise<boolean> {
