@@ -12,6 +12,7 @@ const ManageLink = (() => {
     station: { label: 'Quản lý trạm chế biến', code: 'A52', href: null },
     product: { label: 'Quản lý sản phẩm', code: 'A12', href: 'a12-products.html' },
     priceBook: { label: 'Quản lý bảng giá', code: 'A15', href: 'a15-price-books.html' },
+    floorZone: { label: 'Quản lý khu vực', code: 'A51', href: 'p02b-floor-editor.html' },
   };
 
   const esc = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')

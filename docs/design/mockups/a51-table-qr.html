@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A51 In QR bàn · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="step1.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="manage-link.css" />
+    <link rel="stylesheet" href="a15.css" />
+    <link rel="stylesheet" href="a51.css" />
+  </head>
+  <body>
+    <div class="admin" id="app">
+      <header class="chrome">
+        <button class="icon-btn" type="button" id="menu" aria-label="Hiện hoặc ẩn thanh bên" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <div class="branch-btn" id="chrome-branch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6" /></svg>
+          <span>CN Trung tâm</span>
+        </div>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <div class="me"><span class="avatar" aria-hidden="true">L</span><div><b>Nguyễn Thị Lan</b><div class="hint">Chủ cửa hàng</div></div></div>
+      </header>
+      <aside id="nav" aria-label="Điều hướng quản trị">
+        <div class="group">Hàng hóa</div>
+        <a href="a12-products.html">Sản phẩm</a>
+        <a href="a11-categories.html">Danh mục</a>
+        <a href="a10-product-types.html">Loại mặt hàng</a>
+        <a href="a14-option-groups.html">Nhóm tùy chọn</a>
+        <a href="a15-price-books.html">Bảng giá</a>
+        <div class="group">Nhân sự</div>
+        <a href="a40-staff.html">Nhân viên</a>
+        <a href="a41-roles.html">Vai trò và quyền</a>
+        <div class="group">Cấu hình</div>
+        <a href="a50-branches.html">Chi nhánh</a>
+        <a href="p02b-floor-editor.html">Sơ đồ bàn</a>
+        <a href="a51-table-qr.html" aria-current="page">In QR bàn</a>
+      </aside>
+      <main>
+        <header class="toolbar">
+          <div><nav class="crumbs" aria-label="Đường dẫn">Cấu hình / <a href="p02b-floor-editor.html">Sơ đồ bàn</a> / In QR bàn</nav><h1 tabindex="-1">In QR bàn</h1></div>
+          <div class="actions">
+            <a class="btn sm secondary" href="p02b-floor-editor.html">Về sơ đồ bàn</a>
+            <button type="button" class="btn sm secondary" id="pdf">Tải PDF</button>
+            <button type="button" class="btn sm primary" id="print">In</button>
+          </div>
+        </header>
+        <div class="content">
+          <p class="alert warning section-head" id="qr-off" role="status" hidden>
+            <span>Gọi món bằng QR đang tắt ở chi nhánh này. Khách quét mã sẽ thấy trang “Chưa mở gọi món”.</span>
+            <button type="button" class="btn sm secondary" id="turn-on">Bật gọi món QR</button>
+          </p>
+          <div id="loading" class="surface skeleton" role="status" hidden><span></span><span></span><span></span><p class="sr-only">Đang tải danh sách bàn…</p></div>
+          <div id="load-error" class="alert danger section-head" role="alert" hidden>Không tải được danh sách bàn.<button type="button" class="btn sm secondary" id="retry">Thử lại</button></div>
+          <div id="empty" class="empty" role="status" hidden>Chi nhánh chưa có bàn. <a href="p02b-floor-editor.html" class="link">Vẽ sơ đồ bàn</a> trước khi in QR.</div>
+          <div class="layout" id="layout">
+            <section class="surface fields" aria-labelledby="pick-title">
+              <div class="section-head"><h2 id="pick-title">Chọn bàn</h2><span class="hint" id="pick-count" role="status"></span></div>
+              <div class="form-grid">
+                <div class="field"><label for="zone">Khu vực</label><select id="zone" data-manage="floorZone"></select></div>
+                <div class="field"><label for="search">Mã bàn</label><input type="search" id="search" placeholder="Tìm theo mã bàn" /></div>
+              </div>
+              <label class="switch"><input type="checkbox" id="all" /> Chọn tất cả bàn đang hiện</label>
+              <p class="alert danger" id="limit" role="alert" hidden></p>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Danh sách bàn">
+                <table>
+                  <thead><tr><th scope="col"><span class="sr-only">Chọn</span></th><th scope="col">Bàn</th><th scope="col">Khu vực</th><th scope="col">Mã QR</th><th scope="col">Thao tác</th></tr></thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+              <p class="hint">Địa chỉ trang gọi món: <code id="base-url"></code>, lấy từ cấu hình chi nhánh. Mỗi bàn có một mã riêng, không đoán được.</p>
+            </section>
+            <section class="surface fields" aria-labelledby="tpl-title">
+              <div class="section-head"><h2 id="tpl-title">Mẫu in</h2><span class="hint" id="sheet-count" role="status"></span></div>
+              <div class="form-grid">
+                <div class="field"><label for="paper">Khổ giấy</label><select id="paper" data-system-enum></select></div>
+                <div class="field"><label for="title">Tiêu đề</label><input id="title" maxlength="40" /></div>
+                <div class="field"><label for="line">Dòng hướng dẫn</label><input id="line" maxlength="60" /></div>
+                <div class="field"><label for="wifi">Wi-Fi (tùy chọn)</label><input id="wifi" maxlength="60" placeholder="Tên mạng / mật khẩu" /></div>
+              </div>
+              <div class="checks">
+                <label class="switch"><input type="checkbox" id="logo" checked /> Hiện logo cửa hàng</label>
+                <label class="switch"><input type="checkbox" id="code" checked /> Hiện mã bàn dưới QR</label>
+              </div>
+              <div class="sheet-wrap"><div class="sheet" id="sheet" aria-label="Xem trước trang in"></div></div>
+              <p class="hint">Mã QR trong bản mẫu chỉ minh họa. Bản thật mã hóa địa chỉ trang gọi món của từng bàn.</p>
+            </section>
+          </div>
+        </div>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="loading" aria-pressed="false">Đang tải</button>
+          <button type="button" data-preview="error" aria-pressed="false">Lỗi tải</button>
+          <button type="button" data-preview="empty" aria-pressed="false">Chưa có bàn</button>
+          <button type="button" data-preview="off" aria-pressed="false">QR đang tắt</button>
+          <button type="button" data-preview="many" aria-pressed="false">Quá 100 bàn</button>
+        </div>
+      </div>
+      <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
+    </div>
+    <dialog id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <header><h2 id="confirm-title"></h2></header>
+      <p class="dialog-body" id="confirm-text"></p>
+      <footer><button type="button" class="btn sm secondary" data-close autofocus>Hủy</button><button type="button" class="btn sm danger" id="confirm-ok">Tạo lại mã</button></footer>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="manage-link.js"></script>
+    <script src="a51.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>

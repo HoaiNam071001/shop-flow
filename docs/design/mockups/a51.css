@@ -1,0 +1,29 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.layout[hidden] { display: none; }
+.checks { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+code { font: var(--type-caption); padding: 0 var(--space-1); background: var(--bg-subtle); border-radius: var(--radius-sm); }
+.link { color: var(--accent-text); text-decoration: underline; }
+td.num-col { white-space: nowrap; }
+.badge.has { background: var(--success-subtle); color: var(--success-text); }
+.badge.none { background: var(--warning-subtle); color: var(--warning-text); }
+.sheet-wrap { overflow: auto; padding: var(--space-3); background: var(--bg-subtle); border-radius: var(--radius-md); }
+.sheet {
+  --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-2);
+  width: 100%; max-width: var(--size-card-wide); margin-inline: auto; padding: var(--space-3);
+  background: #fff; color: #111; border: var(--size-border) solid var(--border); box-shadow: var(--shadow-popover);
+}
+.sheet.tent { --cols: 1; max-width: var(--size-card); }
+.qr-card {
+  display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-3); text-align: center;
+  border: var(--size-border) dashed #888; border-radius: var(--radius-sm); min-width: 0;
+}
+.qr-card b { font: var(--type-body-strong); }
+.qr-card small { font: var(--type-caption); color: #444; overflow-wrap: anywhere; }
+.qr-card .mark { width: var(--size-control-md); height: var(--size-control-md); display: grid; place-items: center; background: #111; color: #fff; border-radius: var(--radius-sm); font: var(--type-label); }
+.qr-card svg { width: 60%; max-width: var(--size-card); height: auto; shape-rendering: crispEdges; }
+.qr-card .code { font: var(--type-headline); }
+.sheet-page { grid-column: 1 / -1; text-align: center; color: #666; font: var(--type-caption); }
+@media (max-width: 64rem) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media print { .admin > :not(main), .toolbar, .layout > :first-child, .layout > :last-child > :not(.sheet-wrap) { display: none !important; } }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
+.qr-card svg { stroke: none; fill: #111; }

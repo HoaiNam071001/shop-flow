@@ -17,6 +17,7 @@ Danh sách cố định của hệ thống, như trạng thái bán, FEFO/FIFO, 
 | `station` | A52 · Trạm chế biến | Chưa có |
 | `product` | A12 · Danh sách sản phẩm | [Có](a12-products.html) |
 | `priceBook` | A15 · Bảng giá | [Có](a15-price-books.html) |
+| `floorZone` | A51 · Khu vực của sơ đồ bàn | [Có](p02b-floor-editor.html) |
 
 Thêm một dòng `{ label, code, href }` vào `MANAGE` trong [manage-link.js](manage-link.js). Nạp `manage-link.css` và `manage-link.js`, đặt `data-manage="khóa"` trên ô chọn rồi gọi `enhanceSelect(selectEl)`. Với nhóm checkbox hoặc tiêu đề, dùng `ManageLink.html('khóa')`. Đặt `href: null` khi chưa có mock để hiện nhãn “sắp có” với `aria-disabled`. Khi có mock, cập nhật `href` ở dòng tương ứng trong registry.
 
