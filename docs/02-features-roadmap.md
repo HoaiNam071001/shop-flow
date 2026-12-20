@@ -43,7 +43,7 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
   - [x] Màn web A10 quản lý loại mặt hàng và định nghĩa thuộc tính.
   - [x] 10 kiểu thuộc tính dùng chung cho API, A10 và form sản phẩm A13.
   - [x] API cấu hình và lọc phạm vi bán theo chi nhánh, POS kiểm tra khi thêm món.
-  - [ ] Giao diện cấu hình phạm vi bán A12/A13.
+  - [x] Giao diện cấu hình phạm vi bán A12/A13.
 - [ ] Giá theo chi nhánh có hiệu lực thời gian
 - [x] Bàn, đơn hàng (tại chỗ, mang về), vòng đời đơn (state machine), gộp/tách bill, chuyển bàn, optimistic locking
 - [x] Role Phục vụ: gọi món trên điện thoại, trạng thái món theo bàn (theo đơn; theo từng món cùng màn bếp tuần 4)

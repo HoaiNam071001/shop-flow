@@ -29,7 +29,7 @@ Nền tảng bán hàng và quản lý cho cửa hàng bất kỳ, một chủ n
 
 Màn quản trị web A10 **Loại mặt hàng và thuộc tính** đã có tại `#/product-types`.
 API, A10 và form sản phẩm A13 hỗ trợ [10 kiểu thuộc tính](15-catalog.md#kiểu-dữ-liệu-thuộc-tính).
-API sản phẩm và POS hỗ trợ [phạm vi bán theo chi nhánh](15-catalog.md#phạm-vi-bán-theo-chi-nhánh). Giao diện A12/A13 sẽ nối API ở đợt 2.
+API sản phẩm và POS hỗ trợ [phạm vi bán theo chi nhánh](15-catalog.md#phạm-vi-bán-theo-chi-nhánh). Giao diện A12/A13 đã dựng lại theo mock và nối API này.
 
 Theo dõi trực quan (mở bằng trình duyệt): [design/plan/index.html](design/plan/index.html).
 
