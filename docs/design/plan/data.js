@@ -407,7 +407,7 @@ window.PLAN = (() => {
       'A50',
       'Chi nhánh',
       'MVP',
-      'approved',
+      'partial',
       'yes',
       'Xong',
       {

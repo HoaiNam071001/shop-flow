@@ -221,6 +221,14 @@
           </label>
           <div class="flow" id="flow" aria-live="polite"></div>
           <div class="alert warning" id="flow-note" role="status" hidden></div>
+          <label class="switch">
+            <input type="checkbox" id="shifts" checked />
+            <span>
+              <b>Quản lý tiền theo ca</b>
+              <span class="hint" style="display: block">Bật: thu ngân mở ca, đếm tiền đầu ca và đóng ca để đối soát thừa thiếu. Tắt: vào bán luôn, không có màn Mở ca/Đóng ca; báo cáo gộp theo ngày và không đối soát tiền mặt theo người.</span>
+            </span>
+          </label>
+          <div class="alert warning" id="shift-note" role="status" hidden></div>
         </fieldset>
 
         <fieldset>
@@ -260,9 +268,9 @@
       const TODAY = 3; // Thursday, for the "today" column of the mock.
       const week = (open, close, closedDays = []) => DAYS.map((_, i) => (closedDays.includes(i) ? null : [open, close]));
       const BRANCHES = [
-        { code: 'TT', name: 'CN Trung tâm', address: '12 Lê Lợi, phường Bến Nghé, Quận 1, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: true },
-        { code: 'Q7', name: 'CN Quận 7', address: '88 Nguyễn Thị Thập, phường Tân Phú, Quận 7, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 3, hours: week('16:00', '02:00'), active: true, hasOrders: true },
-        { code: 'TD', name: 'CN Thủ Đức', address: '5 Võ Văn Ngân, phường Linh Chiểu, TP. Thủ Đức', tz: 'Asia/Ho_Chi_Minh', vat: false, cutoff: '04:00', kitchen: false, serve: false, openKitchen: 0, hours: week('08:00', '21:00', [6]), active: false, hasOrders: true },
+        { code: 'TT', name: 'CN Trung tâm', address: '12 Lê Lợi, phường Bến Nghé, Quận 1, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, shifts: true, openShift: 0, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: true },
+        { code: 'Q7', name: 'CN Quận 7', address: '88 Nguyễn Thị Thập, phường Tân Phú, Quận 7, TP.HCM', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, shifts: true, openShift: 1, openKitchen: 3, hours: week('16:00', '02:00'), active: true, hasOrders: true },
+        { code: 'TD', name: 'CN Thủ Đức', address: '5 Võ Văn Ngân, phường Linh Chiểu, TP. Thủ Đức', tz: 'Asia/Ho_Chi_Minh', vat: false, cutoff: '04:00', kitchen: false, serve: false, shifts: false, openShift: 0, openKitchen: 0, hours: week('08:00', '21:00', [6]), active: false, hasOrders: true },
       ];
       const TOAST_MS = 2400;
       let state = 'ok';
@@ -356,11 +364,17 @@
         $('flow-note').hidden = on.kitchen || open === 0;
         $('flow-note').textContent = `Chi nhánh đang có ${open} đơn ở bước chế biến. Khi lưu, các đơn này đi tiếp sang bước kế tiếp còn bật.`;
       }
+      function drawShiftNote() {
+        const open = editing?.openShift ?? 0;
+        $('shift-note').hidden = $('shifts').checked || open === 0;
+        $('shift-note').textContent = `Chi nhánh đang có ${open} ca mở. Hãy đóng ca trước khi tắt; nếu không, tiền trong ca đó sẽ không được đối soát.`;
+      }
+      $('shifts').onchange = drawShiftNote;
       $('kitchen').onchange = drawFlow;
       $('serve').onchange = drawFlow;
       function open(branch) {
         editing = branch;
-        const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: false };
+        const b = branch ?? { code: '', name: '', address: '', tz: 'Asia/Ho_Chi_Minh', vat: true, cutoff: '04:00', kitchen: true, serve: true, shifts: true, openShift: 0, openKitchen: 0, hours: week('07:00', '22:00'), active: true, hasOrders: false };
         $('detail-title').textContent = branch ? `Sửa ${branch.name}` : 'Thêm chi nhánh';
         $('code').value = state === 'duplicate' && !branch ? 'Q7' : b.code;
         $('code').readOnly = b.hasOrders;
@@ -372,7 +386,9 @@
         $('cutoff').value = b.cutoff;
         $('kitchen').checked = b.kitchen;
         $('serve').checked = b.serve;
+        $('shifts').checked = b.shifts;
         drawFlow();
+        drawShiftNote();
         $('off-note').hidden = b.active;
         $('toggle-active').hidden = !branch;
         $('toggle-active').textContent = b.active ? 'Ngừng hoạt động' : 'Hoạt động lại';

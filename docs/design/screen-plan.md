@@ -212,7 +212,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 | Mã  | Màn                                      | Đợt | Mock                                                                                      | Code                                           | Bước                         |
 | --- | ---------------------------------------- | --- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------- |
-| A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                                                            | Có                                             | Xong                         |
+| A50 | Chi nhánh                                | MVP | Đã duyệt, thêm công tắc ca chờ duyệt (`a50-branches.html`)                                | Có                                             | Xong                         |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Một phần: thiết kế sơ đồ (`p02b-floor-editor.html`); in QR đã duyệt (`a51-table-qr.html`) | Một phần (có API tạo/sửa bàn, chưa có màn web) | Code thiết kế sơ đồ và in QR |
 | A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                                                            | Chưa                                           | Làm API → code               |
 | A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                                                            | Chưa                                           | Làm API → code               |
