@@ -406,7 +406,7 @@ window.PLAN = (() => {
         mocks: ['a50-branches.html'],
         routes: ['#/branches'],
         docs: ['branches'],
-        note: 'Quản lý chi nhánh chỉ sửa chi nhánh mình; thêm, ngừng và cho hoạt động lại chỉ chủ. Giờ chốt ngày đã lưu nhưng chưa áp dụng vào mã đơn. Mục Luồng đơn (tắt bếp, tắt phục vụ) mới thêm vào mock, chờ duyệt.',
+        note: 'Quản lý chi nhánh chỉ sửa chi nhánh mình; thêm, ngừng và cho hoạt động lại chỉ chủ. Giờ chốt ngày đã lưu nhưng chưa áp dụng vào mã đơn. Mục Luồng đơn (tắt bếp, tắt phục vụ) đã duyệt trong mock, chờ làm backend và giao diện.',
       },
     ],
     [
@@ -526,7 +526,7 @@ window.PLAN = (() => {
           '2b',
           'Luồng đơn cấu hình được',
           'Cửa hàng không có bếp vẫn bán được: bước chế biến, phục vụ tắt được theo chi nhánh.',
-          'Backend: Codex đang chờ chạy (hạn mức hết đến 17:46). Mock mục Luồng đơn trong A50 chờ duyệt, rồi làm giao diện.',
+          'Backend: Codex đang chờ chạy (hạn mức hết đến 17:46). Mock mục Luồng đơn trong A50 đã duyệt, sau backend là làm giao diện.',
           'doing',
           ['A50'],
         ),
