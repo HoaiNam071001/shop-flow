@@ -534,8 +534,8 @@ window.PLAN = (() => {
           '2b',
           'Luồng đơn cấu hình được',
           'Cửa hàng không có bếp vẫn bán được: bước chế biến, phục vụ tắt được theo chi nhánh.',
-          'Backend xong (orderFlow theo chi nhánh, lỗi ORDER_STEP_DISABLED). Đang làm cờ Quản lý tiền theo ca ở backend, rồi giao diện: mục Luồng đơn trong form chi nhánh và màn phục vụ.',
-          'doing',
+          'Đã code: orderFlow và cờ shiftsEnabled theo chi nhánh (backend), mục Luồng đơn trong form chi nhánh, màn phục vụ theo luồng. Chưa có số đơn theo bước và số ca đang mở để cảnh báo khi tắt.',
+          'done',
           ['A50'],
         ),
         step(
