@@ -314,14 +314,14 @@ window.PLAN = (() => {
       'A14',
       'Nhóm tùy chọn và topping',
       'MVP',
-      'approved',
+      'pending',
       'partial',
-      'Dựng lại theo mock',
+      'Duyệt tab Tùy chọn biến thể → dựng lại',
       {
         mocks: ['a14-option-groups.html'],
         routes: ['#/option-groups', '#/modifier-groups'],
         docs: ['catalog'],
-        note: 'Đã dựng lại nhóm món thêm (#/modifier-groups) theo mock. Chưa có ở backend nên bỏ khỏi bản code: khóa nhóm, giá cộng thêm âm, chọn sẵn, xóa nhóm, số sản phẩm đang dùng. Trục biến thể (#/option-groups) còn giao diện cũ.',
+        note: 'Đã dựng lại nhóm món thêm (#/modifier-groups) theo mock. Chưa có ở backend nên bỏ khỏi bản code: khóa nhóm, giá cộng thêm âm, chọn sẵn, xóa nhóm, số sản phẩm đang dùng. Trục biến thể (#/option-groups) còn giao diện cũ; mock đã có tab Tùy chọn biến thể, chờ duyệt.',
       },
     ],
     [

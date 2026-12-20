@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="mockup.css" />
     <link rel="stylesheet" href="step1.css" />
     <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="a14-variants.css" />
     <style>
       #theme { position: static; z-index: auto; }
       .admin { grid-template-rows: var(--size-chrome) minmax(0, 1fr) var(--size-statusbar); }
@@ -167,6 +168,12 @@
           <button class="btn sm primary" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Thêm nhóm</button>
         </div>
         <div class="content">
+          <div class="tabbar" role="tablist" aria-label="Loại nhóm tùy chọn">
+            <button type="button" role="tab" data-tab="modifiers" aria-selected="true">Nhóm mục thêm</button>
+            <button type="button" role="tab" data-tab="variants" aria-selected="false" tabindex="-1">Tùy chọn biến thể</button>
+          </div>
+          <div class="pane" id="pane-modifiers" role="tabpanel">
+          <p class="pane-note"><b>Nhóm mục thêm</b> khách chọn khi gọi món (topping, mức đường, mức đá). Giá cộng thêm được chụp vào đơn, không tạo mã hàng riêng.</p>
           <div class="filters">
             <label class="input">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -190,6 +197,29 @@
             </table>
           </div>
           <div class="empty" id="empty" hidden></div>
+          </div>
+          <div class="pane" id="pane-variants" role="tabpanel" hidden>
+            <p class="pane-note"><b>Tùy chọn biến thể</b> tạo ra các biến thể có mã hàng, mã vạch, giá gốc và tồn kho riêng (size, màu, gói dịch vụ). Giá và SKU của từng tổ hợp đặt ở tab “Biến thể và giá” của sản phẩm (<a class="link" href="a13-product-detail.html#edit-retail">A13</a>). Mỗi sản phẩm gắn tối đa 3 nhóm.</p>
+            <div class="filters">
+              <label class="input">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input type="search" id="vq" aria-label="Tìm nhóm biến thể" placeholder="Tìm nhóm biến thể" />
+              </label>
+              <span class="hint">Dùng chung toàn chuỗi · tối đa 50 giá trị mỗi nhóm</span>
+              <span class="spacer"></span>
+              <span class="count" id="vcount" role="status"></span>
+            </div>
+            <div class="alert danger" id="vload-error" role="alert" hidden>Không tải được danh sách nhóm biến thể.<span class="spacer"></span><button class="btn sm secondary" id="vreload">Thử lại</button></div>
+            <div class="panel" id="vloading" role="status" aria-label="Đang tải" hidden><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+            <div class="panel" id="vpanel">
+              <table aria-label="Nhóm tùy chọn biến thể">
+                <thead><tr><th>Nhóm</th><th>Giá trị</th><th class="num">Sản phẩm dùng</th><th>Thứ tự <span class="hint">(↑↓)</span></th></tr></thead>
+                <tbody id="vrows"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="vempty" hidden></div>
+            <p class="hint">Nhóm không xóa được. Muốn bỏ một giá trị, chọn “Ngừng dùng”: biến thể cũ giữ nguyên, sản phẩm mới không chọn được giá trị đó.</p>
+          </div>
         </div>
       </main>
       <footer class="status"><span><span class="dot"></span>Đã kết nối</span><span>CN Trung tâm</span><span class="spacer"></span><span>Giờ Việt Nam (UTC+7)</span></footer>
@@ -237,6 +267,35 @@
         <span class="spacer"></span>
         <button class="btn sm secondary" id="cancel" type="button">Hủy</button>
         <button class="btn sm primary" type="submit" form="form" id="save">Lưu</button>
+      </footer>
+    </dialog>
+
+    <dialog class="detail vdetail" id="vdetail" role="dialog" aria-modal="true" aria-labelledby="vdetail-title">
+      <header>
+        <h2 id="vdetail-title">Thêm nhóm tùy chọn biến thể</h2><span class="spacer"></span>
+        <button class="icon-btn" id="vclose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      </header>
+      <form class="body" id="vform" novalidate autocomplete="off">
+        <div class="pair">
+          <div class="field"><label for="vname">Tên nhóm</label><input id="vname" required maxlength="160" placeholder="Ví dụ: Kích cỡ" /><span class="hint err" id="vname-err" role="alert" hidden></span></div>
+          <div class="field"><label for="vkey">Khóa</label><input id="vkey" required maxlength="60" placeholder="size" /><span class="hint" id="vkey-hint">Chữ thường, số, gạch dưới. Không đổi được sau khi tạo.</span><span class="hint err" id="vkey-err" role="alert" hidden></span></div>
+        </div>
+        <fieldset>
+          <legend>Giá trị</legend>
+          <div class="vvals" id="vvals">
+            <div class="vval head" aria-hidden="true"><span>Tên hiển thị</span><span>Khóa</span><span></span></div>
+          </div>
+          <div class="line"><button class="btn sm secondary" type="button" id="vadd-val">Thêm giá trị</button><span class="hint" id="vval-hint"></span></div>
+          <span class="hint err" id="vval-err" role="alert" hidden></span>
+          <span class="hint">Khóa giá trị tự sinh từ tên và không đổi được sau khi lưu. Giá trị đã lưu không xóa được, chỉ ngừng dùng. Giá không đặt ở đây mà ở từng biến thể của sản phẩm.</span>
+        </fieldset>
+        <div class="field" id="vusage" hidden><b>Sản phẩm đang dùng nhóm này</b><div class="tags" id="vusage-tags"></div></div>
+        <div class="alert danger" id="vconflict" role="alert" hidden></div>
+      </form>
+      <footer>
+        <span class="spacer"></span>
+        <button class="btn sm secondary" id="vcancel" type="button">Hủy</button>
+        <button class="btn sm primary" type="submit" form="vform" id="vsave">Lưu</button>
       </footer>
     </dialog>
 
@@ -545,8 +604,9 @@
       toggleMenu(narrow.matches);
       narrow.onchange = () => toggleMenu(narrow.matches);
       $('menu').onclick = () => toggleMenu(!$('app').classList.contains('compact'));
-      setState(location.hash.slice(1) || 'ok');
+      setState(location.hash.slice(1).startsWith('variants') ? 'ok' : location.hash.slice(1) || 'ok');
     </script>
+    <script src="a14-variants.js"></script>
     <script src="back-to-index.js"></script>
   </body>
 </html>
