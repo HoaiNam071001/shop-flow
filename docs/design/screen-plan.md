@@ -37,7 +37,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Một phần (`p02b-floor-editor.html`); mock in QR đã duyệt (`a51-table-qr.html`)               | Code thiết kế sơ đồ và in QR                          |
 | 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Làm API → code                                        |
 | 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
-| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động                      | Chờ duyệt (`a22-stock-items.html`, `a23-receipts.html`)                                      | Duyệt mock → API → code                               |
+| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động                      | Đã duyệt (`a22-stock-items.html`, `a23-receipts.html`)                                       | Làm API → code                                        |
 | 12b  | A13m Tab module của chi tiết sản phẩm                                                      | Chế biến, lô và hạn dùng, serial, dịch vụ cần kho và bếp có sẵn                   | Đã duyệt (trong `a13-product-detail.html`)                                                   | Code sau khi có backend kho/bếp                       |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
@@ -176,17 +176,17 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 ### 6.3 Kho
 
-| Mã  | Màn                           | Đợt | Mock                               | Code | Bước                    |
-| --- | ----------------------------- | --- | ---------------------------------- | ---- | ----------------------- |
-| A20 | Tồn kho                       | MVP | Chưa có                            | Chưa | Làm mock                |
-| A21 | Thẻ kho (sổ cái mặt hàng)     | MVP | Chưa có                            | Chưa | Làm mock                |
-| A22 | Nguyên liệu và đơn vị quy đổi | MVP | Chờ duyệt (`a22-stock-items.html`) | Chưa | Duyệt mock → API → code |
-| A23 | Phiếu nhập                    | MVP | Chờ duyệt (`a23-receipts.html`)    | Chưa | Duyệt mock → API → code |
-| A24 | Phiếu xuất / hủy              | MVP | Chưa có                            | Chưa | Làm mock                |
-| A25 | Kiểm kê                       | MVP | Chưa có                            | Chưa | Làm mock                |
-| A26 | Chuyển kho                    | V2  | Chưa có                            | Chưa | Chờ                     |
-| A27 | Nhà cung cấp và công nợ       | V2  | Chưa có                            | Chưa | Chờ                     |
-| A28 | Đặt hàng nhà cung cấp         | V2  | Chưa có                            | Chưa | Chờ                     |
+| Mã  | Màn                           | Đợt | Mock                              | Code | Bước           |
+| --- | ----------------------------- | --- | --------------------------------- | ---- | -------------- |
+| A20 | Tồn kho                       | MVP | Chưa có                           | Chưa | Làm mock       |
+| A21 | Thẻ kho (sổ cái mặt hàng)     | MVP | Chưa có                           | Chưa | Làm mock       |
+| A22 | Nguyên liệu và đơn vị quy đổi | MVP | Đã duyệt (`a22-stock-items.html`) | Chưa | Làm API → code |
+| A23 | Phiếu nhập                    | MVP | Đã duyệt (`a23-receipts.html`)    | Chưa | Làm API → code |
+| A24 | Phiếu xuất / hủy              | MVP | Chưa có                           | Chưa | Làm mock       |
+| A25 | Kiểm kê                       | MVP | Chưa có                           | Chưa | Làm mock       |
+| A26 | Chuyển kho                    | V2  | Chưa có                           | Chưa | Chờ            |
+| A27 | Nhà cung cấp và công nợ       | V2  | Chưa có                           | Chưa | Chờ            |
+| A28 | Đặt hàng nhà cung cấp         | V2  | Chưa có                           | Chưa | Chờ            |
 
 ### 6.4 Khuyến mãi, khách hàng, loyalty (V2)
 
