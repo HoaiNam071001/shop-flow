@@ -1,0 +1,18 @@
+.count { display: inline-block; min-width: var(--space-5); padding: 0 var(--space-1); margin-left: var(--space-1); border-radius: var(--radius-full); background: var(--danger); color: var(--on-accent); font: var(--type-label); text-align: center; }
+.count:empty { display: none; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; }
+.type { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); font: var(--type-label); background: var(--bg-subtle); }
+.type[data-t=void] { background: var(--danger-subtle); color: var(--danger-text); }
+.type[data-t=refund] { background: var(--warning-subtle); color: var(--warning-text); }
+.type[data-t=discount] { background: var(--accent-subtle); color: var(--accent-subtle-text); }
+.due { font-variant-numeric: tabular-nums; }
+.due[data-late=true] { color: var(--danger-text); font-weight: 600; }
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.result[data-r=approved], .result[data-r=auto] { color: var(--success-text); }
+.result[data-r=rejected], .result[data-r=expired] { color: var(--danger-text); }
+.facts { display: grid; gap: var(--space-1); margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.facts div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.facts dt { color: var(--text-secondary); }
+.facts dd { margin: 0; font: var(--type-body-strong); text-align: right; }
+.why { display: block; font: var(--type-caption); color: var(--text-secondary); }
+.row-actions .btn[disabled] { cursor: not-allowed; }

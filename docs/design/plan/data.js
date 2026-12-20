@@ -245,7 +245,7 @@ window.PLAN = (() => {
     ['M09', 'Giới thiệu bạn bè', 'V3', 'none', 'no', 'Chờ'],
 
     ['A01', 'Tổng quan', 'MVP', 'none', 'no', 'Làm mock'],
-    ['A02', 'Hàng chờ duyệt', 'MVP', 'none', 'no', 'Làm mock'],
+    ['A02', 'Hàng chờ duyệt', 'MVP', 'pending', 'no', 'Duyệt mock → API → code', { mocks: ['a02-approvals.html'], note: 'Mock chờ duyệt: duyệt hoặc từ chối (kèm lý do), người tạo không tự duyệt, quá hạn lên Admin, tab Đã xử lý, theo vai trò. Chênh lệch két chỉ có khi chi nhánh bật ca; điều chỉnh kho để giai đoạn kho.' }],
     ['A03', 'Danh sách đơn', 'MVP', 'none', 'no', 'Làm mock'],
     ['A04', 'Chi tiết đơn', 'MVP', 'none', 'no', 'Làm mock'],
     ['A05', 'Ca và đối soát', 'MVP', 'none', 'no', 'Làm mock'],

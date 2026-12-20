@@ -40,21 +40,21 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
 
-| Bước | Màn                                                                      | Vì sao đứng ở đây                                                       | Mock                                                        | Việc                               |
-| ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
-| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Đã duyệt (`p01-open-shift.html`)                            | Làm API → code                     |
-| 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                             | Dựng lại theo mock                 |
-| 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 đã duyệt (`p12-takeaway.html`)       | Dựng lại P03, P04; mock → code P12 |
-| 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
-| 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Đã duyệt (`k02-kitchen.html`)                               | Làm API → code                     |
-| 18   | P14 Báo hết món nhanh                                                    | Hết món giữa ca phải chặn bán ngay                                      | Đã duyệt (`p14-sold-out.html`)                              | Làm API → code                     |
-| 19   | P16 Trạng thái món theo bàn (phục vụ)                                    | Phục vụ mang món bếp đã xong ra bàn                                     | Đã duyệt (`p16-serve-queue.html`)                           | Dựng lại theo mock                 |
-| 20   | C07 Hộp duyệt tại chỗ (PIN) · A02 Hàng chờ duyệt                         | Hủy món đã gửi bếp, giảm giá cần quản lý duyệt trong ca                 | Chưa có                                                     | Làm mock → code                    |
-| 21   | P07 Gộp / chuyển bàn · P06 Tách bill                                     | Thao tác trên đơn đang mở trước khi thu tiền                            | Đã duyệt (`p07-merge-transfer.html`, `p06-split-bill.html`) | Dựng lại theo mock                 |
-| 22   | P08 Thanh toán · P09 Chờ chuyển khoản / VietQR · P10 Hoàn tất và hóa đơn | Thu tiền, đóng đơn, in hóa đơn                                          | Chưa có (P08 chỉ có wireframe AI)                           | Làm mock → code                    |
-| 23   | Q01–Q08 Gọi món QR · P11 Hàng chờ đơn QR                                 | Kênh gọi món thứ hai, chạy trên cùng luồng đơn → bếp → thanh toán đã có | Chưa có                                                     | Làm mock → code                    |
-| 24   | P13 Lịch sử đơn trong ca                                                 | Tra lại đơn đã đóng trong ca                                            | Chưa có                                                     | Làm mock → code                    |
-| 25   | P15 Chốt ca                                                              | Kết thúc ca: đếm tiền, chênh lệch                                       | Chưa có                                                     | Làm mock → code                    |
+| Bước | Màn                                                                      | Vì sao đứng ở đây                                                       | Mock                                                               | Việc                               |
+| ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------- |
+| 13   | P01 Mở ca                                                                | Không bán được khi chưa mở ca (tiền đầu ca)                             | Đã duyệt (`p01-open-shift.html`)                                   | Làm API → code                     |
+| 14   | P02 Sơ đồ bàn                                                            | Thu ngân / phục vụ chọn bàn để mở đơn                                   | Đã duyệt (`p02-table-map.html`)                                    | Dựng lại theo mock                 |
+| 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 đã duyệt (`p12-takeaway.html`)              | Dựng lại P03, P04; mock → code P12 |
+| 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                                 | Dựng lại theo mock                 |
+| 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Đã duyệt (`k02-kitchen.html`)                                      | Làm API → code                     |
+| 18   | P14 Báo hết món nhanh                                                    | Hết món giữa ca phải chặn bán ngay                                      | Đã duyệt (`p14-sold-out.html`)                                     | Làm API → code                     |
+| 19   | P16 Trạng thái món theo bàn (phục vụ)                                    | Phục vụ mang món bếp đã xong ra bàn                                     | Đã duyệt (`p16-serve-queue.html`)                                  | Dựng lại theo mock                 |
+| 20   | C07 Hộp duyệt tại chỗ (PIN) · A02 Hàng chờ duyệt                         | Hủy món đã gửi bếp, giảm giá cần quản lý duyệt trong ca                 | C07, A02 chờ duyệt (`c07-approval-pin.html`, `a02-approvals.html`) | Duyệt mock → API → code            |
+| 21   | P07 Gộp / chuyển bàn · P06 Tách bill                                     | Thao tác trên đơn đang mở trước khi thu tiền                            | Đã duyệt (`p07-merge-transfer.html`, `p06-split-bill.html`)        | Dựng lại theo mock                 |
+| 22   | P08 Thanh toán · P09 Chờ chuyển khoản / VietQR · P10 Hoàn tất và hóa đơn | Thu tiền, đóng đơn, in hóa đơn                                          | Chưa có (P08 chỉ có wireframe AI)                                  | Làm mock → code                    |
+| 23   | Q01–Q08 Gọi món QR · P11 Hàng chờ đơn QR                                 | Kênh gọi món thứ hai, chạy trên cùng luồng đơn → bếp → thanh toán đã có | Chưa có                                                            | Làm mock → code                    |
+| 24   | P13 Lịch sử đơn trong ca                                                 | Tra lại đơn đã đóng trong ca                                            | Chưa có                                                            | Làm mock → code                    |
+| 25   | P15 Chốt ca                                                              | Kết thúc ca: đếm tiền, chênh lệch                                       | Chưa có                                                            | Làm mock → code                    |
 
 ### Giai đoạn 3: Quản lý sau ca
 
@@ -161,13 +161,13 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 
 ### 6.1 Tổng quan và vận hành
 
-| Mã  | Màn            | Đợt | Mock    | Code | Bước     |
-| --- | -------------- | --- | ------- | ---- | -------- |
-| A01 | Tổng quan      | MVP | Chưa có | Chưa | Làm mock |
-| A02 | Hàng chờ duyệt | MVP | Chưa có | Chưa | Làm mock |
-| A03 | Danh sách đơn  | MVP | Chưa có | Chưa | Làm mock |
-| A04 | Chi tiết đơn   | MVP | Chưa có | Chưa | Làm mock |
-| A05 | Ca và đối soát | MVP | Chưa có | Chưa | Làm mock |
+| Mã  | Màn            | Đợt | Mock                             | Code | Bước             |
+| --- | -------------- | --- | -------------------------------- | ---- | ---------------- |
+| A01 | Tổng quan      | MVP | Chưa có                          | Chưa | Làm mock         |
+| A02 | Hàng chờ duyệt | MVP | Chờ duyệt (`a02-approvals.html`) | Chưa | Duyệt mock → API |
+| A03 | Danh sách đơn  | MVP | Chưa có                          | Chưa | Làm mock         |
+| A04 | Chi tiết đơn   | MVP | Chưa có                          | Chưa | Làm mock         |
+| A05 | Ca và đối soát | MVP | Chưa có                          | Chưa | Làm mock         |
 
 ### 6.2 Catalog
 
