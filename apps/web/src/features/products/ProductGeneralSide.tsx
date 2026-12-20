@@ -4,16 +4,16 @@ import {
   PRODUCT_STATUS_TRANSITIONS,
   type ProductStatus,
 } from '@shopflow/contracts';
+import { Icon, TextField } from '@shopflow/ui';
 import type { ReactNode } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 
 import { FormDropdown } from '@/components/FormDropdown';
-import { ImagePreviewField } from '@/components/ImagePreviewField';
 import { t } from '@/i18n';
 
+import styles from './product-editor.module.css';
 import type { ProductFields, ValidProductFields } from './product-form';
 import { productStatusLabel } from './product-lookups';
-import styles from './products.module.css';
 
 type Props = {
   form: UseFormReturn<ProductFields, unknown, ValidProductFields>;
@@ -44,13 +44,24 @@ export function ProductGeneralSide({ form, status }: Props): ReactNode {
       </section>
       <section className={styles.surface}>
         <h2>{t('products.image')}</h2>
-        {!image ? <p className="sf-hint">{t('products.noImage')}</p> : null}
-        <ImagePreviewField
+        <div className={styles.imagePreview}>
+          {image ? (
+            <img src={image} alt={t('products.imagePreview')} />
+          ) : (
+            <>
+              <span className={styles.imageEmpty}>
+                <Icon name="image" />
+              </span>
+              <span className="sf-hint">{t('products.noImage')}</span>
+            </>
+          )}
+        </div>
+        <TextField
           label={t('products.imageUrl')}
           inputMode="url"
           maxLength={IMAGE_URL_MAX_LENGTH}
           {...register('imageUrl')}
-          previewSrc={image}
+          placeholder={t('products.imagePlaceholder')}
           error={errors.imageUrl ? t('products.imageError') : undefined}
           hint={t('products.imageHint')}
         />

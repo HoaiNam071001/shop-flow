@@ -8,6 +8,7 @@ import { ProductFilters } from './ProductFilters';
 import { ProductListDialogs } from './ProductListDialogs';
 import { ProductListResults } from './ProductListResults';
 import type { ProductAccess, ProductFrame } from './product-access';
+import buttonStyles from './product-buttons.module.css';
 import { statusError } from './product-errors';
 import styles from './products.module.css';
 import { useProductListScreen } from './use-product-list-screen';
@@ -22,6 +23,8 @@ export function ProductsScreen({ access, frame }: Props): ReactNode {
   const create = access.manage ? (
     <Button
       size="sm"
+      className={buttonStyles.button}
+      variant="primary"
       icon={<Icon name="plus" />}
       onClick={() => {
         window.location.hash = ROUTES.create;

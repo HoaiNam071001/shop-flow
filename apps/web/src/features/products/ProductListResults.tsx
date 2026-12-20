@@ -6,6 +6,7 @@ import { t } from '@/i18n';
 import { ProductNotice } from './ProductNotice';
 import { ProductTable } from './ProductTable';
 import type { ProductAccess } from './product-access';
+import buttonStyles from './product-buttons.module.css';
 import { isNotFound } from './product-errors';
 import styles from './products.module.css';
 import type { useProductListScreen } from './use-product-list-screen';
@@ -80,6 +81,7 @@ export function ProductListResults(props: Props): ReactNode {
         <div className={styles.more}>
           <Button
             size="sm"
+            className={buttonStyles.button}
             variant="secondary"
             disabled={list.isFetching}
             loading={list.isFetchingNextPage}

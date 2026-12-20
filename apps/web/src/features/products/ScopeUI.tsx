@@ -17,6 +17,34 @@ type Props = {
   onChange: (value: ProductScope) => void;
 };
 
+function modeCard({
+  mode,
+  name,
+  checked,
+  disabled,
+  onSelect,
+}: {
+  mode: ProductScope['mode'];
+  name: string;
+  checked: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+}): ReactNode {
+  const { label, hint, icon } = scopeModes[mode];
+  return (
+    <label key={mode} className={styles.mode}>
+      <input type="radio" name={name} checked={checked} disabled={disabled} onChange={onSelect} />
+      <span className={styles.modeIcon}>
+        <Icon name={icon} />
+      </span>
+      <span className={styles.modeCopy}>
+        <strong>{t(label)}</strong>
+        <small>{t(hint)}</small>
+      </span>
+    </label>
+  );
+}
+
 export function ScopeUI({
   value,
   branches,
@@ -32,27 +60,17 @@ export function ScopeUI({
   return (
     <div className={styles.scope}>
       <div role="radiogroup" aria-label={t('products.scope')} className={styles.modes}>
-        {PRODUCT_SCOPE_MODES.map((mode) => {
-          const { label, hint, icon } = scopeModes[mode];
-          return (
-            <label key={mode} className={styles.mode}>
-              <input
-                type="radio"
-                name={name}
-                checked={value.mode === mode}
-                disabled={Boolean(disabled) || (allowedBranches !== undefined && mode !== 'only')}
-                onChange={() => {
-                  onChange({ mode, branchIds: mode === 'all' ? [] : value.branchIds });
-                }}
-              />
-              <Icon name={icon} />
-              <span>
-                <strong>{t(label)}</strong>
-                <small>{t(hint)}</small>
-              </span>
-            </label>
-          );
-        })}
+        {PRODUCT_SCOPE_MODES.map((mode) =>
+          modeCard({
+            mode,
+            name,
+            checked: value.mode === mode,
+            disabled: Boolean(disabled) || (allowedBranches !== undefined && mode !== 'only'),
+            onSelect: () => {
+              onChange({ mode, branchIds: mode === 'all' ? [] : value.branchIds });
+            },
+          }),
+        )}
       </div>
       {allowedBranches !== undefined ? <small>{t('products.scopeRestricted')}</small> : null}
       {value.mode !== 'all' ? (

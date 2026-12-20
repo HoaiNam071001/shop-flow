@@ -1,5 +1,4 @@
 export const viModifierGroups = {
-  'modifierGroups.catalog': 'Hàng hóa',
   'modifierGroups.cancel': 'Hủy',
   'modifierGroups.save': 'Lưu',
   'modifierGroups.title': 'Nhóm tùy chọn và topping',

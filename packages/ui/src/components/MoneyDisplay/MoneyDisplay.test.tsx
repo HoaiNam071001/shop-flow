@@ -10,6 +10,13 @@ it('formats integer VND, names the amount by its label and stays quiet by defaul
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
 });
 
+it('opts into compact styling while keeping the same currency formatting', () => {
+  const { rerender } = render(<MoneyDisplay size="sm" value={147000} />);
+  expect(screen.getByText('147.000 đ')).toHaveClass('sf-money-display-sm');
+  rerender(<MoneyDisplay value={147000} />);
+  expect(screen.getByText('147.000 đ')).not.toHaveClass('sf-money-display-sm');
+});
+
 it('announces label and amount from one status region when live', () => {
   const { rerender } = render(<MoneyDisplay live label="Tiền thối" value={0} />);
   const status = screen.getByRole('status');

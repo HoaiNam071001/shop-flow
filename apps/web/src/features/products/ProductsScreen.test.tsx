@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { ROUTES } from '@/app/routes';
-import { t } from '@/i18n';
+import { t, tf } from '@/i18n';
 import { PRODUCTS_PATH, productPath } from '@/lib/catalog-api';
 
 import {
@@ -37,6 +37,7 @@ it('debounces name or SKU and sends filters and cursor to the list API', async (
   await screen.findByRole('link', { name: product.name });
   const attr = screen.getByRole('combobox', { name: /Thuộc tính/ });
   expect(attr).toBeDisabled();
+  expect(screen.queryByText(t('products.pickType'))).toBeNull();
   await user.click(screen.getByRole('combobox', { name: /Loại mặt hàng/ }));
   await user.click(screen.getByRole('option', { name: 'Đồ uống' }));
   await user.click(attr);
@@ -63,6 +64,22 @@ it('debounces name or SKU and sends filters and cursor to the list API', async (
   await user.click(await screen.findByRole('button', { name: t('products.more') }));
   expect(await screen.findByRole('link', { name: 'Trà sen' })).toBeVisible();
   expect(requests.at(-1)?.get('cursor')).toBe(product.id);
+});
+
+it('shows compact prices and accessible actions beside the loaded count and filters', async () => {
+  mountProducts();
+  const table = await screen.findByRole('table', { name: t('products') });
+  expect(within(table).getByText('12.000 đ')).toHaveClass('sf-money-display-sm');
+  expect(
+    within(table).getByRole('columnheader', { name: t('products.actions') }).firstChild,
+  ).toHaveClass('sf-visually-hidden');
+  expect(
+    within(table).getByRole('button', { name: tf('products.scopeEdit', { name: product.name }) }),
+  ).toHaveAccessibleDescription('Toàn bộ (2)');
+  expect(screen.getByRole('button', { name: t('products.add') })).toHaveClass('sf-btn-primary');
+  const count = screen.getByRole('status');
+  expect(count).toHaveTextContent(tf('products.count', { count: 1 }));
+  expect(count.parentElement).toContainElement(screen.getByRole('searchbox'));
 });
 
 it('shows an empty state and then a separate state for zero search results', async () => {
@@ -121,7 +138,7 @@ it('confirms stopping, resumes and reports an invalid scope branch', async () =>
   });
   const user = userEvent.setup();
   await user.click(await screen.findByRole('button', { name: 'Ngừng bán Trà đào' }));
-  const stop = screen.getByRole('dialog');
+  const stop = screen.getByRole('alertdialog');
   expect(patch).not.toHaveBeenCalled();
   await user.click(within(stop).getByRole('button', { name: 'Ngừng bán' }));
   await user.click(await screen.findByRole('button', { name: 'Bán lại Trà đào' }));

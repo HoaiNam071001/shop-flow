@@ -10,6 +10,8 @@ import { t } from '@/i18n';
 import { ProductDialogActions } from './ProductDialogActions';
 import { ScopeUI } from './ScopeUI';
 import type { ProductAccess } from './product-access';
+import styles from './product-dialog.module.css';
+import scopeStyles from './scope.module.css';
 
 type Props = {
   product: Product;
@@ -55,7 +57,8 @@ export function ProductScopeDialog(props: Props): ReactNode {
   return (
     <Modal
       open
-      size="lg"
+      className={styles.scopeDialog}
+      description={product.name}
       title={t('products.scope')}
       closeLabel={t('close')}
       onClose={() => {
@@ -75,13 +78,13 @@ export function ProductScopeDialog(props: Props): ReactNode {
     >
       <form
         id={id}
+        className={scopeStyles.scope}
         onSubmit={(event) => {
           void form.handleSubmit(({ scope }) => {
             onSave(scope);
           })(event);
         }}
       >
-        <p>{product.name}</p>
         {error ? <Alert tone="danger">{error}</Alert> : null}
         {scopeField(form.control, { branches, allowedBranches, pending })}
       </form>

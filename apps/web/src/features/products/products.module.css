@@ -1,30 +1,21 @@
-.page,
-.surface,
-.grid,
-.side,
-.pair {
+.page {
   display: grid;
   align-content: start;
   min-width: 0;
   gap: var(--space-4);
 }
 
-.surface,
+.notice,
 .empty {
   background: var(--bg-content);
   border: var(--size-border) solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
 }
 
-.surface h2,
-.productName small,
-.productTable td small {
-  margin: 0;
-}
-
-.surface h2 {
-  font: var(--type-body-strong);
+.notice {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
 }
 
 .empty {
@@ -33,8 +24,6 @@
 
 .filters,
 .productName,
-.toolbar,
-.group,
 .more {
   display: flex;
   align-items: center;
@@ -42,33 +31,91 @@
 }
 
 .filters {
-  align-items: start;
-}
-
-.filters,
-.toolbar {
   flex-wrap: wrap;
+  min-width: 0;
 }
 
-.filters > small {
-  margin-inline-start: auto;
-  color: var(--text-secondary);
+.filters > :global(.sf-search) {
+  width: min(var(--size-keypad), 100%);
+  gap: var(--space-2);
+}
+
+.filterField {
+  min-width: 0;
+  flex: 0 1 calc(var(--size-card-wide) * 0.6);
+}
+
+.filterField :global(.sf-dropdown-heading) {
+  display: contents;
 }
 
 .filters > :global(.sf-seg) {
+  flex: none;
+  max-width: 100%;
   flex-wrap: wrap;
+  gap: calc(var(--space-1) / 2);
 }
 
-.productName small,
-.productTable td small {
-  display: block;
+.filters :global(.sf-seg-item) {
+  height: var(--size-row);
+}
+
+.count {
+  margin-inline-start: auto;
   color: var(--text-secondary);
   font: var(--type-caption);
 }
 
+.productTable th {
+  font: var(--type-label);
+  border-bottom: 0;
+}
+
+.productTable td {
+  height: auto;
+  border-top: var(--size-border) solid var(--border);
+  border-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.productTable th[data-align='right'],
+.productTable td:last-child[data-align='right'] {
+  font-family: var(--font-sans);
+}
+
+.productName small {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.productName small,
+.scopeCell small {
+  color: var(--text-secondary);
+  font: var(--type-caption);
+}
+
+.productCopy {
+  min-width: 0;
+}
+
 .productName a {
-  color: var(--text);
+  color: inherit;
   font: var(--type-body-strong);
+  text-decoration: none;
+}
+
+.productTable tbody tr {
+  cursor: pointer;
+}
+
+.productTable tr:hover .productName a {
+  color: var(--accent-text);
+}
+
+.productName a:hover,
+.scopeCell:is(button):enabled:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
 }
 
 .thumbnail {
@@ -78,8 +125,8 @@
   width: var(--size-control-lg);
   height: var(--size-control-lg);
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--bg-content);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
   color: var(--text-secondary);
 }
 
@@ -90,17 +137,25 @@
 }
 
 .scopeCell {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
   font: inherit;
-  color: var(--accent-text);
+  color: inherit;
   border: 0;
   padding: 0;
   background: transparent;
   text-align: start;
+}
+
+.scopeCell:is(button):enabled {
   cursor: pointer;
 }
 
-.productTable tbody tr {
-  cursor: pointer;
+.productTable :global(.sf-badge) {
+  height: auto;
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-label);
 }
 
 .mutedRow td {
@@ -111,47 +166,15 @@
   justify-content: center;
 }
 
-.grid {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-}
-
-.pair {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-keypad)), 1fr));
-}
-
-.fieldset {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  border: 0;
-}
-
-.spacer {
-  flex: 1;
-}
-
-.group {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding-block: var(--space-2);
-  border-bottom: var(--size-border) solid var(--border);
-}
-
-.up svg {
-  transform: rotate(180deg);
-}
-
-.dirty {
-  font: var(--type-caption);
-  color: var(--warning-text);
-}
-
-@media (width < 46rem) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
+@media (max-width: 54rem) {
   .productTable :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(6)) {
     display: none;
+  }
+}
+
+@media (max-width: 34rem) {
+  .productTable th,
+  .productTable td {
+    padding-inline: var(--space-2);
   }
 }

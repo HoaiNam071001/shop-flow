@@ -18,9 +18,9 @@ import { ProductNotice } from './ProductNotice';
 import { ProductVariants } from './ProductVariants';
 import { ScopeUI } from './ScopeUI';
 import { mayEditScope, type ProductAccess } from './product-access';
+import styles from './product-editor.module.css';
 import { productLinks } from './product-links';
 import { hasGeneralError, productTabs } from './product-tabs';
-import styles from './products.module.css';
 import { scopeIssue } from './scope-labels';
 import type { ProductEditorState } from './use-product-editor';
 
@@ -71,6 +71,7 @@ function mainTabs({ editor, access, data, groups }: Props): Items {
       content: (
         <fieldset className={styles.fieldset} disabled={!access.manage}>
           <ProductAttributes
+            typeName={editor.definition?.name}
             definitions={editor.rules}
             initial={editor.initialAttributes}
             control={attributes.control}
@@ -152,10 +153,9 @@ function scopeTab({ editor, access, data }: Props): Items[number] {
             form.setValue('scope', value, { shouldDirty: true });
           }}
         />
-        <div className={styles.toolbar}>
-          <span>{t('products.prices')}</span>
-          <SettingsLink link={productLinks.prices} />
-        </div>
+        <p className={styles.priceInfo}>
+          {t('products.prices')} <SettingsLink link={productLinks.prices} />
+        </p>
       </section>
     ),
   };
@@ -169,16 +169,18 @@ export function ProductEditorTabs(props: Props): ReactNode {
     scopeTab(props),
   ];
   return (
-    <Tabs
-      label={t('products.tabs')}
-      items={items}
-      value={editor.tab}
-      onChange={(value) => {
-        const tab = productTabs.find((item) => item === value);
-        if (tab) {
-          editor.setTab(tab);
-        }
-      }}
-    />
+    <div className={styles.tabs}>
+      <Tabs
+        label={t('products.tabs')}
+        items={items}
+        value={editor.tab}
+        onChange={(value) => {
+          const tab = productTabs.find((item) => item === value);
+          if (tab) {
+            editor.setTab(tab);
+          }
+        }}
+      />
+    </div>
   );
 }

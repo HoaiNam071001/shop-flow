@@ -42,7 +42,7 @@ function attributeDropdown(
       error={error}
       hint={hint}
       disabled={deprecated}
-      manage={productLinks.types}
+      manage={productLinks.attributes}
       options={
         required ? options : [{ value: EMPTY_CHOICE, label: t('catalog.choose') }, ...options]
       }
@@ -72,7 +72,7 @@ export function AttributeField({ definition, control }: Props): ReactNode {
           value={selectionSchema.safeParse(value).data ?? []}
           onBlur={input.onBlur}
         />
-        <SettingsLink link={productLinks.types} />
+        <SettingsLink link={productLinks.attributes} />
       </div>
     );
   }

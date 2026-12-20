@@ -27,6 +27,7 @@ export type AdminShellProps = {
 /** The admin frame from the a00 mock: chrome, section sidebar, page toolbar and status bar. */
 export function AdminShell(props: AdminShellProps): ReactNode {
   const { nav, page, branch, user, tools, connection, actions, children } = props;
+  const flush = page.contentLayout === 'flush';
   const [rail, setRail] = useState(false);
   const current = branch.list.find((item) => item.id === branch.current);
   return (
@@ -52,9 +53,9 @@ export function AdminShell(props: AdminShellProps): ReactNode {
           }
         />
       </div>
-      <main className={styles.main}>
-        <Toolbar leading={<PageTitle {...page} />} trailing={actions} />
-        <div className={styles.content}>{children}</div>
+      <main className={cx(styles.main, flush && styles.fixedToolbar)}>
+        <Toolbar className={styles.toolbar} leading={<PageTitle {...page} />} trailing={actions} />
+        <div className={cx(styles.content, flush && styles.flush)}>{children}</div>
       </main>
       <footer className={styles.status}>
         {connection}

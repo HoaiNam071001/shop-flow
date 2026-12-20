@@ -65,6 +65,20 @@
   overflow: auto;
 }
 
+.toolbar {
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+}
+
+.pageTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.crumbs a {
+  color: inherit;
+}
+
 .crumbs {
   font: var(--type-caption);
   color: var(--text-secondary);
@@ -78,6 +92,32 @@
 .content {
   flex: 1;
   padding: var(--space-5);
+}
+
+.fixedToolbar {
+  overflow: hidden;
+}
+
+.fixedToolbar .toolbar {
+  flex: none;
+  justify-content: space-between;
+}
+
+.fixedToolbar .toolbar :global(.sf-toolbar-spacer) {
+  display: none;
+}
+
+.content.flush {
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+@media (max-width: 54rem) {
+  .content,
+  .toolbar {
+    padding: var(--space-3);
+  }
 }
 
 .status {

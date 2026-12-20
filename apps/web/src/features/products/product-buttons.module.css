@@ -1,0 +1,31 @@
+.button:global(.sf-btn-sm),
+.actions :global(.sf-btn-sm) {
+  height: var(--size-control-lg);
+  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  font: var(--type-body-strong);
+}
+
+.button:global(.sf-btn-primary),
+.actions :global(.sf-btn-primary) {
+  box-shadow: none;
+}
+
+.button:global(.sf-btn-primary):enabled:hover,
+.actions :global(.sf-btn-primary):enabled:hover {
+  background: var(--accent-hover);
+}
+
+.button:global(.sf-btn):not(:global(.sf-btn-primary)),
+.actions
+  :global(.sf-btn):not(:global(.sf-btn-primary), :global(.sf-btn-danger), :global(.sf-btn-ghost)) {
+  border-color: var(--border-strong);
+}
+
+.footerActions {
+  composes: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

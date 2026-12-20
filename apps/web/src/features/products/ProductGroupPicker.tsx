@@ -9,6 +9,8 @@ import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import { ProductDialogActions } from './ProductDialogActions';
+import styles from './product-dialog.module.css';
+import editorStyles from './product-editor.module.css';
 
 type Props = {
   title: string;
@@ -29,6 +31,7 @@ export function ProductGroupPicker({ title, groups, manage, onClose, onApply }: 
   return createPortal(
     <Modal
       open
+      className={styles.dialog}
       title={title}
       onClose={onClose}
       closeLabel={t('close')}
@@ -38,6 +41,7 @@ export function ProductGroupPicker({ title, groups, manage, onClose, onApply }: 
     >
       <form
         id={id}
+        className={editorStyles.fields}
         onSubmit={(event) => {
           event.stopPropagation();
           void form.handleSubmit((value) => {

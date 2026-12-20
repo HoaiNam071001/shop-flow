@@ -24,7 +24,7 @@ export function AttributeFilter({ definition, value, change }: Props): ReactNode
         hideLabel
         value={value}
         onChange={change}
-        manage={boolean ? undefined : productLinks.types}
+        manage={boolean ? undefined : productLinks.attributes}
         options={[{ value: EMPTY, label: t('products.allValues') }, ...options]}
       />
     );

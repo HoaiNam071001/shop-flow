@@ -9,6 +9,8 @@ import { FormDropdown } from '@/components/FormDropdown';
 import { t } from '@/i18n';
 
 import { ProductDialogActions } from './ProductDialogActions';
+import dialogStyles from './product-dialog.module.css';
+import styles from './product-editor.module.css';
 import { fieldError } from './product-field-errors';
 import {
   draftVariantSchema,
@@ -17,7 +19,6 @@ import {
   type ValidVariant,
 } from './product-form';
 import { productLinks } from './product-links';
-import styles from './products.module.css';
 
 type Props = {
   value: DraftVariant;
@@ -80,7 +81,6 @@ function variantTextFields(
         {...register('basePrice')}
         error={errors.basePrice ? t('products.priceInvalid') : undefined}
       />
-      <Checkbox label={t('products.variantActive')} {...register('isActive')} />
     </>
   );
 }
@@ -145,6 +145,7 @@ export function ProductVariantDialog(props: Props): ReactNode {
   return createPortal(
     <Modal
       open
+      className={dialogStyles.dialog}
       title={t(adding ? 'products.addVariant' : 'products.editVariant')}
       closeLabel={t('close')}
       onClose={onClose}
@@ -155,7 +156,7 @@ export function ProductVariantDialog(props: Props): ReactNode {
       <form
         id={id}
         noValidate
-        className={styles.page}
+        className={styles.fields}
         onSubmit={(event) => {
           event.stopPropagation();
           void apply(event);
@@ -163,6 +164,7 @@ export function ProductVariantDialog(props: Props): ReactNode {
       >
         {variantTextFields(form, Boolean(saved))}
         {variantChoices(form, groups, saved, value)}
+        <Checkbox label={t('products.variantActive')} {...form.register('isActive')} />
       </form>
     </Modal>,
     document.body,

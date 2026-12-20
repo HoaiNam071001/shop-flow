@@ -26,7 +26,7 @@ export function ProductNotice({ error, retry }: Props): ReactNode {
     );
   }
   return (
-    <div className={styles.surface} role="status" aria-label={t('products.loading')}>
+    <div className={styles.notice} role="status" aria-label={t('products.loading')}>
       {SKELETONS.map((key) => (
         <Skeleton key={key} />
       ))}

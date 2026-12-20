@@ -1,14 +1,16 @@
 import { VARIANTS_PER_PRODUCT_MAX, type OptionGroup } from '@shopflow/contracts';
 import { Badge, Button, MoneyDisplay, Table, type TableColumn } from '@shopflow/ui';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { SettingsLink } from '@/components/SettingsLink';
 import { t, tf } from '@/i18n';
+import { cx } from '@/lib/cx';
 
 import { ProductVariantDialog } from './ProductVariantDialog';
+import buttonStyles from './product-buttons.module.css';
+import styles from './product-editor.module.css';
 import { draftVariantSchema, emptyVariant, type DraftVariant } from './product-form';
 import { productLinks } from './product-links';
-import styles from './products.module.css';
 
 type Props = {
   rows: DraftVariant[];
@@ -42,7 +44,8 @@ function editColumn(open: (row: DraftVariant) => void): TableColumn<Row> {
     render: (row: Row) => (
       <Button
         size="sm"
-        variant="ghost"
+        className={buttonStyles.button}
+        variant="secondary"
         aria-label={
           row.sku ? tf('products.editVariantName', { sku: row.sku }) : t('products.editVariant')
         }
@@ -50,7 +53,7 @@ function editColumn(open: (row: DraftVariant) => void): TableColumn<Row> {
           open(row);
         }}
       >
-        {t('products.editVariant')}
+        {t('products.editVariantAction')}
       </Button>
     ),
   };
@@ -62,7 +65,11 @@ function columns(
   open: (row: DraftVariant) => void,
 ): TableColumn<Row>[] {
   return [
-    { key: 'sku', label: t('sku'), render: ({ sku }) => sku || t('products.dash') },
+    {
+      key: 'sku',
+      label: t('sku'),
+      render: ({ sku }) => <strong>{sku || t('products.dash')}</strong>,
+    },
     {
       key: 'barcode',
       label: t('products.barcode'),
@@ -71,15 +78,14 @@ function columns(
     {
       key: 'basePrice',
       label: t('products.price'),
-      align: 'right',
       render: ({ basePrice }) => {
         const price = draftVariantSchema.shape.basePrice.safeParse(basePrice);
-        return price.success ? <MoneyDisplay value={price.data} /> : t('products.dash');
+        return price.success ? <MoneyDisplay size="sm" value={price.data} /> : t('products.dash');
       },
     },
     {
       key: 'combination',
-      label: t('products.variants'),
+      label: groups.length ? groups.map(({ name }) => name).join(' · ') : t('products.variants'),
       render: (row) => combination(row, groups),
     },
     {
@@ -95,20 +101,35 @@ function columns(
   ];
 }
 
-function variantHeader(
-  canEdit: boolean,
-  single: boolean,
-  atLimit: boolean,
-  add: () => void,
-): ReactNode {
+function variantHeader({
+  canEdit,
+  single,
+  atLimit,
+  add,
+  hintId,
+}: {
+  canEdit: boolean;
+  single: boolean;
+  atLimit: boolean;
+  add: () => void;
+  hintId: string;
+}): ReactNode {
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.spacer}>
+    <div className={cx(styles.sectionHead, buttonStyles.actions)}>
+      <div>
         <h2>{t('products.variants')}</h2>
-        <small>{t(single ? 'products.singleVariant' : 'products.variantHelp')}</small>
+        <p id={hintId} className="sf-hint">
+          {t(single ? 'products.singleVariant' : 'products.variantHelp')}
+        </p>
       </div>
       {canEdit ? (
-        <Button size="sm" variant="secondary" disabled={atLimit} onClick={add}>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={atLimit}
+          aria-describedby={hintId}
+          onClick={add}
+        >
           {t('products.addVariant')}
         </Button>
       ) : null}
@@ -142,13 +163,20 @@ function variantDialog(
 
 export function ProductVariants(props: Props): ReactNode {
   const { rows, groups, canEdit, hasError, hasOptions } = props;
+  const hintId = useId();
   const [editing, setEditing] = useState<DraftVariant>();
   const single = !hasOptions || groups.length === 0;
   const max = single ? 1 : VARIANTS_PER_PRODUCT_MAX;
   return (
-    <section className={styles.surface}>
-      {variantHeader(canEdit, single, rows.length >= max, () => {
-        setEditing(emptyVariant(crypto.randomUUID()));
+    <section className={cx(styles.surface, styles.variantTable)}>
+      {variantHeader({
+        canEdit,
+        single,
+        atLimit: rows.length >= max,
+        hintId,
+        add: () => {
+          setEditing(emptyVariant(crypto.randomUUID()));
+        },
       })}
       <Table
         rows={rows.map((row) => ({ ...row, id: row.key }))}
@@ -161,10 +189,9 @@ export function ProductVariants(props: Props): ReactNode {
           {t('products.variantCheck')}
         </p>
       ) : null}
-      <div className={styles.toolbar}>
-        <span>{t('products.prices')}</span>
-        <SettingsLink link={productLinks.prices} />
-      </div>
+      <p className={styles.priceInfo}>
+        {t('products.prices')} <SettingsLink link={productLinks.prices} />
+      </p>
       {editing
         ? variantDialog(props, editing, () => {
             setEditing(undefined);

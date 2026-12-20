@@ -80,12 +80,13 @@ it('asks before discarding edits from the toolbar or breadcrumb', async () => {
   await user.type(await screen.findByRole('textbox', { name: t('products.name') }), ' mới');
   expect(screen.getByText(t('products.dirty'))).toBeVisible();
   await user.click(screen.getByRole('link', { name: t('products') }));
-  const prompt = await screen.findByRole('dialog', { name: t('products.leave') });
+  const prompt = await screen.findByRole('alertdialog', { name: t('products.leave') });
+  expect(prompt).toHaveAccessibleDescription(t('products.leaveText'));
   await user.click(within(prompt).getByRole('button', { name: t('products.stay') }));
   expect(window.location.hash).toBe(editRoute);
   await user.click(screen.getByRole('button', { name: t('products.cancel') }));
   await user.click(
-    within(screen.getByRole('dialog')).getByRole('button', { name: t('products.discard') }),
+    within(screen.getByRole('alertdialog')).getByRole('button', { name: t('products.discard') }),
   );
   expect(window.location.hash).toBe(ROUTES.products);
 });

@@ -1,5 +1,6 @@
 export const viProductTypes = {
-  'nav.productTypes': 'Loại mặt hàng và thuộc tính',
+  'nav.productTypes': 'Loại mặt hàng',
+  'productTypes.title': 'Loại mặt hàng và thuộc tính',
   'productTypes.add': 'Thêm loại mặt hàng',
   'productTypes.edit': 'Sửa {name}',
   'productTypes.search': 'Tìm loại hoặc thuộc tính',

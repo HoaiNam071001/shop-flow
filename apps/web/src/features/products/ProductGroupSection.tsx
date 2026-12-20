@@ -1,11 +1,13 @@
-import { Button, Icon, IconButton, type DropdownManage } from '@shopflow/ui';
+import { Button, IconButton, type DropdownManage } from '@shopflow/ui';
 import { useState, type ReactNode } from 'react';
 
 import { SettingsLink } from '@/components/SettingsLink';
 import { t, tf, type MessageKey } from '@/i18n';
+import { cx } from '@/lib/cx';
 
 import { ProductGroupPicker } from './ProductGroupPicker';
-import styles from './products.module.css';
+import buttonStyles from './product-buttons.module.css';
+import styles from './product-editor.module.css';
 
 type Choice = { id: string; name: string; detail: string };
 type Settings = {
@@ -40,12 +42,12 @@ function move(ids: string[], index: number, direction: Direction): string[] {
 function groupActions(props: Props, id: string, name: string, index: number): ReactNode {
   const { value, onChange, settings } = props;
   return (
-    <div className={styles.toolbar}>
+    <div className={cx(styles.rowActions, buttonStyles.actions)}>
       {settings.reorder ? (
         <>
           <IconButton
-            icon="chevron-down"
-            className={styles.up}
+            icon="arrow-up"
+            variant="ghost"
             label={tf('products.up', { name })}
             disabled={index === 0}
             onClick={() => {
@@ -53,7 +55,8 @@ function groupActions(props: Props, id: string, name: string, index: number): Re
             }}
           />
           <IconButton
-            icon="chevron-down"
+            icon="arrow-down"
+            variant="ghost"
             label={tf('products.down', { name })}
             disabled={index === value.length - 1}
             onClick={() => {
@@ -64,7 +67,7 @@ function groupActions(props: Props, id: string, name: string, index: number): Re
       ) : null}
       <Button
         size="sm"
-        variant="ghost"
+        variant="secondary"
         aria-label={tf('products.removeGroup', { name })}
         onClick={() => {
           onChange(value.filter((item) => item !== id));
@@ -79,18 +82,23 @@ function groupActions(props: Props, id: string, name: string, index: number): Re
 function groupRows(props: Props): ReactNode {
   const { settings, groups, value, canEdit } = props;
   return value.length ? (
-    value.map((id, index) => {
-      const group = groups.find((choice) => choice.id === id);
-      return (
-        <div key={id} className={styles.group}>
-          <div>
-            <SettingsLink link={settings.manage}>{group?.name ?? t('products.dash')}</SettingsLink>
-            {group?.detail ? <div className="sf-hint">{group.detail}</div> : null}
+    <div>
+      {value.map((id, index) => {
+        const group = groups.find((choice) => choice.id === id);
+        return (
+          <div key={id} className={styles.group}>
+            <div className={styles.groupCopy}>
+              <SettingsLink link={settings.manage}>
+                {group?.name ?? t('products.dash')}
+                <span aria-hidden="true">{' ↗'}</span>
+              </SettingsLink>
+              {group?.detail ? <div className="sf-hint">{group.detail}</div> : null}
+            </div>
+            {canEdit ? groupActions(props, id, group?.name ?? t('products.group'), index) : null}
           </div>
-          {canEdit ? groupActions(props, id, group?.name ?? t('products.group'), index) : null}
-        </div>
-      );
-    })
+        );
+      })}
+    </div>
   ) : (
     <p className="sf-hint">{t(settings.empty)}</p>
   );
@@ -102,24 +110,20 @@ function groupHeading(
   open: () => void,
 ): ReactNode {
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.spacer}>
-        <h2>{t(settings.title)}</h2>
+    <div className={cx(styles.sectionHead, buttonStyles.actions)}>
+      <div>
+        <div className={styles.groupHeading}>
+          <h2>{t(settings.title)}</h2>
+          <SettingsLink link={settings.manage} />
+        </div>
         {settings.reorder ? (
-          <small>
+          <small className="sf-hint">
             {tf('products.modifierCount', { count: value.length, max: settings.limit })}
           </small>
         ) : null}
       </div>
-      <SettingsLink link={settings.manage} />
       {canEdit ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<Icon name="plus" />}
-          disabled={atLimit}
-          onClick={open}
-        >
+        <Button size="sm" variant="secondary" disabled={atLimit} onClick={open}>
           {t(settings.add)}
         </Button>
       ) : null}

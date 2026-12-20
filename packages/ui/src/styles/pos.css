@@ -144,3 +144,15 @@
   color: var(--text);
   overflow-wrap: anywhere;
 }
+
+.sf-money-display-sm {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}

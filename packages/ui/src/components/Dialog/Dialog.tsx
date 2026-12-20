@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { IconButton } from '@/components/IconButton/IconButton';
+import { cx } from '@/lib/cx';
 
 export type DialogProps = {
   open: boolean;
@@ -17,6 +18,8 @@ export type DialogProps = {
   closeLabel: string;
   onClose: () => void;
   description?: string;
+  role?: 'dialog' | 'alertdialog';
+  className?: string;
   footer?: ReactNode;
   children?: ReactNode;
   /** `lg`: a wide form such as a detail editor. */
@@ -80,9 +83,54 @@ function modalClass({ sheet, size }: { sheet?: boolean; size?: 'md' | 'lg' }): s
   return size === 'lg' ? 'sf-modal sf-modal-lg' : 'sf-modal';
 }
 
+function dialogHeading({
+  props,
+  titleId,
+  description,
+}: {
+  props: DialogProps;
+  titleId: string;
+  description: ReactNode;
+}): ReactNode {
+  return (
+    <div className="sf-modal-head">
+      <div className="sf-modal-heading">
+        <h2 id={titleId} className="sf-modal-title">
+          {props.title}
+        </h2>
+        {description}
+      </div>
+      <IconButton
+        icon="x"
+        variant="ghost"
+        size="sm"
+        label={props.closeLabel}
+        onClick={props.onClose}
+      />
+    </div>
+  );
+}
+
+function dialogBody(children: ReactNode, description: ReactNode): ReactNode {
+  return children || description ? (
+    <div className="sf-modal-body">
+      {description}
+      {children}
+    </div>
+  ) : null;
+}
+
 export function Dialog(props: DialogProps & { sheet?: boolean }): ReactNode {
   const { open, onClose, footer, children } = props;
   const titleId = useId();
+  const descriptionId = useId();
+  const { role = 'dialog', description } = props;
+  const alert = role === 'alertdialog';
+  const detail = description ? (
+    <p id={descriptionId} className={alert ? undefined : 'sf-modal-desc'}>
+      {description}
+    </p>
+  ) : null;
   const dialogRef = useFocusOnOpen(open);
   if (!open) {
     return null;
@@ -99,31 +147,18 @@ export function Dialog(props: DialogProps & { sheet?: boolean }): ReactNode {
     >
       <div
         ref={dialogRef}
-        role="dialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={modalClass(props)}
+        className={cx(modalClass(props), props.className)}
         onKeyDown={(event) => {
           handleKey(onClose, event);
         }}
       >
-        <div className="sf-modal-head">
-          <div className="sf-modal-heading">
-            <h2 id={titleId} className="sf-modal-title">
-              {props.title}
-            </h2>
-            {props.description ? <p className="sf-modal-desc">{props.description}</p> : null}
-          </div>
-          <IconButton
-            icon="x"
-            variant="ghost"
-            size="sm"
-            label={props.closeLabel}
-            onClick={onClose}
-          />
-        </div>
-        {children ? <div className="sf-modal-body">{children}</div> : null}
+        {dialogHeading({ props, titleId, description: alert ? null : detail })}
+        {dialogBody(children, alert ? detail : null)}
         {footer ? <div className="sf-modal-foot">{footer}</div> : null}
       </div>
     </div>

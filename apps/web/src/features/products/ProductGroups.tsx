@@ -7,8 +7,8 @@ import {
 import type { ReactNode } from 'react';
 
 import { ProductGroupSection } from './ProductGroupSection';
+import styles from './product-editor.module.css';
 import { productLinks } from './product-links';
-import styles from './products.module.css';
 
 type Props = {
   groups: { options: OptionGroup[]; modifiers: ModifierGroup[] };

@@ -16,6 +16,7 @@ export type ProductFrame = (
   page?: {
     title: string;
     crumb: ReactNode;
+    contentLayout?: 'flush';
   },
 ) => ReactNode;
 

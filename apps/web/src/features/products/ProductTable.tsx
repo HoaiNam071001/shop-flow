@@ -20,6 +20,7 @@ import { ROUTES } from '@/app/routes';
 import { t, tf } from '@/i18n';
 
 import { mayEditScope, type ProductAccess } from './product-access';
+import buttonStyles from './product-buttons.module.css';
 import { productStatusLabel } from './product-lookups';
 import styles from './products.module.css';
 import { scopeLabel } from './scope-labels';
@@ -46,7 +47,7 @@ function nameCell(row: Product): ReactNode {
       <span className={styles.thumbnail}>
         {image ? <img src={image} alt="" loading="lazy" /> : <Icon name="box" />}
       </span>
-      <span>
+      <span className={styles.productCopy}>
         <a href={ROUTES.edit(row.id)}>{row.name}</a>
         <small>{row.variants[0]?.sku ?? t('products.dash')}</small>
       </span>
@@ -58,7 +59,7 @@ function scopeCell(row: Product, { references, access, onScope, pending }: Props
   const { title, sub } = scopeLabel(row.scope, references.branches);
   const summary = (
     <>
-      {title}
+      <span>{title}</span>
       {sub ? <small>{sub}</small> : null}
     </>
   );
@@ -67,6 +68,7 @@ function scopeCell(row: Product, { references, access, onScope, pending }: Props
       type="button"
       className={styles.scopeCell}
       aria-label={tf('products.scopeEdit', { name: row.name })}
+      aria-description={[title, sub].filter(Boolean).join('. ')}
       disabled={pending}
       onClick={() => {
         onScope(row);
@@ -75,7 +77,7 @@ function scopeCell(row: Product, { references, access, onScope, pending }: Props
       {summary}
     </button>
   ) : (
-    <span>{summary}</span>
+    <span className={styles.scopeCell}>{summary}</span>
   );
 }
 
@@ -87,6 +89,7 @@ function statusAction(row: Product, props: Props): ReactNode {
   return (
     <Button
       size="sm"
+      className={buttonStyles.button}
       variant="secondary"
       disabled={props.pending}
       aria-label={tf(stop ? 'products.stopName' : 'products.resumeName', { name: row.name })}
@@ -120,7 +123,11 @@ function columns(props: Props): TableColumn<Product>[] {
       label: t('products.price'),
       align: 'right',
       render: (row) =>
-        row.variants[0] ? <MoneyDisplay value={row.variants[0].basePrice} /> : t('products.dash'),
+        row.variants[0] ? (
+          <MoneyDisplay size="sm" value={row.variants[0].basePrice} />
+        ) : (
+          t('products.dash')
+        ),
     },
     {
       key: 'status',
@@ -132,7 +139,8 @@ function columns(props: Props): TableColumn<Product>[] {
       ? [
           {
             key: 'actions',
-            label: t('products.actions'),
+            label: <span className="sf-visually-hidden">{t('products.actions')}</span>,
+            align: 'right' as const,
             render: (row: Product) => statusAction(row, props),
           },
         ]

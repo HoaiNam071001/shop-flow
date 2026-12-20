@@ -29,7 +29,9 @@ it('summarizes all, only and except and finds a branch by address', async () => 
   expect(screen.getByRole('status')).toHaveTextContent('Chọn ít nhất một chi nhánh được bán.');
   await user.type(screen.getByRole('searchbox'), 'le loi');
   expect(screen.queryByRole('checkbox', { name: 'Quận 7' })).toBeNull();
-  await user.click(screen.getByRole('checkbox', { name: 'Trung tâm' }));
+  const branch = screen.getByRole('checkbox', { name: 'Trung tâm' });
+  expect(branch).toHaveAccessibleDescription('Lê Lợi');
+  await user.click(branch);
   expect(screen.getByRole('status')).toHaveTextContent('1/7');
   await user.click(screen.getByRole('radio', { name: /Toàn bộ, trừ/ }));
   expect(screen.getByRole('status')).toHaveTextContent('6/7');

@@ -107,7 +107,7 @@ describe('admin shell', () => {
       '#/pos',
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Danh mục' })).toBeInTheDocument();
-    expect(screen.getByText('Catalog / Danh mục')).toBeInTheDocument();
+    expect(screen.getByText('Hàng hóa / Danh mục')).toBeInTheDocument();
     expect(await screen.findByText('Đang kết nối')).toBeInTheDocument();
   });
 

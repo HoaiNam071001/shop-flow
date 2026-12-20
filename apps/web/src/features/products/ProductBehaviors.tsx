@@ -1,13 +1,11 @@
 import type { ProductType } from '@shopflow/contracts';
 import { Badge } from '@shopflow/ui';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
-import { SettingsLink } from '@/components/SettingsLink';
 import { t, type MessageKey } from '@/i18n';
 
-import { productLinks } from './product-links';
+import styles from './product-editor.module.css';
 import { HAS_OPTIONS } from './product-lookups';
-import styles from './products.module.css';
 
 const labels: Record<string, MessageKey> = {
   [HAS_OPTIONS]: 'products.options',
@@ -17,19 +15,25 @@ const labels: Record<string, MessageKey> = {
 };
 
 export function ProductBehaviors({ definition }: { definition?: ProductType }): ReactNode {
+  const heading = useId();
   const enabled = Object.entries(definition?.behaviors ?? {}).filter(([, active]) => active);
   return (
-    <div className={styles.toolbar}>
-      <strong>{t('products.behaviors')}</strong>
+    <div className={styles.behaviors}>
+      <strong id={heading}>{t('products.behaviors')}</strong>
       {enabled.length ? (
-        enabled.map(([key]) => {
-          const label = labels[key];
-          return <Badge key={key}>{label ? t(label) : key}</Badge>;
-        })
+        <ul aria-labelledby={heading}>
+          {enabled.map(([key]) => {
+            const label = labels[key];
+            return (
+              <li key={key}>
+                <Badge>{label ? t(label) : key}</Badge>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <small>{t('products.noBehaviors')}</small>
+        <small className="sf-hint">{t('products.noBehaviors')}</small>
       )}
-      <SettingsLink link={productLinks.types} />
     </div>
   );
 }

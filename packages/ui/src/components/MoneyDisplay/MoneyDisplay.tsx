@@ -1,8 +1,12 @@
 import { formatMoney } from '@shopflow/utils';
 import { type ReactNode, useId } from 'react';
 
+import { cx } from '@/lib/cx';
+
 export type MoneyDisplayProps = {
   value: number;
+  /** Use `sm` for inline amounts in tables and other compact layouts. */
+  size?: 'sm' | 'lg';
   label?: string;
   /** Enable when the display stays mounted while the amount changes. */
   live?: boolean;
@@ -19,7 +23,7 @@ function regionRole(live: boolean, named: boolean): 'status' | 'group' | undefin
  * The label and amount are named together as a group. When live, the whole block is the status
  * region so the announcement is its text (label and amount), not an aria-label.
  */
-export function MoneyDisplay({ value, label, live }: MoneyDisplayProps): ReactNode {
+export function MoneyDisplay({ value, label, live, size = 'lg' }: MoneyDisplayProps): ReactNode {
   const labelId = useId();
   const named = label !== undefined && label !== '';
   return (
@@ -33,7 +37,9 @@ export function MoneyDisplay({ value, label, live }: MoneyDisplayProps): ReactNo
           {label}
         </span>
       ) : null}
-      <span className="sf-money-display sf-num">{formatMoney(value)}</span>
+      <span className={cx('sf-money-display sf-num', size === 'sm' && 'sf-money-display-sm')}>
+        {formatMoney(value)}
+      </span>
     </div>
   );
 }

@@ -14,7 +14,6 @@ export type AdminScreen = {
   id: string;
   label: MessageKey;
   title?: MessageKey;
-  crumbGroup?: MessageKey;
   icon: IconProps['name'];
   href: string;
   permission: PermissionKey;
@@ -50,20 +49,21 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         prefix: `${ROUTES.products}/`,
       },
       {
-        id: 'A10',
-        label: 'nav.productTypes',
-        icon: 'sliders',
-        href: ROUTES.productTypes,
-        permission: PERMISSIONS.CATALOG_MANAGE,
-        page: 'productTypes',
-      },
-      {
         id: 'A11',
         label: 'nav.categories',
         icon: 'layers',
         href: ROUTES.categories,
         permission: PERMISSIONS.MENU_VIEW,
         page: 'categories',
+      },
+      {
+        id: 'A10',
+        label: 'nav.productTypes',
+        title: 'productTypes.title',
+        icon: 'sliders',
+        href: ROUTES.productTypes,
+        permission: PERMISSIONS.CATALOG_MANAGE,
+        page: 'productTypes',
       },
       {
         id: 'A14-options',
@@ -77,7 +77,6 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         id: 'A14-modifiers',
         label: 'nav.modifierGroups',
         title: 'modifierGroups.title',
-        crumbGroup: 'modifierGroups.catalog',
         icon: 'tag',
         href: ROUTES.modifierGroups,
         permission: PERMISSIONS.MENU_VIEW,

@@ -13,11 +13,11 @@ import { t } from '@/i18n';
 
 import { ProductBehaviors } from './ProductBehaviors';
 import { ProductGeneralSide } from './ProductGeneralSide';
+import styles from './product-editor.module.css';
 import { fieldError } from './product-field-errors';
 import type { ProductFields, ValidProductFields } from './product-form';
 import { productLinks } from './product-links';
 import { categoryOptions, EMPTY } from './product-lookups';
-import styles from './products.module.css';
 
 type Props = {
   form: UseFormReturn<ProductFields, unknown, ValidProductFields>;
@@ -90,7 +90,7 @@ function skuAndType({ form, product, references, skuLocked, onTypeChange }: Prop
         label={t('products.type')}
         manage={productLinks.types}
         disabled={Boolean(product)}
-        hint={product ? t('products.typeLocked') : undefined}
+        hint={t(product ? 'products.typeLocked' : 'products.typeHint')}
         error={fieldError(errors.productTypeId, 'invalid')}
         options={availableTypes(references.types, product?.productTypeId)}
         onValueChange={onTypeChange}

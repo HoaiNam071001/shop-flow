@@ -4,12 +4,14 @@ import { useId, type ReactNode } from 'react';
 
 import { ROUTES } from '@/app/routes';
 import { t, tf } from '@/i18n';
+import { cx } from '@/lib/cx';
 
 import { ProductEditorNotice } from './ProductEditorNotice';
 import { ProductEditorTabs } from './ProductEditorTabs';
 import { ProductLeaveDialog } from './ProductLeaveDialog';
 import type { ProductAccess, ProductFrame } from './product-access';
-import styles from './products.module.css';
+import buttonStyles from './product-buttons.module.css';
+import styles from './product-editor.module.css';
 import { useProductEditor, type ProductEditorState } from './use-product-editor';
 import { useProductGroups } from './use-product-groups';
 
@@ -28,7 +30,7 @@ function editorActions(
 ): ReactNode {
   const { busy } = editor;
   return (
-    <>
+    <div className={cx(styles.toolbarActions, buttonStyles.actions)}>
       {editor.dirty ? (
         <span className={styles.dirty} role="status">
           {t('products.dirty')}
@@ -45,11 +47,18 @@ function editorActions(
         {t(manage ? 'products.cancel' : 'close')}
       </Button>
       {manage ? (
-        <Button size="sm" type="submit" form={id} loading={busy} disabled={busy || hasNotice}>
+        <Button
+          size="sm"
+          variant="primary"
+          type="submit"
+          form={id}
+          loading={busy}
+          disabled={busy || hasNotice}
+        >
           {t('save')}
         </Button>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -62,10 +71,10 @@ export function ProductEditor({ access, frame, product, data }: Props): ReactNod
     Boolean(editor.values.optionGroupIds?.length),
   );
   const { busy } = editor;
-  const title = product?.name ?? t('products.new');
+  const title = product?.name ?? t('products.add');
   return frame(
     editorActions(editor, id, access.manage, Boolean(groups.notice)),
-    <div className={styles.page}>
+    <div className={styles.editor}>
       <ProductEditorNotice editor={editor} />
       <form
         id={id}
@@ -92,8 +101,10 @@ export function ProductEditor({ access, frame, product, data }: Props): ReactNod
     </div>,
     {
       title,
+      contentLayout: 'flush',
       crumb: (
         <>
+          {tf('products.catalogCrumb', { group: t('nav.catalog') })}
           <a href={ROUTES.products}>{t('products')}</a>
           <span>{tf('products.detailCrumb', { name: title })}</span>
         </>

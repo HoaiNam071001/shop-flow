@@ -53,7 +53,7 @@ function shellFor(props: AdminFrameProps): Frame {
         page ?? {
           title: t(found.screen.title ?? found.screen.label),
           crumb: tf('shell.crumb', {
-            group: t(found.screen.crumbGroup ?? found.group.title),
+            group: t(found.group.title),
             screen: t(found.screen.label),
           }),
         }

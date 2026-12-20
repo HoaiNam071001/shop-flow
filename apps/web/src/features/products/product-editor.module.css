@@ -1,0 +1,293 @@
+.editor,
+.fields,
+.surface,
+.grid,
+.side,
+.pair {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.editor > :global(.sf-alert) {
+  width: min(calc(var(--size-card-wide) + var(--size-card)), 100% - var(--space-8));
+  margin: var(--space-4) auto 0;
+}
+
+.toolbarActions,
+.sectionHead,
+.imagePreview,
+.group,
+.groupHeading,
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toolbarActions,
+.sectionHead,
+.group,
+.groupHeading {
+  flex-wrap: wrap;
+}
+
+.dirty,
+.priceInfo {
+  font: var(--type-caption);
+}
+
+.dirty {
+  color: var(--warning-text);
+}
+
+.tabs > :global(.sf-tabs) {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-popover) - 1);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  padding-inline: var(--space-5);
+  background: var(--bg-content);
+}
+
+.tabs :global(.sf-tab),
+.tabs :global(.sf-tab)[aria-selected='true'] {
+  min-height: var(--size-touch);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  gap: var(--space-2);
+  border-bottom-width: calc(2 * var(--size-border));
+  font: var(--type-body-strong);
+}
+
+.tabs :global(.sf-tab):hover {
+  background: var(--bg-hover);
+}
+
+.tabs :global(.sf-tab)[aria-selected='true'] {
+  color: var(--accent-text);
+}
+
+.tabs :global(.sf-tab-error) {
+  background: var(--danger);
+}
+
+.tabs > :global(.sf-tabpanel) {
+  box-sizing: content-box;
+  max-width: calc(var(--size-card-wide) + var(--size-card));
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-5) calc(var(--size-product-tile) + var(--space-4));
+}
+
+.surface {
+  padding: var(--space-5);
+  background: var(--bg-content);
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.surface h2,
+.surface p {
+  margin: 0;
+}
+
+.surface h2 {
+  font: var(--type-headline);
+}
+
+.surface :global(.sf-label),
+.fields :global(.sf-label) {
+  color: var(--text);
+  font: var(--type-body-strong);
+}
+
+.surface :global(.sf-field),
+.fields :global(.sf-field) {
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.surface :global(.sf-control),
+.fields :global(.sf-control) {
+  padding-inline: var(--space-3);
+  border-color: var(--border-strong);
+}
+
+.surface :global(.sf-control):focus-within,
+.fields :global(.sf-control):focus-within {
+  border-color: var(--focus);
+}
+
+.surface :global(.sf-control.is-invalid),
+.fields :global(.sf-control.is-invalid) {
+  border-color: var(--danger);
+}
+
+.surface :global(.sf-control):has(input[readonly]),
+.fields :global(.sf-control):has(input[readonly]),
+.surface :global(.sf-dropdown-button):disabled {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.surface a,
+.fields :global(.sf-dropdown-settings) {
+  color: var(--accent-text);
+  font: var(--type-caption);
+  text-decoration: underline;
+  text-underline-offset: var(--size-border);
+  overflow-wrap: anywhere;
+}
+
+.surface :global(.sf-dropdown-heading),
+.fields :global(.sf-dropdown-heading) {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.imagePreview img,
+.imageEmpty {
+  width: var(--size-rail);
+  height: var(--size-rail);
+  border-radius: var(--radius-md);
+  flex: none;
+  object-fit: cover;
+  background: var(--bg-subtle);
+}
+
+.imageEmpty {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}
+
+.imageEmpty svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+.behaviors {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.behaviors ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.behaviors :global(.sf-badge),
+.variantTable :global(.sf-badge) {
+  height: auto;
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-label);
+}
+
+.behaviors :global(.sf-badge) {
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-text);
+}
+
+.sectionHead,
+.group {
+  justify-content: space-between;
+}
+
+.sectionHead :is(p, small) {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.variantTable :is(th, td) {
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  border-color: var(--border);
+}
+
+.variantTable th {
+  font: var(--type-label);
+}
+
+.variantTable :global(.sf-money-display-sm) {
+  text-align: start;
+  font-family: inherit;
+}
+
+.priceInfo {
+  padding-top: var(--space-3);
+  border-top: var(--size-border) solid var(--border);
+  color: var(--text-secondary);
+}
+
+.group {
+  padding-block: var(--space-2);
+  border-top: var(--size-border) solid var(--border);
+}
+
+.group:last-child {
+  border-bottom: var(--size-border) solid var(--border);
+}
+
+.groupCopy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.groupCopy a {
+  font: var(--type-body-strong);
+}
+
+.rowActions {
+  flex: none;
+  gap: var(--space-1);
+}
+
+@media (max-width: 54rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .surface,
+  .tabs > :global(.sf-tabpanel) {
+    padding-inline: var(--space-3);
+  }
+
+  .tabs > :global(.sf-tabs) {
+    padding-inline: var(--space-3);
+    gap: 0;
+  }
+}
+
+@media (max-width: 34rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

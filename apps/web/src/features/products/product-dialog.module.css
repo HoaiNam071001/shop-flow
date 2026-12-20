@@ -1,0 +1,48 @@
+.dialog,
+.scopeDialog {
+  border: 0;
+  overflow: hidden;
+  max-height: 100%;
+}
+
+.scopeDialog {
+  max-width: calc(var(--size-card-wide) + var(--size-menu));
+}
+
+.dialog :global(.sf-modal-head),
+.dialog :global(.sf-modal-foot),
+.scopeDialog :global(.sf-modal-head),
+.scopeDialog :global(.sf-modal-foot) {
+  align-items: center;
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-content);
+}
+
+.dialog :global(.sf-modal-head),
+.scopeDialog :global(.sf-modal-head) {
+  border-bottom: var(--size-border) solid var(--border);
+}
+
+.dialog :global(.sf-modal-body),
+.scopeDialog :global(.sf-modal-body) {
+  padding: var(--space-4) var(--space-5);
+}
+
+.scopeDialog :global(.sf-modal-body) {
+  padding-block: var(--space-5);
+}
+
+.scopeDialog :global(.sf-modal-desc) {
+  font: var(--type-caption);
+  overflow-wrap: anywhere;
+}
+
+.dialog[role='alertdialog'] :global(.sf-modal-body) > p {
+  margin: 0;
+}
+
+.dialog .danger {
+  background: var(--danger);
+  color: var(--on-accent);
+}

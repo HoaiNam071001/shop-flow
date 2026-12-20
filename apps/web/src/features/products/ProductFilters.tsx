@@ -58,7 +58,7 @@ function filterChoices(
     {
       key: 'attributeKey',
       label: 'products.attribute',
-      manage: productLinks.types,
+      manage: productLinks.attributes,
       all: 'products.allAttributes',
       entries:
         type?.attributes
@@ -74,19 +74,23 @@ function configuredFilters({ definitions, categories, branches, state }: Props):
   return fields.map(({ key, label, manage, all, entries }) => {
     const needsType = key === 'attributeKey' && type === undefined;
     return (
-      <Dropdown
+      <div
         key={key}
-        label={t(label)}
-        hideLabel
-        value={state.filters[key]}
-        manage={manage}
-        disabled={needsType}
-        hint={needsType ? t('products.pickType') : undefined}
-        options={[allOption(all), ...entries]}
-        onChange={(value) => {
-          state.change(key, value);
-        }}
-      />
+        className={styles.filterField}
+        title={needsType ? t('products.pickType') : undefined}
+      >
+        <Dropdown
+          label={t(label)}
+          hideLabel
+          value={state.filters[key]}
+          manage={manage}
+          disabled={needsType}
+          options={[allOption(all), ...entries]}
+          onChange={(value) => {
+            state.change(key, value);
+          }}
+        />
+      </div>
     );
   });
 }
@@ -110,14 +114,16 @@ export function ProductFilters(props: Props): ReactNode {
       />
       {configuredFilters(props)}
       {attribute ? (
-        <AttributeFilter
-          key={attribute.id}
-          definition={attribute}
-          value={filters.attributeValue}
-          change={(value) => {
-            change('attributeValue', value);
-          }}
-        />
+        <div className={styles.filterField}>
+          <AttributeFilter
+            key={attribute.id}
+            definition={attribute}
+            value={filters.attributeValue}
+            change={(value) => {
+              change('attributeValue', value);
+            }}
+          />
+        </div>
       ) : null}
       <SegmentedControl
         label={t('status')}
@@ -130,7 +136,11 @@ export function ProductFilters(props: Props): ReactNode {
           change('status', value);
         }}
       />
-      {count === undefined ? null : <small role="status">{tf('products.count', { count })}</small>}
+      {count === undefined ? null : (
+        <small className={styles.count} role="status">
+          {tf('products.count', { count })}
+        </small>
+      )}
     </div>
   );
 }
