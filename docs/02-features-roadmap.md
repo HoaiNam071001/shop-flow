@@ -47,6 +47,7 @@ Ký hiệu: **L** = lõi dùng chung, **M** = module bật tắt theo ngành. Gi
 - [ ] Giá theo chi nhánh có hiệu lực thời gian
 - [x] Bàn, đơn hàng (tại chỗ, mang về), vòng đời đơn (state machine), gộp/tách bill, chuyển bàn, optimistic locking
 - [x] Role Phục vụ: gọi món trên điện thoại, trạng thái món theo bàn (theo đơn; theo từng món cùng màn bếp tuần 4)
+- [x] Cấu hình bước bếp, bước phục vụ và quản lý tiền theo ca ở form chi nhánh. Màn Chờ bưng áp dụng luồng đơn của chi nhánh.
 - [ ] Gọi món QR cho khách
 - [ ] KDS realtime, định tuyến theo trạm
 - [ ] Thanh toán: tiền mặt, chuyển khoản, VietQR, nhiều phương thức, hoàn tiền có duyệt

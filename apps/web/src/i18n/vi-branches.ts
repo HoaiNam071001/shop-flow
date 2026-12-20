@@ -52,6 +52,21 @@ export const viBranches = {
   'branches.field.vat': 'Giá bán đã gồm VAT',
   'branches.vatHint':
     'Áp dụng cho giá gốc và bảng giá của chi nhánh. Mỗi đơn lưu lại cách tính lúc bán, nên đơn cũ không đổi.',
+  'branches.flow.title': 'Luồng đơn',
+  'branches.flow.kitchen': 'Có bếp hoặc quầy chế biến',
+  'branches.flow.kitchenHint':
+    'Bật: món gửi xuống trạm, bếp báo đang làm và sẵn sàng. Tắt: đơn đi thẳng sau khi gửi, không cần màn hình bếp hay quyền bếp.',
+  'branches.flow.serving': 'Có bước phục vụ ra bàn',
+  'branches.flow.servingHint':
+    'Bật: phục vụ bấm “Đã phục vụ” khi mang món ra. Tắt: gửi xong là thanh toán được.',
+  'branches.flow.disabledStep': 'Bước này đang tắt',
+  'branches.flow.kitchenWarning':
+    'Sau khi lưu, các đơn còn ở bước chế biến có thể chuyển sang bước kế tiếp còn bật.',
+  'branches.flow.shifts': 'Quản lý tiền theo ca',
+  'branches.flow.shiftsHint':
+    'Bật: thu ngân mở ca, đếm tiền đầu ca và đóng ca để đối soát thừa thiếu. Tắt: vào bán luôn, không có màn Mở ca/Đóng ca; báo cáo gộp theo ngày và không đối soát tiền mặt theo người.',
+  'branches.flow.shiftOpenWarning':
+    'Chi nhánh đang có {count} ca mở. Hãy đóng ca trước khi tắt; nếu không, tiền trong ca đó sẽ không được đối soát.',
   'branches.day.0': 'Thứ Hai',
   'branches.day.1': 'Thứ Ba',
   'branches.day.2': 'Thứ Tư',

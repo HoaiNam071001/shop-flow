@@ -9,9 +9,13 @@ export const BRANCHES_PATH = API_PREFIX + '/branches';
 type Caller = { token: string; userId: string };
 
 /** The branches the signed-in user's grants reach. One cache entry per user. */
-export function useBranches({ token, userId }: Caller): UseQueryResult<Branch[]> {
+export function useBranches(
+  { token, userId }: Caller,
+  { refetchOnMount }: { refetchOnMount?: boolean } = {},
+): UseQueryResult<Branch[]> {
   return useQuery({
     queryKey: [BRANCHES_PATH, userId],
     queryFn: ({ signal }) => pages(BRANCHES_PATH, branchPageSchema, { token, signal }),
+    refetchOnMount,
   });
 }

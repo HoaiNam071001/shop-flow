@@ -4,6 +4,8 @@ import {
   clockTimeSchema,
   createBranchSchema,
   DEFAULT_BUSINESS_DAY_CUTOFF,
+  DEFAULT_ORDER_FLOW,
+  DEFAULT_SHIFTS_ENABLED,
   WEEK_DAYS,
   type BranchDetail,
   type CreateBranch,
@@ -32,18 +34,20 @@ export type FormDay = z.infer<typeof daySchema>;
 const toDay = (slot: OpeningSlot | null): FormDay =>
   slot ? { isOpen: true, ...slot } : { isOpen: false, ...DEFAULT_SLOT };
 
-const NEW_BRANCH: BranchFormInput = {
+const NEW_BRANCH: BranchForm = {
   code: '',
   name: '',
   address: '',
   timezone: BRANCH_TIMEZONES[0],
   businessDayCutoff: DEFAULT_BUSINESS_DAY_CUTOFF,
   pricesIncludeTax: true,
+  orderFlow: DEFAULT_ORDER_FLOW,
+  shiftsEnabled: DEFAULT_SHIFTS_ENABLED,
   openingHours: Array.from({ length: WEEK_DAYS }, () => toDay(DEFAULT_SLOT)),
 };
 
 /** Form values of an existing branch, or of a new one (every day 07:00–22:00). */
-export function formValues(branch?: BranchDetail): BranchFormInput {
+export function formValues(branch?: BranchDetail): BranchForm {
   if (!branch) {
     return NEW_BRANCH;
   }
@@ -54,6 +58,8 @@ export function formValues(branch?: BranchDetail): BranchFormInput {
     timezone: BRANCH_TIMEZONES.find((zone) => zone === branch.timezone) ?? BRANCH_TIMEZONES[0],
     businessDayCutoff: branch.businessDayCutoff,
     pricesIncludeTax: branch.pricesIncludeTax,
+    orderFlow: branch.orderFlow ?? DEFAULT_ORDER_FLOW,
+    shiftsEnabled: branch.shiftsEnabled ?? DEFAULT_SHIFTS_ENABLED,
     openingHours: branch.openingHours?.map(toDay) ?? NEW_BRANCH.openingHours,
   };
 }

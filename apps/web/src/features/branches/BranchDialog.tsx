@@ -3,6 +3,7 @@ import { Alert, Button, Modal } from '@shopflow/ui';
 import { useId, type ReactNode } from 'react';
 import { FormProvider } from 'react-hook-form';
 
+import { OrderFlowFields } from '@/features/branches/OrderFlowFields';
 import { t, tf } from '@/i18n';
 
 import { BranchFields } from './BranchFields';
@@ -81,6 +82,7 @@ export function BranchDialog(props: BranchDialogProps): ReactNode {
           ) : null}
           {dialog.problem.form ? <Alert tone="danger">{dialog.problem.form}</Alert> : null}
           <BranchFields branch={branch} codeError={dialog.problem.code} />
+          <OrderFlowFields branch={branch} />
           <OpeningHoursFields />
         </form>
       </FormProvider>

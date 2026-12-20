@@ -1,6 +1,15 @@
+import { type Branch } from '@shopflow/contracts';
+
 export const id = crypto.randomUUID();
 export const other = crypto.randomUUID();
 export const branchId = crypto.randomUUID();
+export const branch: Branch = {
+  id: branchId,
+  code: 'HN01',
+  name: 'Hà Nội',
+  timezone: 'Asia/Ho_Chi_Minh',
+  pricesIncludeTax: true,
+};
 export const table = {
   id,
   branchId,

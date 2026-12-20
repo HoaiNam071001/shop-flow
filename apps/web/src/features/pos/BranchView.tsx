@@ -22,7 +22,7 @@ export function BranchView({ access, serving, branchId }: BranchViewProps): Reac
   if (branches.isPending) {
     return t('loading');
   }
-  if (branches.isError) {
+  if (!branches.data) {
     return <p role="alert">{t('auth.error.generic')}</p>;
   }
   const list = branches.data;

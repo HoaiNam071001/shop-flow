@@ -1,3 +1,5 @@
+import { viPos } from '@/i18n/vi-pos';
+
 import { viBranches } from './vi-branches';
 import { viCategories } from './vi-categories';
 import { viModifierGroups } from './vi-modifier-groups';
@@ -11,6 +13,7 @@ export const vi = {
   ...viBranches,
   ...viCategories,
   ...viModifierGroups,
+  ...viPos,
   ...viProductTypes,
   ...viProducts,
   ...viStaff,

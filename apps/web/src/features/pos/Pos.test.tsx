@@ -1,3 +1,4 @@
+import { type OrderFlow } from '@shopflow/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
@@ -9,7 +10,17 @@ import { t } from '@/i18n';
 
 import { Pos } from './Pos';
 import { posApi } from './api-fetch.test-helper';
-import { id, other, branchId, table, item, order, page, path } from './pos-fixtures.test-helper';
+import {
+  branch,
+  branchId,
+  id,
+  item,
+  order,
+  other,
+  page,
+  path,
+  table,
+} from './pos-fixtures.test-helper';
 const variant = {
   id,
   sku: 'S',
@@ -43,15 +54,6 @@ const group = {
   modifiers: [modifier, { ...modifier, id: other, name: 'Đá' }],
 };
 const resources: Record<string, unknown> = {
-  branches: page([
-    {
-      id: branchId,
-      code: 'HN01',
-      name: 'Hà Nội',
-      timezone: 'Asia/Ho_Chi_Minh',
-      pricesIncludeTax: true,
-    },
-  ]),
   ['branches/' + branchId + '/tables']: page([
     table,
     { ...table, id: other, code: 'A02', openOrderId: id, openOrderIds: [id] },
@@ -94,7 +96,7 @@ function queuePage(url: string, status: string, writes: number) {
     page(matches ? [{ ...order, status, items: [{ ...item, status: 'sent', batch: 1 }] }] : []),
   );
 }
-function mount(route = ROUTES.order(id), conflict = false, status = '') {
+function mount(route = ROUTES.order(id), conflict = false, status = '', orderFlow?: OrderFlow) {
   let reads = 0;
   const writes = writeMock(conflict);
   vi.stubGlobal(
@@ -105,6 +107,9 @@ function mount(route = ROUTES.order(id), conflict = false, status = '') {
       }
       if (url.startsWith('orders?')) {
         return queuePage(url, status, writes.mock.calls.length);
+      }
+      if (url.startsWith('branches?')) {
+        return Response.json(page([{ ...branch, orderFlow }]));
       }
       if (url.includes('/tables') && writes.mock.calls.length) {
         return Response.json(page([{ ...table, openOrderId: other, openOrderIds: [other] }]));
@@ -225,8 +230,12 @@ it('uses the returned version when removing an edited item', async () => {
   });
 });
 
-it('serves a ready order by version and refreshes the queue', async () => {
-  const { user, writes } = mount(ROUTES.serve, false, 'ready');
+const counterFlow: OrderFlow = { optionalSteps: ['served'] };
+it.each([
+  { status: 'ready', flow: undefined },
+  { status: 'confirmed', flow: counterFlow },
+])('serves a $status order by version and refreshes the queue', async ({ status, flow }) => {
+  const { user, writes } = mount(ROUTES.serve, false, status, flow);
   expect(await screen.findByText(table.code)).toBeInTheDocument();
   expect(screen.getByText(/Kem/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: t('serve') })).toHaveAttribute('aria-current', 'page');
@@ -253,6 +262,12 @@ it('refreshes after a stale serve', async () => {
 it('shows an empty queue', async () => {
   mount(ROUTES.serve);
   expect(await screen.findByText(t('noWaiting'))).toBeInTheDocument();
+});
+it('shows the disabled message for a branch without a serving step', async () => {
+  const { writes } = mount(ROUTES.serve, false, 'ready', { optionalSteps: [] });
+  expect(await screen.findByText(t('serveDisabled'))).toBeVisible();
+  expect(screen.queryByRole('button', { name: t('served') })).not.toBeInTheDocument();
+  expect(writes).not.toHaveBeenCalled();
 });
 it('switches sales panels on phones', async () => {
   vi.stubGlobal('matchMedia', () => ({

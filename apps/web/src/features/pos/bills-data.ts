@@ -5,10 +5,15 @@ import { pages } from '@/lib/pages';
 
 import { orders, tables, type Access } from './data';
 
-export function useTables({ userId, token }: Access, branchId: string): UseQueryResult<PosTable[]> {
+export function useTables(
+  { userId, token }: Access,
+  branchId: string,
+  enabled = true,
+): UseQueryResult<PosTable[]> {
   return useQuery({
     queryKey: [tables(branchId), userId, 'list'],
     queryFn: ({ signal }) => pages(tables(branchId), tablePageSchema, { token, signal }),
+    enabled,
     staleTime: 0,
   });
 }
