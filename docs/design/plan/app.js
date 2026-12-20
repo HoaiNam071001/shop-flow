@@ -19,7 +19,7 @@
   };
   const STEP = {
     done: ['Xong', 'b-ok'],
-    doing: ['Đang làm', 'b-warn'],
+    doing: ['Đang làm', 'b-doing'],
     todo: ['Chưa làm', 'b-none'],
     later: ['Sau MVP', 'b-none'],
   };
@@ -94,6 +94,27 @@
       h('div', { class: 'children' }, kids));
   }
 
+  /* Dòng bước khi đóng: cho thấy tiến độ mock và code của các màn bên trong. */
+  function stepBadges(st) {
+    const list = st.screens.map((id) => SCREENS[id]).filter(Boolean);
+    const total = list.length;
+    const approved = list.filter((x) => x.mock === 'approved').length;
+    const pending = list.filter((x) => x.mock === 'pending').length;
+    const partial = list.filter((x) => x.mock === 'partial').length;
+    const coded = list.filter((x) => x.code === 'yes').length;
+    const touched = list.some((x) => x.mock !== 'none' || x.code !== 'no');
+    const status = st.status === 'todo' && touched ? 'doing' : st.status;
+    const mockCls = approved === total ? 'b-ok' : approved + pending + partial > 0 ? 'b-warn' : 'b-none';
+    const codeCls = coded === total ? 'b-ok' : coded > 0 || list.some((x) => x.code !== 'no') ? 'b-info' : 'b-none';
+    const mockTip = `${approved} đã duyệt, ${pending} chờ duyệt, ${partial} một phần, ${total - approved - pending - partial} chưa có mock`;
+    const codeTip = `${coded} đã code theo mock trên ${total} màn`;
+    const chip = (text, cls, title) => h('span', { class: `badge ${cls}`, title }, text);
+    return h('div', { class: 'badges' },
+      chip(`Mock ${approved}/${total}${pending ? ` · ${pending} chờ duyệt` : ''}`, mockCls, mockTip),
+      chip(`Code ${coded}/${total}`, codeCls, codeTip),
+      badge(STEP[status]));
+  }
+
   function renderRoadmap(openAll) {
     return PHASES.map((phase) => {
       const steps = phase.steps
@@ -104,7 +125,7 @@
       return group(phase.title, h('span', { class: 'muted' }, `${phase.note} · ${done}/${phase.steps.length} bước xong`),
         steps.map(({ st, screens }) =>
           group(h('span', {}, h('span', { class: 'code' }, `Bước ${st.n}`), ' ', st.title),
-            h('div', { class: 'badges' }, badge(STEP[st.status])),
+            stepBadges(st),
             screens.map(screenRow), openAll || st.status === 'doing' || state.query !== '', () => openStep(st))),
         true);
     });

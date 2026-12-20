@@ -39,6 +39,7 @@ label.inline { display: inline-flex; align-items: center; gap: 6px; color: var(-
 .b-ok { background: var(--success-subtle); color: var(--success-text); }
 .b-warn { background: var(--warning-subtle); color: var(--warning-text); }
 .b-info { background: var(--accent-subtle); color: var(--accent-subtle-text); }
+.b-doing { background: var(--accent); color: var(--on-accent); }
 .b-bad { background: var(--danger-subtle); color: var(--danger-text); }
 .b-none { background: var(--bg-subtle); color: var(--text-tertiary); }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; font-size: 12px; color: var(--text-secondary); }
