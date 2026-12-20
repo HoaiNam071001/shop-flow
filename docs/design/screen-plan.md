@@ -37,8 +37,6 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Một phần (`p02b-floor-editor.html`); mock in QR đã duyệt (`a51-table-qr.html`)               | Code thiết kế sơ đồ và in QR                          |
 | 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Làm API → code                                        |
 | 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
-| 12   | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập                                         | Định mức và tồn đầu phải có trước khi bán để trừ kho tự động                      | Đã duyệt (`a22-stock-items.html`, `a23-receipts.html`)                                       | Làm API → code                                        |
-| 12b  | A13m Tab module của chi tiết sản phẩm                                                      | Chế biến, lô và hạn dùng, serial, dịch vụ cần kho và bếp có sẵn                   | Đã duyệt (trong `a13-product-detail.html`)                                                   | Code sau khi có backend kho/bếp                       |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
 
@@ -49,7 +47,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 15   | P03 Bán hàng · P04 Chọn món chi tiết · P12 Đơn mang về                   | Gọi món cho bàn hoặc mang về                                            | P03, P04 đã duyệt; P12 đã duyệt (`p12-takeaway.html`)       | Dựng lại P03, P04; mock → code P12 |
 | 16   | P05 Chi tiết đơn của bàn (gửi bếp)                                       | Xem đơn, gửi món xuống bếp                                              | Đã duyệt (`p05-order-detail.html`)                          | Dựng lại theo mock                 |
 | 17   | K01 Chọn trạm · K02 Hàng đợi chế biến · K03 Chi tiết · K04 Đã xong       | Bếp nhận món vừa gửi, làm xong báo lên                                  | Đã duyệt (`k02-kitchen.html`)                               | Làm API → code                     |
-| 18   | K05 Báo hết nguyên liệu · P14 Báo hết món nhanh                          | Hết món giữa ca phải chặn bán ngay                                      | P14 đã duyệt (`p14-sold-out.html`); K05 chưa có             | K05 làm mock; P14 làm API → code   |
+| 18   | P14 Báo hết món nhanh                                                    | Hết món giữa ca phải chặn bán ngay                                      | Đã duyệt (`p14-sold-out.html`)                              | Làm API → code                     |
 | 19   | P16 Trạng thái món theo bàn (phục vụ)                                    | Phục vụ mang món bếp đã xong ra bàn                                     | Đã duyệt (`p16-serve-queue.html`)                           | Dựng lại theo mock                 |
 | 20   | C07 Hộp duyệt tại chỗ (PIN) · A02 Hàng chờ duyệt                         | Hủy món đã gửi bếp, giảm giá cần quản lý duyệt trong ca                 | Chưa có                                                     | Làm mock → code                    |
 | 21   | P07 Gộp / chuyển bàn · P06 Tách bill                                     | Thao tác trên đơn đang mở trước khi thu tiền                            | Đã duyệt (`p07-merge-transfer.html`, `p06-split-bill.html`) | Dựng lại theo mock                 |
@@ -60,25 +58,35 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 
 ### Giai đoạn 3: Quản lý sau ca
 
-| Bước | Màn                                                            | Vì sao đứng ở đây                                  | Mock    | Việc            |
-| ---- | -------------------------------------------------------------- | -------------------------------------------------- | ------- | --------------- |
-| 26   | A05 Ca và đối soát · A03 Danh sách đơn · A04 Chi tiết đơn      | Kiểm tra ca vừa chốt và các đơn trong ca           | Chưa có | Làm mock → code |
-| 27   | A20 Tồn kho · A21 Thẻ kho · A24 Phiếu xuất / hủy · A25 Kiểm kê | Xem kho sau khi bán đã trừ, xử lý hao hụt, kiểm kê | Chưa có | Làm mock → code |
-| 28   | A60–A63 Báo cáo · A65 Audit log                                | Cần dữ liệu từ các ca đã chạy                      | Chưa có | Làm mock → code |
-| 29   | A01 Tổng quan                                                  | Tổng hợp từ báo cáo, duyệt, ca                     | Chưa có | Làm mock → code |
-| 30   | C03 Quên / đổi mật khẩu, PIN · C04 Hồ sơ · C06 Thông báo       | Tiện ích tài khoản, không chặn luồng chính         | Chưa có | Làm mock → code |
+| Bước | Màn                                                       | Vì sao đứng ở đây                          | Mock    | Việc            |
+| ---- | --------------------------------------------------------- | ------------------------------------------ | ------- | --------------- |
+| 26   | A05 Ca và đối soát · A03 Danh sách đơn · A04 Chi tiết đơn | Kiểm tra ca vừa chốt và các đơn trong ca   | Chưa có | Làm mock → code |
+| 28   | A60–A63 Báo cáo · A65 Audit log                           | Cần dữ liệu từ các ca đã chạy              | Chưa có | Làm mock → code |
+| 29   | A01 Tổng quan                                             | Tổng hợp từ báo cáo, duyệt, ca             | Chưa có | Làm mock → code |
+| 30   | C03 Quên / đổi mật khẩu, PIN · C04 Hồ sơ · C06 Thông báo  | Tiện ích tài khoản, không chặn luồng chính | Chưa có | Làm mock → code |
+
+### Giai đoạn 4: Kho (làm sau cùng)
+
+Kho tắt được theo cấu hình, các bước trên không phụ thuộc kho nên để cuối.
+
+| Bước | Màn | Vì sao đứng ở đây | Mock | Việc |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 12 | A22 Nguyên liệu và đơn vị quy đổi · A23 Phiếu nhập | Tồn đầu và phiếu nhập phải có trước khi bán để trừ kho | Đã duyệt (`a22-stock-items.html`, `a23-receipts.html`) | Làm API → code |
+| 12b | A13m Tab module của chi tiết sản phẩm | Chế biến, lô và hạn dùng, serial, dịch vụ cần kho và bếp có sẵn | Đã duyệt (trong `a13-product-detail.html`) | Code sau khi có backend kho/bếp |
+| 18b | K05 Báo hết nguyên liệu | Nguyên liệu hết thì món liên quan tạm hết; cần kho | Chưa có | Làm mock → code, sau khi có kho |
+| 27 | A20 Tồn kho · A21 Thẻ kho · A24 Phiếu xuất / hủy · A25 Kiểm kê | Xem kho sau khi bán đã trừ, xử lý hao hụt, kiểm kê | Chưa có | Làm mock → code |
 
 ## 1. Màn hình chung (C)
 
-| Mã  | Màn                                | Đợt | Mock                            | Code                            | Bước     |
-| --- | ---------------------------------- | --- | ------------------------------- | ------------------------------- | -------- |
-| C01 | Đăng nhập                          | MVP | Đã duyệt (`c01-login.html`)     | Có (email; SĐT và PIN: bước 1b) | 1b       |
-| C02 | Chọn chi nhánh và khu vực làm việc | MVP | Đã duyệt (`c02-workspace.html`) | Có (KDS hiện khi có màn bếp)    | Xong     |
-| C03 | Quên / đổi mật khẩu, đổi PIN       | MVP | Chưa có                         | Chưa                            | Làm mock |
-| C04 | Hồ sơ cá nhân                      | MVP | Chưa có                         | Chưa                            | Làm mock |
-| C05 | Trang lỗi                          | MVP | Đã duyệt (`c05-errors.html`)    | Có                              | Xong     |
-| C06 | Trung tâm thông báo                | MVP | Chưa có                         | Chưa                            | Làm mock |
-| C07 | Hộp duyệt tại chỗ (PIN quản lý)    | MVP | Chưa có                         | Chưa                            | Làm mock |
+| Mã  | Màn                                | Đợt | Mock                                | Code                            | Bước       |
+| --- | ---------------------------------- | --- | ----------------------------------- | ------------------------------- | ---------- |
+| C01 | Đăng nhập                          | MVP | Đã duyệt (`c01-login.html`)         | Có (email; SĐT và PIN: bước 1b) | 1b         |
+| C02 | Chọn chi nhánh và khu vực làm việc | MVP | Đã duyệt (`c02-workspace.html`)     | Có (KDS hiện khi có màn bếp)    | Xong       |
+| C03 | Quên / đổi mật khẩu, đổi PIN       | MVP | Chưa có                             | Chưa                            | Làm mock   |
+| C04 | Hồ sơ cá nhân                      | MVP | Chưa có                             | Chưa                            | Làm mock   |
+| C05 | Trang lỗi                          | MVP | Đã duyệt (`c05-errors.html`)        | Có                              | Xong       |
+| C06 | Trung tâm thông báo                | MVP | Chưa có                             | Chưa                            | Làm mock   |
+| C07 | Hộp duyệt tại chỗ (PIN quản lý)    | MVP | Chờ duyệt (`c07-approval-pin.html`) | Chưa                            | Duyệt mock |
 
 ## 2. POS (P)
 

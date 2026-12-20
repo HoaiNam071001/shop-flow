@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>C07 Hộp duyệt tại chỗ · ShopFlow</title>
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/tokens.css" />
+    <link rel="stylesheet" href="../../../packages/ui/src/styles/base.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <link rel="stylesheet" href="p01.css" />
+    <link rel="stylesheet" href="p12.css" />
+    <link rel="stylesheet" href="c07.css" />
+  </head>
+  <body>
+    <div class="pos">
+      <header class="bar">
+        <span class="logo" aria-hidden="true">S</span><b>ShopFlow</b>
+        <span class="muted">CN Trung tâm · Bàn 12</span>
+        <span class="spacer"></span>
+        <button class="icon-btn" type="button" id="theme" aria-label="Đổi giao diện sáng tối">◐</button>
+        <span class="me"><span class="avatar" aria-hidden="true">L</span>Lê Minh (thu ngân)</span>
+      </header>
+      <main>
+        <section class="card cart" aria-label="Giỏ hàng bàn 12">
+          <h1>Đơn bàn 12</h1>
+          <div class="line"><span>Cà phê sữa ×1</span><span>32.000đ</span></div>
+          <div class="line"><span>Bánh mì ×1 <small class="tag" id="line-tag" hidden></small></span><span>29.000đ</span></div>
+          <div class="line"><span>Trà đào ×1</span><span>35.000đ</span></div>
+          <div class="line total"><span>Tổng</span><span id="total">96.000đ</span></div>
+          <div class="actions">
+            <button type="button" class="btn secondary" id="act">Hủy món Bánh mì</button>
+          </div>
+          <p class="hint" id="act-hint"></p>
+        </section>
+      </main>
+      <div class="review" aria-label="Điều khiển bản mẫu">
+        <div class="review-states" id="kinds" role="group" aria-label="Loại thao tác">
+          <b>Thao tác</b>
+          <button type="button" data-kind="void" aria-pressed="true">Hủy món đã gửi bếp</button>
+          <button type="button" data-kind="void-fast" aria-pressed="false">Hủy trong 60 giây (tự duyệt)</button>
+          <button type="button" data-kind="discount" aria-pressed="false">Giảm giá vượt mức</button>
+          <button type="button" data-kind="refund" aria-pressed="false">Hoàn tiền</button>
+        </div>
+        <div class="review-states" id="review" role="group" aria-label="Xem thử trạng thái">
+          <b>Xem thử</b>
+          <button type="button" data-preview="ok" aria-pressed="true">Bình thường</button>
+          <button type="button" data-preview="wrong" aria-pressed="false">Sai PIN</button>
+          <button type="button" data-preview="locked" aria-pressed="false">Bị khóa</button>
+          <button type="button" data-preview="offline" aria-pressed="false">Mất kết nối</button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title">
+      <div class="head-row"><span class="lock" aria-hidden="true">🔒</span><div><h2 id="dlg-title">Cần quản lý duyệt</h2><p class="muted" id="dlg-sub"></p></div></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="field" id="reason-box">
+        <span class="lbl" id="reason-lbl">Lý do</span>
+        <div class="chips" id="reasons" role="group" aria-labelledby="reason-lbl"></div>
+        <textarea id="reason-text" rows="2" maxlength="200" placeholder="Ghi rõ lý do" aria-label="Lý do khác" hidden></textarea>
+        <small class="field-error" id="reason-err" hidden></small>
+      </div>
+      <div id="pin-box">
+        <p class="center">Quản lý nhập PIN để duyệt</p>
+        <div class="dots" id="dots" role="img" aria-label="PIN đã nhập 0 trên 4 số"></div>
+        <p class="field-error center" id="pin-err" role="alert" hidden></p>
+        <div class="pad" id="pad"></div>
+      </div>
+      <div id="done" class="done" hidden><span class="check" aria-hidden="true">✓</span><b id="done-title"></b><p class="muted" id="done-text"></p></div>
+      <div id="offline" class="alert warning" role="status" hidden>Mất kết nối. Chưa duyệt tại chỗ hay gửi yêu cầu được; thử lại khi có mạng.</div>
+      <p class="demo hint" id="demo">Bản mẫu: PIN 1234 là quản lý chi nhánh. 2222 là chính thu ngân tạo yêu cầu. 3333 là nhân viên không đủ quyền. 0000 là quản lý chi nhánh khác.</p>
+      <div class="actions" id="foot"></div>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="c07.js"></script>
+    <script src="back-to-index.js"></script>
+  </body>
+</html>
