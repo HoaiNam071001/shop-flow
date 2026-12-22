@@ -36,7 +36,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                              | Đã duyệt (`a15-price-books.html`)                                                            | Đã code A15 theo mock                                 |
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Đã duyệt (`p02b-floor-editor.html`, `a51-table-qr.html`)                                     | Đã code thiết kế sơ đồ và in QR                       |
 | 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Đã code trạm, luật, máy in                            |
-| 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
+| 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Đã duyệt (`a53-payments.html`, `a54-receipt.html`)                                           | Đã code A53; A54 làm API → code                       |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
 
@@ -223,7 +223,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 | A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                           | Có   | Xong                                           |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Đã duyệt (`p02b-floor-editor.html`, `a51-table-qr.html`) | Có   | Xong (trang gọi món QR Q01–Q08 làm ở bước sau) |
 | A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                           | Có   | Xong (trạm riêng ở A13 và in thật làm sau)     |
-| A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                           | Chưa | Làm API → code                                 |
+| A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                           | Có   | Xong (thu tiền ở POS làm sau)                  |
 | A54 | Mẫu hóa đơn                              | MVP | Đã duyệt (`a54-receipt.html`)                            | Chưa | Làm API → code                                 |
 | A55 | Cấu hình hệ thống                        | V2  | Chưa có                                                  | Chưa | Chờ                                            |
 | A56 | Theme                                    | V2  | Chưa có                                                  | Chưa | Chờ                                            |

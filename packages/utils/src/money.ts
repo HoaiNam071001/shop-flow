@@ -59,3 +59,15 @@ export function percentOf(amount: Money, percent: number, mode: RoundingMode = '
 export function formatMoney(amount: Money): string {
   return `${assertMoney(amount).toLocaleString(MONEY_LOCALE)} ${MONEY_SUFFIX}`;
 }
+
+/**
+ * Rounds an amount to a multiple of `unit` (e.g. 500 đ) for the cash a customer pays. A unit of
+ * 0 or 1 leaves it as is. The difference is booked on the order, not folded into prices or tax.
+ */
+export function roundToUnit(amount: Money, unit: number, mode: RoundingMode): Money {
+  assertMoney(amount);
+  if (unit <= 1) {
+    return amount;
+  }
+  return assertMoney(round(amount / assertMoney(unit), mode) * unit);
+}

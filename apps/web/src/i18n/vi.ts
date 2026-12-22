@@ -4,6 +4,7 @@ import { viBranches } from './vi-branches';
 import { viCategories } from './vi-categories';
 import { viFloorEditor } from './vi-floor-editor';
 import { viModifierGroups } from './vi-modifier-groups';
+import { viPayments } from './vi-payments';
 import { viPriceBooks } from './vi-price-books';
 import { viProductTypes } from './vi-product-types';
 import { viProducts } from './vi-products';
@@ -19,6 +20,7 @@ export const vi = {
   ...viFloorEditor,
   ...viTableQr,
   ...viStations,
+  ...viPayments,
   ...viModifierGroups,
   ...viPriceBooks,
   ...viPos,

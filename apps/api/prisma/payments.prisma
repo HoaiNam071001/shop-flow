@@ -1,0 +1,76 @@
+enum PaymentMethodKind {
+  cash
+  transfer
+  vietqr
+  card
+  wallet
+
+  @@map("payment_method_kind")
+}
+
+enum PaymentRoundingMode {
+  nearest
+  down
+  up
+
+  @@map("payment_rounding_mode")
+}
+
+/// A bank account the organization receives transfers and VietQR payments into.
+model BankAccount {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  /// Code from VIETQR_BANKS in @shopflow/contracts.
+  bankCode       String   @map("bank_code") @db.VarChar(10)
+  accountNumber  String   @map("account_number") @db.VarChar(19)
+  /// Upper case, no accents, as the bank holds it.
+  accountName    String   @map("account_name") @db.VarChar(60)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  methods      BranchPaymentMethod[]
+
+  @@unique([organizationId, bankCode, accountNumber], map: "uq_bank_accounts_organization_id_bank_number")
+  @@map("bank_accounts")
+}
+
+/// How one branch takes one payment method. A missing row means the method's defaults.
+model BranchPaymentMethod {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  organizationId     String            @map("organization_id") @db.Uuid
+  branchId           String            @map("branch_id") @db.Uuid
+  kind               PaymentMethodKind
+  /// Cash is always on and wallet never (CHECK in the migration).
+  enabled            Boolean           @default(false)
+  sort               Int               @default(0)
+  /// Only transfer and VietQR take an account (CHECK in the migration).
+  bankAccountId      String?           @map("bank_account_id") @db.Uuid
+  transferPrefix     String            @default("") @map("transfer_prefix") @db.VarChar(8)
+  allowManualConfirm Boolean           @default(true) @map("allow_manual_confirm")
+  requireReference   Boolean           @default(false) @map("require_reference")
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  bankAccount  BankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([branchId, kind], map: "uq_branch_payment_methods_branch_id_kind")
+  @@index([organizationId], map: "idx_branch_payment_methods_organization_id")
+  @@index([bankAccountId], map: "idx_branch_payment_methods_bank_account_id")
+  @@map("branch_payment_methods")
+}
+
+/// Organization-wide payment settings. A missing row means no rounding.
+model PaymentSettings {
+  organizationId String              @id @map("organization_id") @db.Uuid
+  /// 0, 100, 500 or 1000 đ (CHECK in the migration).
+  roundingUnit   Int                 @default(0) @map("rounding_unit")
+  roundingMode   PaymentRoundingMode @default(nearest) @map("rounding_mode")
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("payment_settings")
+}

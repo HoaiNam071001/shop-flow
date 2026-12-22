@@ -22,6 +22,7 @@ window.PLAN = (() => {
     branches: { label: '17 · Chi nhánh', href: '../../17-branches.md' },
     staff: { label: '18 · Nhân viên và role', href: '../../18-staff-roles.md' },
     kitchen: { label: '19 · Trạm chế biến và máy in', href: '../../19-kitchen-stations.md' },
+    payments: { label: '20 · Cấu hình thanh toán', href: '../../20-payment-setup.md' },
   };
 
   /* [mã, tên, đợt, mock, code, việc tiếp theo, thêm] */
@@ -456,11 +457,13 @@ window.PLAN = (() => {
       'Phương thức thanh toán, tài khoản VietQR',
       'MVP',
       'approved',
-      'no',
-      'Làm API → code',
+      'yes',
+      'Xong (thu tiền ở POS làm sau)',
       {
         mocks: ['a53-payments.html'],
-        note: 'Chỉ chủ cấu hình. Mock đã duyệt: bật tắt phương thức theo chi nhánh, tài khoản nhận tiền, làm tròn (cả tổ chức). Xác nhận tiền về tự động chưa làm.',
+        docs: ['payments'],
+        routes: ['#/payments', '#/payments/accounts'],
+        note: 'Đã code bật tắt và thứ tự phương thức theo chi nhánh, cấu hình chuyển khoản / VietQR / thẻ, tài khoản nhận tiền với mã VietQR xem trước quét được, làm tròn cả tổ chức. Chỉ chủ (config.manage toàn tổ chức) sửa. Chưa làm: thu tiền ở POS, chặn tắt chuyển khoản khi còn đơn chờ, xác nhận tiền về tự động.',
       },
     ],
     [
@@ -615,8 +618,8 @@ window.PLAN = (() => {
           '11',
           'Phương thức thanh toán, VietQR · Mẫu hóa đơn',
           'Thanh toán và in hóa đơn cuối ca dùng cấu hình này.',
-          'Làm API → code (mock đã duyệt).',
-          'todo',
+          'Đã code A53 (#/payments). Còn A54 mẫu hóa đơn: làm API → code.',
+          'doing',
           ['A53', 'A54'],
         ),
       ],

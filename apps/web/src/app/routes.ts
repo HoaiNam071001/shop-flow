@@ -19,6 +19,8 @@ export const ROUTES = {
   tableQr: '#/table-qr',
   stations: '#/stations',
   stationPrinters: '#/stations/printers',
+  payments: '#/payments',
+  paymentAccounts: '#/payments/accounts',
   tableOrder: (token: string): string => `#/t/${token}`,
   staff: '#/staff',
   roles: '#/roles',

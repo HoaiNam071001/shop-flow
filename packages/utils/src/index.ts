@@ -4,6 +4,7 @@ export {
   InvalidMoneyError,
   multiplyMoney,
   percentOf,
+  roundToUnit,
   sumMoney,
   type Money,
   type RoundingMode,

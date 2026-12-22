@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney, InvalidMoneyError, multiplyMoney, percentOf, sumMoney } from './money';
+import {
+  formatMoney,
+  InvalidMoneyError,
+  multiplyMoney,
+  percentOf,
+  roundToUnit,
+  sumMoney,
+} from './money';
 
 describe('formatMoney', () => {
   it('uses dot thousand separators and the đ suffix', () => {
@@ -45,5 +52,21 @@ describe('percentOf', () => {
 
   it('always returns an integer', () => {
     expect(Number.isInteger(percentOf(99999, 7))).toBe(true);
+  });
+});
+
+describe('roundToUnit', () => {
+  it('when rounding to the nearest 500 then 52.340 becomes 52.500 and 52.240 becomes 52.000', () => {
+    expect(roundToUnit(52_340, 500, 'half-up')).toBe(52_500);
+    expect(roundToUnit(52_240, 500, 'half-up')).toBe(52_000);
+  });
+
+  it('when rounding down or up to 1.000 then it drops or adds the rest', () => {
+    expect(roundToUnit(52_680, 1000, 'down')).toBe(52_000);
+    expect(roundToUnit(52_080, 1000, 'up')).toBe(53_000);
+  });
+
+  it('when the unit is 0 then the amount stays as is', () => {
+    expect(roundToUnit(52_340, 0, 'half-up')).toBe(52_340);
   });
 });

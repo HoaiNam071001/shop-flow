@@ -36,7 +36,8 @@ export type AdminPage =
   | 'priceBooks'
   | 'floorEditor'
   | 'tableQr'
-  | 'stations';
+  | 'stations'
+  | 'payments';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -160,6 +161,17 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         page: 'stations',
         prefix: ROUTES.stationPrinters,
       },
+      {
+        id: 'A53',
+        label: 'payments.nav',
+        title: 'payments.title',
+        icon: 'price',
+        href: ROUTES.payments,
+        permission: PERMISSIONS.CONFIG_MANAGE,
+        readPermission: PERMISSIONS.PAYMENT_TAKE,
+        page: 'payments',
+        prefix: ROUTES.paymentAccounts,
+      },
     ],
   },
 ];
@@ -172,6 +184,8 @@ export const PERMISSION_LABELS: Partial<Record<PermissionKey, MessageKey>> = {
   [PERMISSIONS.BRANCH_MANAGE]: 'permission.branch.manage',
   [PERMISSIONS.USER_MANAGE]: 'permission.user.manage',
   [PERMISSIONS.ROLE_MANAGE]: 'permission.role.manage',
+  [PERMISSIONS.CONFIG_MANAGE]: 'permission.config.manage',
+  [PERMISSIONS.PAYMENT_TAKE]: 'permission.payment.take',
 };
 
 /** Admin groups with only the screens these permissions open. Empty groups are dropped. */

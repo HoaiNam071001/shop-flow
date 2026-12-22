@@ -42,6 +42,9 @@ enum AttributeDataType {
 
 model Organization {
   floorZones           FloorZone[]
+  bankAccounts         BankAccount[]
+  branchPaymentMethods BranchPaymentMethod[]
+  paymentSettings      PaymentSettings?
   printers             Printer[]
   kitchenStations      KitchenStation[]
   kitchenStationRoutes KitchenStationRoute[]
@@ -73,6 +76,7 @@ model Organization {
 
 model Branch {
   floorZones           FloorZone[]
+  paymentMethods       BranchPaymentMethod[]
   printers             Printer[]
   kitchenStations      KitchenStation[]
   kitchenStationRoutes KitchenStationRoute[]

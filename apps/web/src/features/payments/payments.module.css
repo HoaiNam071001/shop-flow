@@ -1,0 +1,84 @@
+.page,
+.pane,
+.form,
+.loading,
+.section {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-menu), 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.actions,
+.footer,
+.config {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.config {
+  gap: var(--space-1) var(--space-2);
+}
+
+.footer {
+  justify-content: flex-end;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.name {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.note,
+.hint {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.note {
+  font: var(--type-body);
+}
+
+.branchRow {
+  width: min(var(--size-card), 100%);
+}
+
+.qrPreview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Bank apps read a QR only dark on light, so it stays black on white in both themes. */
+.qr {
+  display: block;
+  flex: none;
+  width: var(--size-card);
+  max-width: 40%;
+  padding: var(--space-2);
+  background: #fff;
+  color: #111;
+  border: var(--size-border) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

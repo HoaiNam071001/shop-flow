@@ -55,3 +55,5 @@ export * from './floor-plan';
 export * from './table-qr';
 export * from './kitchen-stations';
 export * from './kitchen-routing';
+export * from './payment-setup';
+export * from './payment-vietqr';

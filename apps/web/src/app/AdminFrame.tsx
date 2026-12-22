@@ -9,6 +9,7 @@ import { CategoriesScreen } from '@/features/categories';
 import { FloorEditorScreen } from '@/features/floor-editor';
 import { HealthBadge } from '@/features/health';
 import { ModifierGroupsScreen } from '@/features/modifier-groups';
+import { PaymentsScreen } from '@/features/payments';
 import { PriceBooksScreen } from '@/features/price-books';
 import { ProductTypesScreen } from '@/features/product-types';
 import { ProductDetailScreen, ProductsScreen, type ProductFrame } from '@/features/products';
@@ -88,12 +89,15 @@ export function AdminFrame(props: AdminFrameProps): ReactNode {
   if (page === 'stations') {
     return stationsScreen(props);
   }
+  if (page === 'payments') {
+    return paymentsScreen(props);
+  }
   return page === 'tableQr' ? qrScreen(props) : adminScreen(props, page);
 }
 
 function adminScreen(
   props: AdminFrameProps,
-  page: Exclude<AdminScreen['page'], 'floorEditor' | 'tableQr' | 'stations'>,
+  page: Exclude<AdminScreen['page'], 'floorEditor' | 'tableQr' | 'stations' | 'payments'>,
 ): ReactNode {
   const { user, token } = props;
   const frame = shellFor(props);
@@ -223,6 +227,27 @@ function stationsScreen(props: AdminFrameProps): ReactNode {
       caller={{ token: props.token, userId: props.user.id, branchId: props.branchId }}
       manage={props.permissions.has(PERMISSIONS.BRANCH_MANAGE)}
       initialTab={props.route === ROUTES.stationPrinters ? 'printers' : 'stations'}
+      frame={shellFor(props)}
+    />
+  );
+}
+
+/** Only an organization-wide config manager edits payments; a branch manager is told why not. */
+function paymentsScreen(props: AdminFrameProps): ReactNode {
+  const manage = holdsOrganizationWide(props.user, PERMISSIONS.CONFIG_MANAGE);
+  const branchManager = props.permissions.has(PERMISSIONS.CONFIG_MANAGE);
+  let readOnly: 'payments.readOnly' | 'payments.readOnly.branch' | undefined;
+  if (!manage) {
+    readOnly = branchManager ? 'payments.readOnly.branch' : 'payments.readOnly';
+  }
+  return (
+    <PaymentsScreen
+      caller={{ token: props.token, userId: props.user.id }}
+      manage={manage}
+      readOnly={readOnly}
+      initialTab={props.route === ROUTES.paymentAccounts ? 'accounts' : 'methods'}
+      branches={props.branches.map(({ id, name }) => ({ id, name }))}
+      branchId={props.branchId}
       frame={shellFor(props)}
     />
   );
