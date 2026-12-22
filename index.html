@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ShopFlow · Lối tắt</title>
+    <link rel="stylesheet" href="packages/ui/src/styles/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: var(--space-8, 32px) var(--space-4, 16px);
+        font: var(--type-body-lg, 14px/20px system-ui, sans-serif);
+        color: var(--text, #182335);
+        background: var(--bg-window, #f5f7fa);
+      }
+      main {
+        max-width: 760px;
+        margin-inline: auto;
+        display: grid;
+        gap: var(--space-6, 24px);
+      }
+      h1 {
+        margin: 0;
+      }
+      h2 {
+        margin: 0 0 var(--space-2, 8px);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary, #5b6676);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: var(--space-3, 12px);
+      }
+      a {
+        display: grid;
+        gap: var(--space-1, 4px);
+        height: 100%;
+        box-sizing: border-box;
+        padding: var(--space-4, 16px);
+        border: 1px solid var(--border, #ced6e1);
+        border-radius: var(--radius-lg, 12px);
+        background: var(--bg-raised, #fff);
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        border-color: var(--accent, #2563eb);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent, #2563eb);
+        outline-offset: 2px;
+      }
+      small {
+        color: var(--text-secondary, #5b6676);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ShopFlow · Lối tắt</h1>
+      <section>
+        <h2>Kế hoạch và thiết kế</h2>
+        <ul>
+          <li>
+            <a href="docs/design/plan/index.html"
+              ><b>Theo dõi kế hoạch</b><small>Bước, màn, mock và code</small></a
+            >
+          </li>
+          <li>
+            <a href="docs/design/mockups/index.html"
+              ><b>Mọi mockup</b><small>docs/design/mockups</small></a
+            >
+          </li>
+          <li>
+            <a href="docs/huong-dan.html"
+              ><b>Hướng dẫn chạy và kiến trúc</b><small>docs/huong-dan.html</small></a
+            >
+          </li>
+          <li>
+            <a href="docs/design/screen-plan.md"
+              ><b>screen-plan.md</b><small>Kế hoạch màn hình dạng bảng</small></a
+            >
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2>Đang chạy (cần <code>pnpm dev</code>)</h2>
+        <ul>
+          <li>
+            <a href="http://localhost:5173/" target="_blank" rel="noopener"
+              ><b>App web ↗</b><small>localhost:5173</small></a
+            >
+          </li>
+          <li>
+            <a href="http://localhost:3000/api/v1/dev/migrations" target="_blank" rel="noopener"
+              ><b>Trạng thái migration ↗</b><small>Chỉ có ở môi trường development</small></a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
