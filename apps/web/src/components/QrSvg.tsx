@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 
-import { qrModules } from './qr-matrix';
+import { qrModules } from '@/lib/qr-matrix';
 
 type Props = { text: string; label: string };
 

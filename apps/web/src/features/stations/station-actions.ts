@@ -1,9 +1,9 @@
 import type { KitchenSetup, Printer, Station } from '@shopflow/contracts';
 
 import { t, tf } from '@/i18n';
+import type { Say } from '@/lib/use-notice';
 
 import type { SetupWrite } from './stations-api';
-import type { Say } from './use-notice';
 
 export type Confirm =
   { kind: 'stop'; station: Station } | { kind: 'deletePrinter'; printer: Printer };

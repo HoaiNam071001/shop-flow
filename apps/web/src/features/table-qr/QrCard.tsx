@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { BrandMark } from '@/components/BrandMark';
+import { QrSvg } from '@/components/QrSvg';
 import { t } from '@/i18n';
 
-import { QrSvg } from './QrSvg';
 import type { QrTemplate } from './qr-template';
 import styles from './table-qr.module.css';
 

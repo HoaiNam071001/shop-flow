@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { qrModules } from './qr-matrix';
+import { qrModules } from '@/lib/qr-matrix';
+
 import { EMPTY_QR_TEMPLATE, loadQrTemplate, paginate, saveQrTemplate } from './qr-template';
 import { tableQrUrl } from './table-qr-url';
 

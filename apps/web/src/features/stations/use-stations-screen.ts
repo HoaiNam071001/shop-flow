@@ -1,10 +1,11 @@
 import type { Printer, Station } from '@shopflow/contracts';
 import { useState } from 'react';
 
+import { useNotice, type Notice, type Say } from '@/lib/use-notice';
+
 import { stationActions, type Confirm, type StationActions } from './station-actions';
 import type { SetupWrite, StationsCaller } from './stations-api';
 import { useLookups, type Lookups } from './use-lookups';
-import { useNotice, type Notice, type Say } from './use-notice';
 import { useSetup, useSetupRunner } from './use-setup';
 
 export type StationsTab = 'stations' | 'printers';
