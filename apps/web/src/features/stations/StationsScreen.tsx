@@ -27,6 +27,7 @@ function addButton(state: StationsScreenState): ReactNode {
   const stations = state.tab === 'stations';
   return (
     <Button
+      variant="primary"
       size="sm"
       icon={<Icon name="plus" />}
       disabled={!state.setup.isSuccess || state.busy}

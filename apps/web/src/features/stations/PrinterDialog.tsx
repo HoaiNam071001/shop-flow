@@ -28,7 +28,7 @@ function footer(manage: boolean, formId: string, dialog: PrinterDialogState): Re
         {t('printers.test')}
       </Button>
       {manage ? (
-        <Button type="submit" size="sm" form={formId} loading={dialog.busy}>
+        <Button type="submit" variant="primary" size="sm" form={formId} loading={dialog.busy}>
           {t('stations.save')}
         </Button>
       ) : null}
