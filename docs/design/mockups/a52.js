@@ -2,7 +2,9 @@ const $ = (id) => document.getElementById(id);
 const TOAST_DURATION = 2600;
 const MAX_NAME = 40;
 const IP_PATTERN = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
-const COLORS = [['accent', 'Xanh dương'], ['success', 'Xanh lá'], ['warning', 'Cam'], ['danger', 'Đỏ'], ['neutral', 'Xám']];
+/* Gợi ý từ token --cat-* cộng đỏ, xám; trạm lưu mã #rrggbb nên chọn được màu bất kỳ. */
+const COLORS = [['#3e63dd', 'Chàm'], ['#0f8a7e', 'Xanh ngọc'], ['#2e9e5b', 'Xanh lá'], ['#d68c14', 'Vàng'], ['#d36e1e', 'Cam'], ['#d6343a', 'Đỏ'], ['#c2417a', 'Hồng'], ['#636a76', 'Xám']];
+const dot = (hex) => `<span class="dot-c" style="background:${hex}" aria-hidden="true"></span>`;
 /* enum hệ thống */
 const CONNECTIONS = [['lan', 'Mạng LAN (IP và cổng)'], ['usb', 'USB qua thiết bị chi nhánh'], ['bluetooth', 'Bluetooth qua thiết bị chi nhánh']];
 const PAPERS = [['58', '58 mm'], ['80', '80 mm']];
@@ -17,10 +19,10 @@ const ROLES = {
 };
 const seed = () => ({
   stations: [
-    { id: 's1', name: 'Pha chế', color: 'accent', types: ['t-drink'], cats: [], printer: 'p1', auto: true, screen: true, on: true },
-    { id: 's2', name: 'Bếp nóng', color: 'danger', types: ['t-food'], cats: [], printer: 'p2', auto: true, screen: true, on: true },
-    { id: 's3', name: 'Bánh và tráng miệng', color: 'warning', types: [], cats: ['c-dessert', 'c-cake'], printer: '', auto: false, screen: true, on: true },
-    { id: 's4', name: 'Đóng gói', color: 'neutral', types: [], cats: [], printer: '', auto: false, screen: true, on: false },
+    { id: 's1', name: 'Pha chế', color: '#3e63dd', types: ['t-drink'], cats: [], printer: 'p1', auto: true, screen: true, on: true },
+    { id: 's2', name: 'Bếp nóng', color: '#d6343a', types: ['t-food'], cats: [], printer: 'p2', auto: true, screen: true, on: true },
+    { id: 's3', name: 'Bánh và tráng miệng', color: '#d68c14', types: [], cats: ['c-dessert', 'c-cake'], printer: '', auto: false, screen: true, on: true },
+    { id: 's4', name: 'Đóng gói', color: '#636a76', types: [], cats: [], printer: '', auto: false, screen: true, on: false },
   ],
   printers: [
     { id: 'p1', name: 'Máy in quầy bar', conn: 'lan', addr: '192.168.1.50', port: 9100, paper: '80', copies: 1 },
@@ -34,7 +36,7 @@ let role = 'owner';
 let preview = 'ok';
 let tab = 'stations';
 let editing = null;
-let colorPick = 'accent';
+let colorPick = COLORS[0][0];
 let confirmAction = null;
 let timer;
 const can = () => ROLES[role].can;
@@ -71,7 +73,7 @@ function drawStations() {
   $('station-rows').replaceChildren(...list.map((s, i) => {
     const row = document.createElement('tr');
     const printer = nameOf(data.printers, s.printer);
-    row.innerHTML = `<th scope="row"><span class="dot-c c-${s.color}" aria-hidden="true"></span>${s.name}${s.id === data.defaultId ? ` ${badge('on', 'Mặc định')}` : ''}</th>
+    row.innerHTML = `<th scope="row">${dot(s.color)}${s.name}${s.id === data.defaultId ? ` ${badge('on', 'Mặc định')}` : ''}</th>
       <td>${routeSummary(s)}</td><td>${printer || '<span class="hint">Không in, chỉ màn bếp</span>'}</td>
       <td>${s.on ? badge('on', 'Đang dùng') : badge('dead', 'Ngừng dùng')}</td>
       <td><div class="move"><button type="button" class="btn sm secondary" data-edit>Sửa</button>
@@ -137,13 +139,21 @@ function openStation(s) {
   err('sname-err', '');
   show('sform-err', false);
   fill('sprinter', [['', 'Không in phiếu'], ...data.printers.map((p) => [p.id, p.name])], s?.printer ?? '');
-  colorPick = s?.color ?? 'accent';
-  $('swatches').replaceChildren(...COLORS.map(([key, label]) => {
+  colorPick = s?.color ?? COLORS[0][0];
+  const custom = document.createElement('label');
+  const drawCustom = () => {
+    const isCustom = !COLORS.some(([hex]) => hex === colorPick);
+    custom.innerHTML = `<input type="color" value="${colorPick}" aria-label="Màu khác">${isCustom ? `Màu khác (${colorPick})` : 'Màu khác'}`;
+    custom.classList.toggle('checked', isCustom);
+    custom.querySelector('input').oninput = (e) => { colorPick = e.target.value; for (const r of $('swatches').querySelectorAll('input[type=radio]')) { r.checked = false; } drawCustom(); };
+  };
+  drawCustom();
+  $('swatches').replaceChildren(...COLORS.map(([hex, label]) => {
     const l = document.createElement('label');
-    l.innerHTML = `<input type="radio" name="color" value="${key}" ${key === colorPick ? 'checked' : ''}><span class="dot-c c-${key}"></span>${label}`;
-    l.querySelector('input').onchange = () => { colorPick = key; };
+    l.innerHTML = `<input type="radio" name="color" value="${hex}" ${hex === colorPick ? 'checked' : ''}>${dot(hex)}${label}`;
+    l.querySelector('input').onchange = () => { colorPick = hex; drawCustom(); };
     return l;
-  }));
+  }), custom);
   $('type-manage').innerHTML = ManageLink.html('productType');
   $('cat-manage').innerHTML = ManageLink.html('category');
   checkRows('type-list', TYPES, s?.types ?? [], 'types');

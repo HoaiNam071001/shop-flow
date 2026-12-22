@@ -21,7 +21,7 @@ function station(n: number, settings: Partial<Station> = {}): Station {
   return {
     id: id(100 + n),
     name: `Trạm ${String(n)}`,
-    color: 'accent',
+    color: '#3e63dd',
     printerId: null,
     productTypeIds: [],
     categoryIds: [],
@@ -82,7 +82,7 @@ describe('resolveStation', () => {
 describe('stationInputSchema', () => {
   const input: StationInput = {
     name: '  Pha chế ',
-    color: 'accent',
+    color: '#3e63dd',
     printerId: null,
     productTypeIds: [DRINK],
     categoryIds: [],
@@ -92,6 +92,11 @@ describe('stationInputSchema', () => {
 
   it('when the input is valid then the name is trimmed', () => {
     expect(stationInputSchema.parse(input).name).toBe('Pha chế');
+  });
+
+  it('when the colour is a hex code then it is stored lower case; a name is rejected', () => {
+    expect(stationInputSchema.parse({ ...input, color: '#0F8A7E' }).color).toBe('#0f8a7e');
+    expect(stationInputSchema.safeParse({ ...input, color: 'accent' }).success).toBe(false);
   });
 
   it('when a category repeats then it is rejected', () => {

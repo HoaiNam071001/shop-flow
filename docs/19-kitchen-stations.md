@@ -4,16 +4,17 @@ Mock đã duyệt: [design/mockups/a52-stations.html](design/mockups/a52-station
 
 ## 1. Đã có
 
-| Thứ           | Bảng / file                                                           | Ghi chú                                                                                                                |
-| ------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Bảng          | `printers`, `kitchen_stations`, `kitchen_station_routes`              | Migration `20261228000000_kitchen_stations_printers`. Mọi bảng có `organization_id`, `branch_id`                       |
-| Luật          | `kitchen_station_routes`                                              | Mỗi dòng trỏ đúng một loại mặt hàng **hoặc** một danh mục (CHECK). Một mục chỉ thuộc một trạm trong chi nhánh (UNIQUE) |
-| Trạm mặc định | `kitchen_stations.is_default`                                         | Tối đa một trạm mỗi chi nhánh (index một phần), luôn đang dùng (CHECK). Trạm đầu tiên tạo ra tự thành mặc định         |
-| Hành vi       | `product_types.behaviors.needs_prep`                                  | "Cần chế biến" trong A10. Chỉ loại mặt hàng bật cờ này mới gán được vào trạm. Dữ liệu demo bật cho Đồ uống, Đồ ăn      |
-| Contract      | `packages/contracts/src/kitchen-stations.ts`, `kitchen-routing.ts`    | Zod cho trạm, máy in, toàn bộ cấu hình; `resolveStation` chọn trạm cho một món                                         |
-| API           | `apps/api/src/modules/kitchen`                                        | Xem mục 2                                                                                                              |
-| Audit         | `kitchen_station.*`, `printer.*`                                      | Ghi trong cùng transaction với thay đổi                                                                                |
-| Web           | `apps/web/src/features/stations`, `#/stations`, `#/stations/printers` | Hai tab Trạm / Máy in; người không có `branch.manage` chỉ xem                                                          |
+| Thứ           | Bảng / file                                                           | Ghi chú                                                                                                                                   |
+| ------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Bảng          | `printers`, `kitchen_stations`, `kitchen_station_routes`              | Migration `20261228000000_kitchen_stations_printers`. Mọi bảng có `organization_id`, `branch_id`                                          |
+| Luật          | `kitchen_station_routes`                                              | Mỗi dòng trỏ đúng một loại mặt hàng **hoặc** một danh mục (CHECK). Một mục chỉ thuộc một trạm trong chi nhánh (UNIQUE)                    |
+| Trạm mặc định | `kitchen_stations.is_default`                                         | Tối đa một trạm mỗi chi nhánh (index một phần), luôn đang dùng (CHECK). Trạm đầu tiên tạo ra tự thành mặc định                            |
+| Màu trạm      | `kitchen_stations.color`                                              | Mã `#rrggbb` chữ thường (CHECK, migration `20261229000000_kitchen_station_hex_color`). Màn gợi ý 8 màu từ token `--cat-*` cộng ô Màu khác |
+| Hành vi       | `product_types.behaviors.needs_prep`                                  | "Cần chế biến" trong A10. Chỉ loại mặt hàng bật cờ này mới gán được vào trạm. Dữ liệu demo bật cho Đồ uống, Đồ ăn                         |
+| Contract      | `packages/contracts/src/kitchen-stations.ts`, `kitchen-routing.ts`    | Zod cho trạm, máy in, toàn bộ cấu hình; `resolveStation` chọn trạm cho một món                                                            |
+| API           | `apps/api/src/modules/kitchen`                                        | Xem mục 2                                                                                                                                 |
+| Audit         | `kitchen_station.*`, `printer.*`                                      | Ghi trong cùng transaction với thay đổi                                                                                                   |
+| Web           | `apps/web/src/features/stations`, `#/stations`, `#/stations/printers` | Hai tab Trạm / Máy in; người không có `branch.manage` chỉ xem                                                                             |
 
 ## 2. API
 

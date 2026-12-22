@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -48,6 +48,7 @@ describe('A52 stations', () => {
     await user.type(dialog.getByLabelText(t('stations.name'), { exact: false }), 'Bếp lạnh');
     await user.click(dialog.getByRole('checkbox', { name: FOOD.name }));
     await choose(user, t('stations.ticketPrinter'), RECEIPT_PRINTER.name);
+    await user.click(dialog.getByRole('radio', { name: t('stations.color.teal') }));
     await user.click(dialog.getByRole('button', { name: t('stations.save') }));
 
     expect(await screen.findByText('Đã lưu trạm Bếp lạnh.')).toBeVisible();
@@ -57,7 +58,7 @@ describe('A52 stations', () => {
         method: 'POST',
         body: {
           name: 'Bếp lạnh',
-          color: 'accent',
+          color: '#0f8a7e',
           printerId: RECEIPT_PRINTER.id,
           productTypeIds: [FOOD.id],
           categoryIds: [],
@@ -68,12 +69,32 @@ describe('A52 stations', () => {
     ]);
   });
 
+  it('when a custom colour is picked then its hex code is saved', async () => {
+    const user = userEvent.setup();
+    const request = mount(memoryApi());
+    const dialog = await openDialog(user, t('stations.add'));
+    await user.type(dialog.getByLabelText(t('stations.name'), { exact: false }), 'Quầy kem');
+    await user.click(dialog.getByRole('checkbox', { name: FOOD.name }));
+
+    fireEvent.input(dialog.getByLabelText(t('stations.color.custom')), {
+      target: { value: '#123abc' },
+    });
+    expect(dialog.getByText('Màu khác (#123abc)')).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: t('stations.save') }));
+
+    await waitFor(() => {
+      expect(writes(request.mock.calls)[0]?.body).toMatchObject({ color: '#123abc' });
+    });
+  });
+
   it('when a picked route belongs to another station then the dialog warns it will move', async () => {
     const user = userEvent.setup();
     mount(memoryApi());
     const dialog = await openDialog(user, t('stations.add'));
 
-    await user.click(dialog.getByRole('checkbox', { name: 'Đồ uống (đang thuộc Pha chế)' }));
+    const drink = dialog.getByRole('checkbox', { name: DRINK.name });
+    expect(drink).toHaveAccessibleDescription('Đang thuộc Pha chế');
+    await user.click(drink);
 
     expect(dialog.getByText(/1 mục đang thuộc trạm khác/)).toBeVisible();
   });

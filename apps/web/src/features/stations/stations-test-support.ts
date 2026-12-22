@@ -75,7 +75,7 @@ function station(n: number, name: string, settings: Partial<Station> = {}): Stat
   return {
     id: fixtureId(STATION_BASE + n),
     name,
-    color: 'accent',
+    color: '#3e63dd',
     printerId: null,
     productTypeIds: [],
     categoryIds: [],
@@ -88,7 +88,7 @@ function station(n: number, name: string, settings: Partial<Station> = {}): Stat
 }
 
 export const BAR = station(0, 'Pha chế', { productTypeIds: [DRINK.id], printerId: BAR_PRINTER.id });
-export const HOT = station(1, 'Bếp nóng', { color: 'danger', categoryIds: [DESSERT.id] });
+export const HOT = station(1, 'Bếp nóng', { color: '#d6343a', categoryIds: [DESSERT.id] });
 export const SETUP: KitchenSetup = {
   stations: [BAR, HOT],
   printers: [BAR_PRINTER, RECEIPT_PRINTER],

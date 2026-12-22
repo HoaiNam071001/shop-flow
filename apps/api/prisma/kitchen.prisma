@@ -37,7 +37,7 @@ model KitchenStation {
   organizationId String   @map("organization_id") @db.Uuid
   branchId       String   @map("branch_id") @db.Uuid
   name           String   @db.VarChar(40)
-  /// Design-token tone used to tell stations apart: accent, success, warning, danger, neutral.
+  /// `#rrggbb`, lower case (CHECK in the migration). Tells stations apart on screens and tickets.
   color          String   @db.VarChar(16)
   printerId      String?  @map("printer_id") @db.Uuid
   autoPrint      Boolean  @default(true) @map("auto_print")

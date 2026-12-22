@@ -6,6 +6,7 @@ import { t, tf } from '@/i18n';
 
 import { StationFields } from './StationFields';
 import { StationRoutes } from './StationRoutes';
+import { StationSwitches } from './StationSwitches';
 import { ownerOf } from './station-routes';
 import styles from './stations.module.css';
 import {
@@ -82,6 +83,7 @@ export function StationDialog(props: StationDialogProps): ReactNode {
         <StationFields form={dialog.form} setup={setup} disabled={disabled} />
         <StationRoutes {...props} form={dialog.form} context={context} />
         <MoveNote props={props} dialog={dialog} />
+        <StationSwitches form={dialog.form} disabled={disabled} />
         {dialog.message ? (
           <Alert tone={dialog.message === 'stations.noRule' ? 'warning' : 'danger'}>
             {t(dialog.message)}

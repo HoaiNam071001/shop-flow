@@ -1,4 +1,5 @@
 import {
+  STATION_COLOR_DEFAULT,
   STATION_NAME_MAX,
   stationColorSchema,
   type Station,
@@ -22,7 +23,7 @@ export type StationForm = z.infer<typeof stationFormSchema>;
 
 const NEW_STATION: StationForm = {
   name: '',
-  color: 'accent',
+  color: STATION_COLOR_DEFAULT,
   printerId: '',
   productTypeIds: [],
   categoryIds: [],

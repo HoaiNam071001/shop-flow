@@ -21,7 +21,7 @@ type Method = 'post' | 'put' | 'delete';
 function station(name: string, settings: Partial<StationInput> = {}): StationInput {
   return {
     name,
-    color: 'accent',
+    color: '#3e63dd',
     printerId: null,
     productTypeIds: [],
     categoryIds: [],

@@ -13,8 +13,22 @@ export const PRINTER_COPIES_MAX = 5;
 export const PRINTER_PORT_MAX = 65_535;
 export const PRINTER_PORT_DEFAULT = 9100;
 
-/** Design-token tones a station can wear. */
-export const STATION_COLORS = ['accent', 'success', 'warning', 'danger', 'neutral'] as const;
+/**
+ * Suggested station colours: the `--cat-*` category tokens plus red and grey. A station may also
+ * store any other `#rrggbb`, so a shop can match its own signage.
+ */
+export const STATION_COLOR_PRESETS = [
+  { key: 'indigo', hex: '#3e63dd' },
+  { key: 'teal', hex: '#0f8a7e' },
+  { key: 'green', hex: '#2e9e5b' },
+  { key: 'gold', hex: '#d68c14' },
+  { key: 'orange', hex: '#d36e1e' },
+  { key: 'red', hex: '#d6343a' },
+  { key: 'pink', hex: '#c2417a' },
+  { key: 'grey', hex: '#636a76' },
+] as const;
+export const STATION_COLOR_DEFAULT = STATION_COLOR_PRESETS[0].hex;
+const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/;
 export const PRINTER_CONNECTIONS = ['lan', 'usb', 'bluetooth'] as const;
 /** Thermal paper roll widths in millimetres. */
 export const PAPER_NARROW_MM = 58;
@@ -38,7 +52,8 @@ function noRepeats(ids: readonly string[]): boolean {
   return new Set(ids).size === ids.length;
 }
 
-export const stationColorSchema = z.enum(STATION_COLORS);
+/** A `#rrggbb` colour, stored lower case. */
+export const stationColorSchema = z.string().trim().toLowerCase().regex(HEX_COLOR_PATTERN);
 export const printerConnectionSchema = z.enum(PRINTER_CONNECTIONS);
 export const paperWidthSchema = z.union([z.literal(PAPER_NARROW_MM), z.literal(PAPER_WIDE_MM)]);
 
@@ -129,7 +144,7 @@ export const kitchenSetupSchema = z.object({
   defaultStationId: id.nullable(),
 });
 
-export type StationColor = z.infer<typeof stationColorSchema>;
+export type StationColorPreset = (typeof STATION_COLOR_PRESETS)[number];
 export type PrinterConnection = z.infer<typeof printerConnectionSchema>;
 export type PaperWidth = z.infer<typeof paperWidthSchema>;
 export type StationInput = z.infer<typeof stationInputSchema>;
