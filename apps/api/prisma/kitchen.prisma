@@ -1,0 +1,89 @@
+enum PrinterConnection {
+  lan
+  usb
+  bluetooth
+
+  @@map("printer_connection")
+}
+
+/// A receipt or kitchen ticket printer of one branch. Printing goes through a registered branch device.
+model Printer {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  branchId       String            @map("branch_id") @db.Uuid
+  name           String            @db.VarChar(40)
+  connection     PrinterConnection
+  /// IPv4 address and TCP port, only for `lan`.
+  host           String?           @db.VarChar(15)
+  port           Int?
+  paperWidth     Int               @map("paper_width")
+  copies         Int               @default(1)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch           @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  stations     KitchenStation[]
+
+  // The migration adds uq_printers_branch_id_name on (branch_id, lower(name)) and CHECK constraints.
+  @@index([organizationId], map: "idx_printers_organization_id")
+  @@index([branchId], map: "idx_printers_branch_id")
+  @@map("printers")
+}
+
+/// A place that prepares items sent to the kitchen (bar, hot kitchen, packing...).
+model KitchenStation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  name           String   @db.VarChar(40)
+  /// Design-token tone used to tell stations apart: accent, success, warning, danger, neutral.
+  color          String   @db.VarChar(16)
+  printerId      String?  @map("printer_id") @db.Uuid
+  autoPrint      Boolean  @default(true) @map("auto_print")
+  showOnScreen   Boolean  @default(true) @map("show_on_screen")
+  isActive       Boolean  @default(true) @map("is_active")
+  /// Items that match no rule go here. At most one per branch, always active.
+  isDefault      Boolean  @default(false) @map("is_default")
+  sort           Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  printer      Printer?              @relation(fields: [printerId], references: [id], onDelete: Restrict)
+  routes       KitchenStationRoute[]
+
+  // The migration adds uq_kitchen_stations_branch_id_name on (branch_id, lower(name)) and
+  // uq_kitchen_stations_branch_id_default on (branch_id) WHERE is_default.
+  @@index([organizationId], map: "idx_kitchen_stations_organization_id")
+  @@index([branchId, sort], map: "idx_kitchen_stations_branch_id_sort")
+  @@index([printerId], map: "idx_kitchen_stations_printer_id")
+  @@map("kitchen_stations")
+}
+
+/// Sends every item of one product type or one category to a station. One station per target per branch.
+model KitchenStationRoute {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  branchId       String   @map("branch_id") @db.Uuid
+  stationId      String   @map("station_id") @db.Uuid
+  /// Exactly one of productTypeId and categoryId is set (CHECK in the migration).
+  productTypeId  String?  @map("product_type_id") @db.Uuid
+  categoryId     String?  @map("category_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  branch       Branch         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  station      KitchenStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  productType  ProductType?   @relation(fields: [productTypeId], references: [id], onDelete: Cascade)
+  category     Category?      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, productTypeId], map: "uq_kitchen_station_routes_branch_id_product_type_id")
+  @@unique([branchId, categoryId], map: "uq_kitchen_station_routes_branch_id_category_id")
+  @@index([stationId], map: "idx_kitchen_station_routes_station_id")
+  @@index([organizationId], map: "idx_kitchen_station_routes_organization_id")
+  @@index([productTypeId], map: "idx_kitchen_station_routes_product_type_id")
+  @@index([categoryId], map: "idx_kitchen_station_routes_category_id")
+  @@map("kitchen_station_routes")
+}

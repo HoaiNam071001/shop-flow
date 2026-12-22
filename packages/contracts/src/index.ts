@@ -53,3 +53,5 @@ export * from './staff';
 export * from './floor-cells';
 export * from './floor-plan';
 export * from './table-qr';
+export * from './kitchen-stations';
+export * from './kitchen-routing';

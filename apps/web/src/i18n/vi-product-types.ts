@@ -74,6 +74,8 @@ export const viProductTypes = {
   'productTypes.choose': 'Chọn giá trị',
   'productTypes.yes': 'Có',
   'productTypes.no': 'Không',
+  'productTypes.prep': 'Cần chế biến',
+  'productTypes.prepHint': 'Món gửi xuống trạm chế biến (bếp, quầy pha chế) khi gửi đơn.',
   'productTypes.recipe': 'Công thức',
   'productTypes.recipeHint': 'Dùng công thức để theo dõi nguyên liệu tiêu hao.',
   'productTypes.lot': 'Theo lô',

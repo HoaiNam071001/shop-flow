@@ -11,6 +11,7 @@ import { BranchesModule } from '@/modules/branches';
 import { CatalogModule } from '@/modules/catalog';
 import { DevToolsModule } from '@/modules/dev-tools';
 import { HealthModule } from '@/modules/health';
+import { KitchenModule } from '@/modules/kitchen';
 import { PosModule } from '@/modules/pos';
 import { RolesModule } from '@/modules/roles';
 import { StaffModule } from '@/modules/staff';
@@ -43,6 +44,7 @@ function requestIdFrom(header: string | string[] | undefined): string {
     BranchesModule,
     CatalogModule,
     PosModule,
+    KitchenModule,
     RolesModule,
     StaffModule,
     HealthModule,

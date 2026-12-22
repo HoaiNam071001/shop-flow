@@ -17,6 +17,8 @@ export const ROUTES = {
   branches: '#/branches',
   floorEditor: '#/floor-editor',
   tableQr: '#/table-qr',
+  stations: '#/stations',
+  stationPrinters: '#/stations/printers',
   tableOrder: (token: string): string => `#/t/${token}`,
   staff: '#/staff',
   roles: '#/roles',

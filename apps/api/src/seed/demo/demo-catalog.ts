@@ -1,4 +1,8 @@
-import { type CreateOptionGroup, type CreateProductType } from '@shopflow/contracts';
+import {
+  NEEDS_PREP_BEHAVIOR,
+  type CreateOptionGroup,
+  type CreateProductType,
+} from '@shopflow/contracts';
 
 /**
  * Demo catalog for local development and screenshots: a café counter plus a few retail items and a
@@ -20,7 +24,7 @@ export const DEMO_PRODUCT_TYPES: CreateProductType[] = [
   {
     key: 'drink',
     name: 'Đồ uống',
-    behaviors: {},
+    behaviors: { [NEEDS_PREP_BEHAVIOR]: true },
     attributes: [
       {
         key: 'temperature',
@@ -46,7 +50,7 @@ export const DEMO_PRODUCT_TYPES: CreateProductType[] = [
   {
     key: 'food',
     name: 'Đồ ăn',
-    behaviors: {},
+    behaviors: { [NEEDS_PREP_BEHAVIOR]: true },
     attributes: [
       {
         key: 'vegetarian',

@@ -2,7 +2,7 @@
 
 Quy tắc: **chỉ code một màn khi đã có mock HTML trong [mockups/](mockups/index.html) ở trạng thái "Đã duyệt".** Màn chưa có mock thì làm mock trước, duyệt xong mới code. Danh sách màn lấy từ [12-screens.md](../12-screens.md).
 
-Cập nhật: 2026-12-20. Bản xem dạng cây có mock và màn thật: [plan/index.html](plan/index.html) (đổi trạng thái ở đây thì đổi cả `plan/data.js`).
+Cập nhật: 2026-12-22. Bản xem dạng cây có mock và màn thật: [plan/index.html](plan/index.html) (đổi trạng thái ở đây thì đổi cả `plan/data.js`).
 
 ## Chú thích
 
@@ -35,7 +35,7 @@ Làm lần lượt theo đúng thứ tự một cửa hàng dùng hệ thống: 
 | 7    | A12 Danh sách sản phẩm · A13 Chi tiết sản phẩm                                             | Tạo món để bán; cần loại, danh mục, nhóm tùy chọn ở bước 4–6                      | Đã duyệt (`a12-products.html`, `a13-product-detail.html`, `a13-*.html`)                      | Đã code A12, A13 theo mock (tab module chờ kho/bếp)   |
 | 8    | A15 Bảng giá                                                                               | Giá theo chi nhánh và thời gian, cần sản phẩm có sẵn                              | Đã duyệt (`a15-price-books.html`)                                                            | Đã code A15 theo mock                                 |
 | 9    | A51 Thiết kế sơ đồ bàn và in QR                                                            | Bàn phải có trước khi mở bàn bán tại chỗ và trước khi khách quét QR               | Đã duyệt (`p02b-floor-editor.html`, `a51-table-qr.html`)                                     | Đã code thiết kế sơ đồ và in QR                       |
-| 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Làm API → code                                        |
+| 10   | A52 Trạm chế biến và máy in                                                                | Món gửi bếp cần biết đi trạm nào, in ở đâu                                        | Đã duyệt (`a52-stations.html`)                                                               | Đã code trạm, luật, máy in                            |
 | 11   | A53 Phương thức thanh toán, VietQR · A54 Mẫu hóa đơn                                       | Thanh toán và in hóa đơn cuối ca dùng cấu hình này                                | Chờ duyệt (`a53-payments.html`, `a54-receipt.html`)                                          | Duyệt mock → API → code                               |
 
 ### Giai đoạn 2: Một ca bán hàng (theo thứ tự trong ca)
@@ -222,7 +222,7 @@ Khung quản trị (sidebar, toolbar) dùng chung cho mọi màn A: **đã duy�
 | --- | ---------------------------------------- | --- | -------------------------------------------------------- | ---- | ---------------------------------------------- |
 | A50 | Chi nhánh                                | MVP | Đã duyệt (`a50-branches.html`)                           | Có   | Xong                                           |
 | A51 | Thiết kế sơ đồ bàn và in QR              | MVP | Đã duyệt (`p02b-floor-editor.html`, `a51-table-qr.html`) | Có   | Xong (trang gọi món QR Q01–Q08 làm ở bước sau) |
-| A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                           | Chưa | Làm API → code                                 |
+| A52 | Trạm chế biến và máy in                  | MVP | Đã duyệt (`a52-stations.html`)                           | Có   | Xong (trạm riêng ở A13 và in thật làm sau)     |
 | A53 | Phương thức thanh toán, tài khoản VietQR | MVP | Đã duyệt (`a53-payments.html`)                           | Chưa | Làm API → code                                 |
 | A54 | Mẫu hóa đơn                              | MVP | Đã duyệt (`a54-receipt.html`)                            | Chưa | Làm API → code                                 |
 | A55 | Cấu hình hệ thống                        | V2  | Chưa có                                                  | Chưa | Chờ                                            |

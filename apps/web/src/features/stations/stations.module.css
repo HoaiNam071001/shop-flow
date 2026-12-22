@@ -1,0 +1,88 @@
+.page,
+.pane,
+.form,
+.loading,
+.routes {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.routes {
+  gap: var(--space-2);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--size-menu), 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.chips,
+.actions,
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.footer {
+  justify-content: flex-end;
+}
+
+.stack {
+  display: grid;
+}
+
+.note,
+.hint {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.note {
+  font: var(--type-body);
+}
+
+.manage {
+  justify-self: end;
+  font: var(--type-caption);
+}
+
+.defaultRow {
+  width: min(var(--size-card), 100%);
+}
+
+.inactive {
+  color: var(--text-tertiary);
+}
+
+.dot {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: var(--radius-full);
+  flex: none;
+}
+
+.accent {
+  background: var(--accent);
+}
+
+.success {
+  background: var(--success);
+}
+
+.warning {
+  background: var(--warning);
+}
+
+.danger {
+  background: var(--danger);
+}
+
+.neutral {
+  background: var(--neutral);
+}

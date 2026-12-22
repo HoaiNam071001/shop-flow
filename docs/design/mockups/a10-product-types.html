@@ -383,6 +383,7 @@
       const OPTION_TYPES = ['enum', 'multiselect'];
       const UNFILTERABLE_TYPES = ['text', 'image'];
       const behaviors = [
+        { key: 'needs_prep', label: 'Cần chế biến', description: 'Món gửi xuống trạm chế biến (bếp, quầy pha chế) khi gửi đơn.' },
         { key: 'has_recipe', label: 'Công thức', description: 'Dùng công thức để theo dõi nguyên liệu tiêu hao.' },
         { key: 'track_lot', label: 'Theo lô', description: 'Theo dõi tồn kho và hạn dùng theo từng lô.' },
         { key: 'track_serial', label: 'Theo số sê-ri', description: 'Theo dõi từng đơn vị hàng bằng số sê-ri.' },
@@ -391,12 +392,12 @@
       const MAX_ATTRIBUTES = 50;
       const MAX_OPTIONS = 100;
       const types = [
-        { key: 'drink', name: 'Đồ uống', isActive: true, behaviors: { has_recipe: true, has_options: true }, attributes: [
+        { key: 'drink', name: 'Đồ uống', isActive: true, behaviors: { needs_prep: true, has_recipe: true, has_options: true }, attributes: [
           { key: 'temperature', label: 'Nhiệt độ', dataType: 'enum', sort: 0, required: true, filterable: true,
             options: [{ value: 'hot', label: 'Nóng' }, { value: 'iced', label: 'Đá' }, { value: 'room', label: 'Thường' }] },
           { key: 'caffeine', label: 'Có caffeine', dataType: 'boolean', sort: 1, filterable: true },
         ] },
-        { key: 'food', name: 'Đồ ăn', isActive: true, behaviors: { has_recipe: true, track_lot: true },
+        { key: 'food', name: 'Đồ ăn', isActive: true, behaviors: { needs_prep: true, has_recipe: true, track_lot: true },
           attributes: [{ key: 'vegetarian', label: 'Món chay', dataType: 'boolean', sort: 0, filterable: true }] },
         { key: 'merch', name: 'Hàng bán lẻ', isActive: true, behaviors: { track_serial: true },
           attributes: [{ key: 'material', label: 'Chất liệu', dataType: 'string', sort: 0, filterable: true }] },

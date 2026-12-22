@@ -35,7 +35,8 @@ export type AdminPage =
   | 'modifierGroups'
   | 'priceBooks'
   | 'floorEditor'
-  | 'tableQr';
+  | 'tableQr'
+  | 'stations';
 
 export type AdminGroup = { title: MessageKey; screens: readonly AdminScreen[] };
 
@@ -147,6 +148,17 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         href: ROUTES.tableQr,
         permission: PERMISSIONS.BRANCH_MANAGE,
         page: 'tableQr',
+      },
+      {
+        id: 'A52',
+        label: 'stations.nav',
+        title: 'stations.title',
+        icon: 'kitchen',
+        href: ROUTES.stations,
+        permission: PERMISSIONS.BRANCH_MANAGE,
+        readPermission: PERMISSIONS.MENU_VIEW,
+        page: 'stations',
+        prefix: ROUTES.stationPrinters,
       },
     ],
   },

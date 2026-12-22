@@ -62,7 +62,12 @@ describe('A10 lưu loại mặt hàng và thuộc tính', () => {
           body: {
             name: TYPE.name,
             key: TYPE.key,
-            behaviors: { has_recipe: true, track_lot: false, track_serial: false },
+            behaviors: {
+              needs_prep: false,
+              has_recipe: true,
+              track_lot: false,
+              track_serial: false,
+            },
             attributes: [],
           },
         },
@@ -261,6 +266,7 @@ describe('A10 lưu loại mặt hàng và thuộc tính', () => {
         method: 'PATCH',
         body: {
           behaviors: {
+            needs_prep: false,
             has_recipe: true,
             track_lot: true,
             track_serial: false,

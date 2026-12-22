@@ -7,7 +7,7 @@
  * step status: done · doing · todo · later
  */
 window.PLAN = (() => {
-  const UPDATED = '2026-12-20';
+  const UPDATED = '2026-12-22';
 
   const DOCS = {
     auth: { label: '14 · Đăng nhập, phân quyền', href: '../../14-auth.md' },
@@ -21,6 +21,7 @@ window.PLAN = (() => {
     data: { label: '04 · Mô hình dữ liệu', href: '../../04-data-model.md' },
     branches: { label: '17 · Chi nhánh', href: '../../17-branches.md' },
     staff: { label: '18 · Nhân viên và role', href: '../../18-staff-roles.md' },
+    kitchen: { label: '19 · Trạm chế biến và máy in', href: '../../19-kitchen-stations.md' },
   };
 
   /* [mã, tên, đợt, mock, code, việc tiếp theo, thêm] */
@@ -260,7 +261,7 @@ window.PLAN = (() => {
         mocks: ['a10-product-types.html'],
         routes: ['#/product-types'],
         docs: ['catalog'],
-        note: 'Đủ 10 kiểu thuộc tính (thêm văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh) ở contract, API, A10 và form A13. Ảnh chỉ lưu địa chỉ, chưa upload.',
+        note: 'Đủ 10 kiểu thuộc tính (thêm văn bản dài, chọn nhiều, tiền, đường dẫn, ảnh) ở contract, API, A10 và form A13. Ảnh chỉ lưu địa chỉ, chưa upload. Có thêm hành vi "Cần chế biến" (needs_prep) cho A52.',
       },
     ],
     [
@@ -441,11 +442,13 @@ window.PLAN = (() => {
       'Trạm chế biến và máy in',
       'MVP',
       'approved',
-      'no',
-      'Làm API → code',
+      'yes',
+      'Xong',
       {
         mocks: ['a52-stations.html'],
-        note: 'Mock đã duyệt. Chưa có bảng trạm, máy in và luật định tuyến món trong backend; chưa có chương trình in qua thiết bị chi nhánh.',
+        docs: ['kitchen'],
+        routes: ['#/stations', '#/stations/printers'],
+        note: 'Đã code trạm, luật theo loại mặt hàng / danh mục, trạm mặc định, thứ tự, máy in (LAN, USB, Bluetooth). Loại mặt hàng cần bật "Cần chế biến" ở A10 mới gán được vào trạm. Chưa làm: trạm riêng ở A13 và ghi trạm vào món khi gửi bếp (bước 17), in thật và nút In thử (cần thiết bị chi nhánh, bước 1b).',
       },
     ],
     [
@@ -604,8 +607,8 @@ window.PLAN = (() => {
           '10',
           'Trạm chế biến và máy in',
           'Món gửi bếp cần biết đi trạm nào, in ở đâu.',
-          'Làm mock → code.',
-          'todo',
+          'Đã code A52 (#/stations): trạm, luật, trạm mặc định, máy in.',
+          'done',
           ['A52'],
         ),
         step(
