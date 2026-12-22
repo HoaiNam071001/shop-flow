@@ -44,11 +44,11 @@ export function ConfirmDialog({
       onClose={close}
       footer={
         <div className={styles.footer}>
-          <Button size="sm" variant="secondary" disabled={state.busy} onClick={close}>
+          <Button size="lg" variant="secondary" disabled={state.busy} onClick={close}>
             {t('stations.cancel')}
           </Button>
           <Button
-            size="sm"
+            size="lg"
             variant="danger"
             loading={state.busy}
             onClick={() => {

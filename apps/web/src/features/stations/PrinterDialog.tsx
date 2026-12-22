@@ -21,14 +21,14 @@ function title({ printer, manage }: PrinterDialogProps): string {
 function footer(manage: boolean, formId: string, dialog: PrinterDialogState): ReactNode {
   return (
     <div className={styles.footer}>
-      <Button size="sm" variant="secondary" disabled={dialog.busy} onClick={dialog.close}>
+      <Button size="lg" variant="secondary" disabled={dialog.busy} onClick={dialog.close}>
         {t(manage ? 'stations.cancel' : 'close')}
       </Button>
-      <Button size="sm" variant="secondary" disabled title={t('printers.testUnavailable')}>
+      <Button size="lg" variant="secondary" disabled title={t('printers.testUnavailable')}>
         {t('printers.test')}
       </Button>
       {manage ? (
-        <Button type="submit" variant="primary" size="sm" form={formId} loading={dialog.busy}>
+        <Button type="submit" variant="primary" size="lg" form={formId} loading={dialog.busy}>
           {t('stations.save')}
         </Button>
       ) : null}

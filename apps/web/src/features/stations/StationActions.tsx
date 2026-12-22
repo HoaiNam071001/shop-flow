@@ -23,7 +23,7 @@ const DIRECTIONS = [
 export function StationActions({ station, index, length, state, manage }: Props): ReactNode {
   const edit = (
     <Button
-      size="sm"
+      size="lg"
       variant="secondary"
       onClick={() => {
         state.setStationDialog({ station });
@@ -45,7 +45,7 @@ export function StationActions({ station, index, length, state, manage }: Props)
           <IconButton
             key={offset}
             icon={icon}
-            size="sm"
+            size="lg"
             label={tf(label, { name: station.name })}
             disabled={disabled}
             onClick={() => {
@@ -55,7 +55,7 @@ export function StationActions({ station, index, length, state, manage }: Props)
         );
       })}
       <Button
-        size="sm"
+        size="lg"
         variant="secondary"
         disabled={state.busy}
         onClick={() => {

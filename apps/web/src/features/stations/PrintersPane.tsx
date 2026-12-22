@@ -28,7 +28,7 @@ function Actions({
   return (
     <span className={styles.actions}>
       <Button
-        size="sm"
+        size="lg"
         variant="secondary"
         onClick={() => {
           state.setPrinterDialog({ printer });
@@ -36,12 +36,12 @@ function Actions({
       >
         {t(manage ? 'printers.edit' : 'printers.view')}
       </Button>
-      <Button size="sm" variant="secondary" disabled title={t('printers.testUnavailable')}>
+      <Button size="lg" variant="secondary" disabled title={t('printers.testUnavailable')}>
         {t('printers.test')}
       </Button>
       {manage ? (
         <Button
-          size="sm"
+          size="lg"
           variant="secondary"
           disabled={state.busy}
           onClick={() => {

@@ -16,7 +16,7 @@ export function SetupStatus({ query }: { query: StationsScreenState['setup'] }):
         tone="danger"
         action={
           <Button
-            size="sm"
+            size="lg"
             variant="secondary"
             disabled={query.isFetching}
             onClick={() => {
